@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Backtracking — One Template, Six Knobs</title>
+<link rel="stylesheet" href="playbook.css">
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover">
+  <div class="kicker">DSA Pattern Playbook &middot; Volume I</div>
+  <h1>Backtracking</h1>
+  <div class="rule"></div>
+  <div class="sub">One template. Six knobs. Thirty interview problems that are all the same problem wearing different clothes.</div>
+
+  <div class="toc">
+    <div class="row"><div class="n">01</div><div class="t">The Template</div><div class="d">One function to memorise &mdash; choose, explore, un-choose &mdash; both skeletons, and the four lines that break people.</div></div>
+    <div class="row"><div class="n">02</div><div class="t">The Knobs</div><div class="d">Six switches that turn one problem into another, plus the duplicate rules derived rather than memorised.</div></div>
+    <div class="row"><div class="n">03</div><div class="t">The Questions</div><div class="d">The core eight worked in full, the same template in disguise, and the look-alikes that are secretly DP.</div></div>
+    <div class="row"><div class="n">04</div><div class="t">Reference</div><div class="d">Complexity table, top bugs, a narration script for the room, a practice ladder.</div></div>
+  </div>
+
+  <div class="meta">Java &nbsp;&middot;&nbsp; Read &sect;1&ndash;&sect;2 once, then use &sect;3&ndash;&sect;4 as reference.</div>
+</section>
+
+<!-- ============================ 1. TEMPLATE ============================ -->
+<section class="page-break">
+<h2><span class="num">01</span>The Template</h2>
+
+<p class="lead">Every problem here asks you to <b>enumerate all the ways to build something, one decision at a time</b>. The answer is always a DFS over a decision tree: make a choice, recurse, undo it. The undo is what makes it cheap &mdash; one mutable <code>path</code> buffer instead of a fresh copy per node.</p>
+
+<pre>path.add(choice);            <span class="c">// CHOOSE    - move down the tree</span>
+backtrack(...);              <span class="c">// EXPLORE   - everything reachable from here</span>
+path.remove(path.size()-1);  <span class="c">// UN-CHOOSE - restore, try the next sibling</span>
+</pre>
+
+<p>Memorise the function below. Every problem in &sect;3 is this with lines deleted or specialised; the <span class="mono">KNOB</span> comments point at &sect;2.</p>
+
+<pre><span class="k">private</span> <span class="k">void</span> backtrack(<span class="k">int</span>[] a, <span class="k">int</span> start, <span class="k">int</span> remain,
+                       List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; res) {
+
+    <span class="c">/* KNOB 4: WHERE IS THE ANSWER? ------------------------------------ */</span>
+    res.add(<span class="k">new</span> ArrayList&lt;&gt;(path));          <span class="c">// (a) every node -> Subsets family</span>
+                                              <span class="c">//     copy, never the live list</span>
+    <span class="c">// (b) only complete states -> Combination / Permutation family</span>
+    <span class="c">// if (remain == 0)      { res.add(new ArrayList&lt;&gt;(path)); return; }</span>
+    <span class="c">// if (path.size() == k) { res.add(new ArrayList&lt;&gt;(path)); return; }</span>
+
+    <span class="c">/* KNOB 1: WHERE DOES THE LOOP START? ------------------------------ */</span>
+    <span class="c">//   combination -> i = start   (forward only, kills reorderings)</span>
+    <span class="c">//   permutation -> i = 0       (+ used[] to avoid re-picking)</span>
+    <span class="k">for</span> (<span class="k">int</span> i = start; i &lt; a.length; i++) {
+
+        <span class="c">/* KNOB 3: DUPLICATE INPUT VALUES (needs a sorted array) -------- */</span>
+        <span class="k">if</span> (i &gt; start &amp;&amp; a[i] == a[i - <span class="s">1</span>]) <span class="k">continue</span>;
+
+        <span class="c">/* KNOB 5: PRUNE (sorted => everything after is worse) ---------- */</span>
+        <span class="k">if</span> (a[i] &gt; remain) <span class="k">break</span>;                 <span class="c">// break, not continue!</span>
+
+        path.add(a[i]);                          <span class="c">// CHOOSE</span>
+
+        <span class="c">/* KNOB 2: MAY I REUSE a[i]? ----------------------------------- */</span>
+        backtrack(a, i,     remain - a[i], path, res);  <span class="c">// reuse allowed</span>
+        <span class="c">// backtrack(a, i + 1, remain - a[i], path, res);  // reuse forbidden</span>
+
+        path.remove(path.size() - <span class="s">1</span>);            <span class="c">// UN-CHOOSE</span>
+    }
+}
+</pre>
+
+<div class="box key">
+  <div class="lbl">Filling it in for a new problem &mdash; three questions</div>
+  <p style="margin-bottom:0"><b>1.</b> What is a node? &rarr; whatever <code>path</code> holds (a partial answer). &nbsp; <b>2.</b> What are the branches? &rarr; the <code>for</code> loop body. &nbsp; <b>3.</b> Which nodes are answers? &rarr; where <code>res.add(new ArrayList&lt;&gt;(path))</code> goes.</p>
+</div>
+
+<h3>Two skeletons</h3>
+<div class="split">
+<div>
+<h4>A &mdash; Loop over choices (default)</h4>
+<pre class="tight"><span class="k">void</span> dfs(<span class="k">int</span> start) {
+  record(path);
+  <span class="k">for</span> (<span class="k">int</span> i = start; i &lt; n; i++) {
+    path.add(nums[i]);
+    dfs(i + <span class="s">1</span>);
+    path.removeLast();
+  }
+}</pre>
+<p style="font-size:8.4pt;margin-bottom:0">Branching = remaining choices. Natural for &ldquo;pick k things&rdquo;, for dedup (siblings share one loop) and for <code>break</code> pruning. <b>Use this 90% of the time.</b></p>
+</div>
+<div>
+<h4>B &mdash; Pick / skip (binary)</h4>
+<pre class="tight"><span class="k">void</span> dfs(<span class="k">int</span> i) {
+  <span class="k">if</span> (i == n) { record(path); <span class="k">return</span>; }
+  path.add(nums[i]);      <span class="c">// take</span>
+  dfs(i + <span class="s">1</span>);
+  path.removeLast();
+  dfs(i + <span class="s">1</span>);             <span class="c">// skip</span>
+}</pre>
+<p style="font-size:8.4pt;margin-bottom:0">Branching always 2. Natural for yes/no or +/&minus; decisions (Target Sum, Letter Case Permutation) and when you'll <b>convert to DP</b> &mdash; the state <code>(i, remaining)</code> is already visible.</p>
+</div>
+</div>
+
+<h3>The four lines that break people</h3>
+<table>
+<tr><th style="width:30%">Mistake</th><th style="width:70%">Why it's wrong</th></tr>
+<tr><td><code>res.add(path)</code> without a copy</td><td><code>path</code> is one shared mutable object; you store a <em>reference</em>. Symptom: <b>N identical empty lists</b>. Always <code>new ArrayList&lt;&gt;(path)</code>.</td></tr>
+<tr><td><code>continue</code> where <code>break</code> works</td><td>On a <b>sorted</b> array, <code>a[i] &gt; remain</code> implies every later sibling is dead too. <code>break</code> kills them all at once. (Unsorted &rarr; you must use <code>continue</code>.)</td></tr>
+<tr><td><code>i &gt; 0</code> instead of <code>i &gt; start</code> in the dedup guard</td><td>The most common bug in this family. <code>i &gt; start</code> = &ldquo;not the first sibling <em>at this level</em>&rdquo;; <code>i &gt; 0</code> = &ldquo;not the first element of the array&rdquo;, which wrongly blocks a duplicate value <b>deeper</b> in the same branch. On <code>[1,1,2]</code> you lose <code>[1,1]</code>. Derivation in &sect;2.</td></tr>
+<tr><td>Forgetting the un-choose, or undoing too much</td><td>Every mutation before the recursive call needs exactly one inverse after it. Set <code>used[i]=true</code>, mark a cell <em>and</em> push to <code>path</code> &rarr; you owe three undos. Write the pair together, before filling in the middle.</td></tr>
+</table>
+</section>
+
+<!-- ============================ 2. KNOBS ============================ -->
+<section class="page-break">
+<h2><span class="num">02</span>The Knobs</h2>
+<p class="lead">The template never changes. These six switches do. Read a problem, set six switches, and the code writes itself.</p>
+
+<table>
+<tr><th style="width:5%">#</th><th style="width:19%">Knob</th><th style="width:29%">Question it answers</th><th style="width:47%">The line of code it controls</th></tr>
+<tr><td><b>1</b></td><td><b>Order matters?</b></td><td>Is <code>[1,2]</code> different from <code>[2,1]</code>?</td><td>No &rarr; carry <code>start</code>: <code>for (i = start; ...)</code><br>Yes &rarr; loop from 0 with <code>boolean[] used</code></td></tr>
+<tr><td><b>2</b></td><td><b>Reuse allowed?</b></td><td>Can one element appear twice?</td><td>Yes &rarr; <code>dfs(i, ...)</code> &nbsp;&middot;&nbsp; No &rarr; <code>dfs(i + 1, ...)</code></td></tr>
+<tr><td><b>3</b></td><td><b>Duplicates in input?</b></td><td>Does the array contain equal values?</td><td>Sort, then <code>if (i &gt; start &amp;&amp; a[i]==a[i-1]) continue;</code><br>(permutation variant differs &mdash; see below)</td></tr>
+<tr><td><b>4</b></td><td><b>Where's the answer?</b></td><td>Every partial state, or only complete ones?</td><td>Every node &rarr; <code>res.add(copy)</code> at the <em>top</em>, no return<br>Leaves only &rarr; <code>if (goal) { res.add(copy); return; }</code></td></tr>
+<tr><td><b>5</b></td><td><b>Pruning</b></td><td>Can I prove a branch is dead early?</td><td><code>if (a[i] &gt; remain) break;</code> (sorted)<br><code>if (n - i &lt; k - path.size()) break;</code> (not enough left)</td></tr>
+<tr><td><b>6</b></td><td><b>Choice space</b></td><td>What am I choosing at each step?</td><td>An <em>element</em> &middot; a <em>cut position</em> &middot; a <em>cell</em> &middot; a <em>bucket</em></td></tr>
+</table>
+
+<div class="box key">
+  <div class="lbl">The 60-second triage on any new problem</div>
+<pre class="tight" style="border-left-color:var(--accent);background:#fff;margin-bottom:0">Does it say "all / every / list them / enumerate"?
+   NO  &rarr; it says "how many" or "min/max" &rarr; STOP. This is DP. (&sect;3.4)
+   YES &rarr; continue
+Is order part of the answer's identity?
+   YES &rarr; permutation : loop 0..n-1 + used[]     NO &rarr; combination : loop start..n-1
+May an element be picked more than once?
+   YES &rarr; dfs(i)                                 NO &rarr; dfs(i+1)
+Duplicate values in the input, unique output required?
+   YES &rarr; sort + level-skip guard                NO &rarr; nothing to do
+Is a partial answer already a valid answer?
+   YES &rarr; record at every node                   NO &rarr; record at the goal test only</pre>
+</div>
+
+<h3>Knob 1 on the tree &mdash; why <code>start</code> exists</h3>
+<div class="tree">nums = [1,2,3]            [ ]                     &larr; start=0
+              ┌────────────┼────────────┐
+            [1]           [2]          [3]         &larr; start=1,2,3
+        ┌────┴────┐        │
+      [1,2]     [1,3]    [2,3]                      &larr; start=2,3,3
+        │
+     [1,2,3]
+
+Subsets           : every node is an answer   &rarr; 8 results
+Combinations(k=2) : only nodes at depth 2     &rarr; 3   [1,2] [1,3] [2,3]
+CombinationSum    : only nodes where sum==target</div>
+
+<p>Three different LeetCode problems, <b>identical traversal</b> &mdash; only knob 4 moved.</p>
+
+<div class="box win">
+  <div class="lbl">Say this when you introduce <code>start</code></div>
+  <p style="margin-bottom:0">&ldquo;<code>start</code> is a <b>canonical-form device</b>. It forces every subset to be built in index order, so all <code>k!</code> orderings of a chosen set collapse to one representative &mdash; which is exactly what <em>combination</em> means. Drop it, loop from 0, and I get permutations. That one change is the whole difference between the two halves of this pattern.&rdquo;</p>
+</div>
+
+<h3>Knob 3 &mdash; derive the dedup rule, don't memorise it</h3>
+<div class="tree">a = [1,1,2] sorted            [ ]  start=0
+                 ┌─────────────┼─────────────┐
+              i=0 &rarr; [1]     i=1 &rarr; [1]     i=2 &rarr; [2]
+                 │              ╳ IDENTICAL SUBTREE - kill it
+          ┌──────┴──────┐         (i &gt; start && a[i]==a[i-1])
+      [1,1]          [1,2]
+
+At the root, i=1 is a SIBLING of i=0 with the same value &rarr; its subtree is a
+carbon copy of i=0's &rarr; skip.
+
+One level down (start=1), i=1 is the FIRST sibling, so "i &gt; start" is false
+&rarr; NOT skipped &rarr; [1,1] is correctly produced.</div>
+
+<p>The rule is about <b>siblings, not about the array</b>: <em>&ldquo;among equal values available at this level, branch only on the leftmost.&rdquo;</em></p>
+
+<div class="box key">
+  <div class="lbl">The permutation variant: <code>!used[i-1]</code></div>
+  <p>Permutations loop from 0, so &ldquo;<code>i &gt; start</code>&rdquo; is meaningless &mdash; every index is a sibling at every level. The equivalent canonical rule: <b>among equal values, consume them left to right.</b></p>
+<pre class="tight" style="border-left-color:#a32020;background:#fff"><span class="k">if</span> (used[i]) <span class="k">continue</span>;
+<span class="k">if</span> (i &gt; <span class="s">0</span> &amp;&amp; a[i] == a[i-<span class="s">1</span>] &amp;&amp; <span class="hl">!used[i-<span class="s">1</span>]</span>) <span class="k">continue</span>;</pre>
+  <p style="margin-bottom:0"><code>!used[i-1]</code> = &ldquo;my identical twin to the left isn't placed yet&rdquo; &rarr; placing me first mirrors a permutation we generate anyway. <b>If challenged:</b> <code>used[i-1]</code> is also correct &mdash; it picks the opposite representative and prunes lower in the tree, so it's slower.</p>
+</div>
+
+<div class="box warn">
+  <div class="lbl">When you cannot sort (LC 491)</div>
+  <p style="margin-bottom:0">If the answer depends on original order, sorting is illegal and equal values aren't adjacent. Fallback: a <code>Set&lt;Integer&gt; usedAtLevel = new HashSet&lt;&gt;()</code> <b>declared inside the function</b>, skipping <code>if (!usedAtLevel.add(a[i])) continue;</code>. Same semantics &mdash; one branch per distinct value per level. Hoist it to a field and you silently delete correct answers.</p>
+</div>
+
+<h3>The knob matrix for the core eight</h3>
+<table class="mono-t">
+<tr><th style="width:26%">Problem</th><th style="width:12%">Loop from</th><th style="width:12%">Recurse</th><th style="width:14%">Dedup</th><th style="width:20%">Record when</th><th style="width:16%">Prune</th></tr>
+<tr><td>78 &nbsp;Subsets</td><td>start</td><td>i+1</td><td>&mdash;</td><td>every node</td><td>&mdash;</td></tr>
+<tr><td>90 &nbsp;Subsets II</td><td>start</td><td>i+1</td><td>sort + level</td><td>every node</td><td>&mdash;</td></tr>
+<tr><td>77 &nbsp;Combinations</td><td>start</td><td>i+1</td><td>&mdash;</td><td>size == k</td><td>not enough left</td></tr>
+<tr><td>39 &nbsp;Comb. Sum</td><td>start</td><td><b>i</b></td><td>&mdash;</td><td>remain == 0</td><td>a[i] &gt; remain</td></tr>
+<tr><td>40 &nbsp;Comb. Sum II</td><td>start</td><td>i+1</td><td>sort + level</td><td>remain == 0</td><td>a[i] &gt; remain</td></tr>
+<tr><td>216 Comb. Sum III</td><td>start</td><td>i+1</td><td>&mdash;</td><td>size==k &amp;&amp; rem==0</td><td>i &gt; remain</td></tr>
+<tr><td>46 &nbsp;Permutations</td><td><b>0</b></td><td>0 + used[]</td><td>&mdash;</td><td>size == n</td><td>&mdash;</td></tr>
+<tr><td>47 &nbsp;Permutations II</td><td><b>0</b></td><td>0 + used[]</td><td>sort + <code>!used[i-1]</code></td><td>size == n</td><td>&mdash;</td></tr>
+</table>
+
+<div class="box win">
+  <div class="lbl">Read the matrix as diffs, not as eight problems</div>
+  <p style="margin-bottom:0"><b>78 &rarr; 90:</b> add one <code>continue</code> line. &nbsp;<b>78 &rarr; 77:</b> move <code>res.add</code> into an <code>if (size==k)</code> guard. &nbsp;<b>39 &rarr; 40:</b> change <code>dfs(i)</code> to <code>dfs(i+1)</code> and add the dedup line. &nbsp;<b>46 &rarr; 47:</b> sort, then add <code>&amp;&amp; !used[i-1]</code>.</p>
+</div>
+</section>
+
+<!-- ============================ 3. QUESTIONS ============================ -->
+<section class="page-break">
+<h2><span class="num">03</span>The Questions</h2>
+<p class="lead">Every card leads with its knob settings. Read those, write the code yourself, then check.</p>
+
+<h3>3.1 &nbsp;The core eight</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 78</span> &middot; Subsets</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google &middot; O(n&middot;2&#8319;)</span></div>
+  <div class="body">
+    <div class="knobs"><b>order</b> start &nbsp;|&nbsp; <b>reuse</b> i+1 &nbsp;|&nbsp; <b>dups</b> none &nbsp;|&nbsp; <b>record</b> every node &nbsp;|&nbsp; <b>prune</b> none</div>
+<pre><span class="k">private</span> <span class="k">void</span> dfs(<span class="k">int</span>[] nums, <span class="k">int</span> start, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; res) {
+    res.add(<span class="k">new</span> ArrayList&lt;&gt;(path));          <span class="c">// KNOB 4a: every node counts</span>
+    <span class="k">for</span> (<span class="k">int</span> i = start; i &lt; nums.length; i++) {
+        path.add(nums[i]);
+        dfs(nums, i + <span class="s">1</span>, path, res);            <span class="c">// KNOB 2: no reuse</span>
+        path.remove(path.size() - <span class="s">1</span>);
+    }
+}</pre>
+    <p class="g"><b>Gotcha:</b> no base case and no <code>return</code> &mdash; the loop terminating <em>is</em> the base case. <b>Follow-up:</b> iterative &mdash; start with <code>[[]]</code> and append each num to a copy of every existing list; or bitmask over <code>0..2&#8319;-1</code>.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 90</span> &middot; Subsets II</span><span class="tag">MEDIUM &middot; Amazon, Meta &middot; O(n&middot;2&#8319;)</span></div>
+  <div class="body">
+    <div class="knobs"><b>order</b> start &nbsp;|&nbsp; <b>reuse</b> i+1 &nbsp;|&nbsp; <b>dups</b> YES &rarr; sort + level-skip &nbsp;|&nbsp; <b>record</b> every node</div>
+<pre>Arrays.sort(nums);                                <span class="c">// in the caller</span>
+
+<span class="k">private</span> <span class="k">void</span> dfs(<span class="k">int</span>[] nums, <span class="k">int</span> start, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; res) {
+    res.add(<span class="k">new</span> ArrayList&lt;&gt;(path));
+    <span class="k">for</span> (<span class="k">int</span> i = start; i &lt; nums.length; i++) {
+        <span class="hl"><span class="k">if</span> (i &gt; start &amp;&amp; nums[i] == nums[i - <span class="s">1</span>]) <span class="k">continue</span>;</span>   <span class="c">// the ONE new line</span>
+        path.add(nums[i]);
+        dfs(nums, i + <span class="s">1</span>, path, res);
+        path.remove(path.size() - <span class="s">1</span>);
+    }
+}</pre>
+    <p class="g"><b>Gotcha:</b> <code>i &gt; start</code>, not <code>i &gt; 0</code>. <b>Say:</b> &ldquo;I sort so equal values become siblings, then branch only on the leftmost of each equal run.&rdquo;</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 77</span> &middot; Combinations</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; O(k&middot;C(n,k))</span></div>
+  <div class="body">
+    <div class="knobs"><b>order</b> start &nbsp;|&nbsp; <b>reuse</b> i+1 &nbsp;|&nbsp; <b>record</b> <code>size==k</code> &nbsp;|&nbsp; <b>prune</b> not enough elements left</div>
+<pre><span class="k">private</span> <span class="k">void</span> dfs(<span class="k">int</span> start, <span class="k">int</span> n, <span class="k">int</span> k, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; res) {
+    <span class="k">if</span> (path.size() == k) { res.add(<span class="k">new</span> ArrayList&lt;&gt;(path)); <span class="k">return</span>; }
+    <span class="k">int</span> need = k - path.size();
+    <span class="k">for</span> (<span class="k">int</span> i = start; <span class="hl">i &lt;= n - need + <span class="s">1</span></span>; i++) {   <span class="c">// KNOB 5: last legal start</span>
+        path.add(i);
+        dfs(i + <span class="s">1</span>, n, k, path, res);
+        path.remove(path.size() - <span class="s">1</span>);
+    }
+}</pre>
+    <p class="g"><b>Gotcha:</b> the bound. Without it you recurse into branches that can never reach length <code>k</code> &mdash; for <code>n=20, k=10</code> roughly a 5&times; slowdown. Deriving <code>n - need + 1</code> live is a strong signal.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 39</span> &middot; Combination Sum</span><span class="tag">MEDIUM &middot; Amazon, Uber, Meta &middot; O(n^(T/m))</span></div>
+  <div class="body">
+    <div class="knobs"><b>order</b> start &nbsp;|&nbsp; <b>reuse</b> <b>YES &rarr; dfs(i)</b> &nbsp;|&nbsp; <b>dups</b> none &nbsp;|&nbsp; <b>record</b> <code>remain==0</code> &nbsp;|&nbsp; <b>prune</b> <code>break</code></div>
+<pre>Arrays.sort(c);                                     <span class="c">// enables the break-prune</span>
+
+<span class="k">private</span> <span class="k">void</span> dfs(<span class="k">int</span>[] c, <span class="k">int</span> start, <span class="k">int</span> remain, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; res) {
+    <span class="k">if</span> (remain == <span class="s">0</span>) { res.add(<span class="k">new</span> ArrayList&lt;&gt;(path)); <span class="k">return</span>; }
+    <span class="k">for</span> (<span class="k">int</span> i = start; i &lt; c.length; i++) {
+        <span class="k">if</span> (c[i] &gt; remain) <span class="k">break</span>;                       <span class="c">// KNOB 5</span>
+        path.add(c[i]);
+        dfs(c, <span class="hl">i</span>, remain - c[i], path, res);           <span class="c">// KNOB 2: i, NOT i+1</span>
+        path.remove(path.size() - <span class="s">1</span>);
+    }
+}</pre>
+    <p class="g"><b>Gotcha:</b> <code>dfs(c, i, ...)</code> permits reusing <code>c[i]</code>, but passing <code>i</code> (not <code>0</code>) still forbids going <em>backwards</em> &mdash; that keeps <code>[2,2,3]</code> and blocks <code>[2,3,2]</code>. Passing <code>0</code> and deduping with a <code>Set</code> gives the right output but loses the interview.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 40</span> &middot; Combination Sum II</span><span class="tag">MEDIUM &middot; Amazon, Microsoft &middot; O(n&middot;2&#8319;)</span></div>
+  <div class="body">
+    <div class="knobs"><b>order</b> start &nbsp;|&nbsp; <b>reuse</b> <b>no &rarr; i+1</b> &nbsp;|&nbsp; <b>dups</b> YES &rarr; sort + level-skip &nbsp;|&nbsp; <b>record</b> <code>remain==0</code></div>
+<pre><span class="k">private</span> <span class="k">void</span> dfs(<span class="k">int</span>[] c, <span class="k">int</span> start, <span class="k">int</span> remain, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; res) {
+    <span class="k">if</span> (remain == <span class="s">0</span>) { res.add(<span class="k">new</span> ArrayList&lt;&gt;(path)); <span class="k">return</span>; }
+    <span class="k">for</span> (<span class="k">int</span> i = start; i &lt; c.length; i++) {
+        <span class="k">if</span> (i &gt; start &amp;&amp; c[i] == c[i - <span class="s">1</span>]) <span class="k">continue</span>;    <span class="c">// KNOB 3</span>
+        <span class="k">if</span> (c[i] &gt; remain) <span class="k">break</span>;                        <span class="c">// KNOB 5</span>
+        path.add(c[i]);
+        dfs(c, i + <span class="s">1</span>, remain - c[i], path, res);        <span class="c">// KNOB 2: consume it</span>
+        path.remove(path.size() - <span class="s">1</span>);
+    }
+}   <span class="c">// caller must Arrays.sort(c)</span></pre>
+    <p class="g"><b>The classic exam question:</b> &ldquo;why does 39 need no dedup line, and why can't 40 just <code>HashSet</code> the results?&rdquo; &rarr; 39's input is distinct, so <code>start</code> alone canonicalises. A result-level <code>HashSet</code> in 40 still walks the whole duplicated tree &mdash; you pay the exponential cost and dedup only at the end.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 216</span> &middot; Combination Sum III</span><span class="tag">MEDIUM &middot; Amazon, Microsoft &middot; O(k&middot;C(9,k))</span></div>
+  <div class="body">
+    <div class="knobs"><b>choices</b> fixed universe 1..9 &nbsp;|&nbsp; <b>reuse</b> i+1 &nbsp;|&nbsp; <b>record</b> <code>size==k &amp;&amp; remain==0</code></div>
+<pre><span class="k">private</span> <span class="k">void</span> dfs(<span class="k">int</span> start, <span class="k">int</span> k, <span class="k">int</span> remain, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; res) {
+    <span class="k">if</span> (path.size() == k) {
+        <span class="k">if</span> (remain == <span class="s">0</span>) res.add(<span class="k">new</span> ArrayList&lt;&gt;(path));
+        <span class="k">return</span>;                                  <span class="c">// full but wrong sum -> dead</span>
+    }
+    <span class="k">for</span> (<span class="k">int</span> i = start; i &lt;= <span class="s">9</span>; i++) {
+        <span class="k">if</span> (i &gt; remain) <span class="k">break</span>;
+        path.add(i);
+        dfs(i + <span class="s">1</span>, k, remain - i, path, res);
+        path.remove(path.size() - <span class="s">1</span>);
+    }
+}</pre>
+    <p class="g"><b>Gotcha:</b> the goal test has <b>two</b> conditions but only <b>one</b> <code>return</code>. Returning only when both hold lets the recursion run past length k.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 46</span> &middot; Permutations</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft &middot; O(n&middot;n!)</span></div>
+  <div class="body">
+    <div class="knobs"><b>order MATTERS</b> &rarr; loop from 0 &nbsp;|&nbsp; <b>reuse</b> blocked by <code>used[]</code> &nbsp;|&nbsp; <b>record</b> <code>size==n</code></div>
+<pre><span class="k">private</span> <span class="k">void</span> dfs(<span class="k">int</span>[] nums, <span class="k">boolean</span>[] used, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; res) {
+    <span class="k">if</span> (path.size() == nums.length) { res.add(<span class="k">new</span> ArrayList&lt;&gt;(path)); <span class="k">return</span>; }
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="hl"><span class="s">0</span></span>; i &lt; nums.length; i++) {        <span class="c">// KNOB 1: no start index</span>
+        <span class="k">if</span> (used[i]) <span class="k">continue</span>;
+        used[i] = <span class="k">true</span>;  path.add(nums[i]);        <span class="c">// CHOOSE (two mutations)</span>
+        dfs(nums, used, path, res);
+        path.remove(path.size() - <span class="s">1</span>);  used[i] = <span class="k">false</span>;   <span class="c">// UN-CHOOSE (two undos)</span>
+    }
+}</pre>
+    <p class="g"><b>Gotcha:</b> two mutations, two undos. <b>Alternative worth naming:</b> the in-place swap version drops <code>used[]</code>, but it <em>reorders the array</em>, which quietly breaks the sorted-adjacency LC 47's dedup depends on. Prefer <code>used[]</code> whenever duplicates are possible.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 47</span> &middot; Permutations II</span><span class="tag">MEDIUM &middot; Amazon, Microsoft &middot; hardest dedup here</span></div>
+  <div class="body">
+    <div class="knobs"><b>order</b> loop 0 + used[] &nbsp;|&nbsp; <b>dups</b> YES &rarr; sort + <code>!used[i-1]</code> &nbsp;|&nbsp; <b>record</b> <code>size==n</code></div>
+<pre>Arrays.sort(nums);                                <span class="c">// dups must be adjacent</span>
+
+<span class="k">private</span> <span class="k">void</span> dfs(<span class="k">int</span>[] nums, <span class="k">boolean</span>[] used, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; res) {
+    <span class="k">if</span> (path.size() == nums.length) { res.add(<span class="k">new</span> ArrayList&lt;&gt;(path)); <span class="k">return</span>; }
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; nums.length; i++) {
+        <span class="k">if</span> (used[i]) <span class="k">continue</span>;
+        <span class="hl"><span class="k">if</span> (i &gt; <span class="s">0</span> &amp;&amp; nums[i] == nums[i-<span class="s">1</span>] &amp;&amp; !used[i-<span class="s">1</span>]) <span class="k">continue</span>;</span>
+        used[i] = <span class="k">true</span>;  path.add(nums[i]);
+        dfs(nums, used, path, res);
+        path.remove(path.size() - <span class="s">1</span>);  used[i] = <span class="k">false</span>;
+    }
+}</pre>
+    <p class="g"><b>Gotcha:</b> here it <em>is</em> <code>i &gt; 0</code> &mdash; unlike LC 40 &mdash; because in a permutation every index is a sibling at every level; the role of <code>i &gt; start</code> is played by <code>!used[i-1]</code>. Explaining <em>why the guard differs between 40 and 47</em> is the whole point of this problem.</p>
+  </div>
+</div>
+
+<h3 class="page-break">3.2 &nbsp;Knob 6 moved: the choice isn't an array element</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 17</span> &middot; Letter Combinations of a Phone Number</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google, Uber &middot; O(4&#7504;&middot;n)</span></div>
+  <div class="body">
+    <div class="knobs"><b>choice</b> = one letter for position <code>idx</code> &nbsp;|&nbsp; no start / no used[] &mdash; depth is fixed by input length</div>
+<pre><span class="k">static</span> <span class="k">final</span> String[] MAP = {<span class="s">""</span>,<span class="s">""</span>,<span class="s">"abc"</span>,<span class="s">"def"</span>,<span class="s">"ghi"</span>,<span class="s">"jkl"</span>,<span class="s">"mno"</span>,<span class="s">"pqrs"</span>,<span class="s">"tuv"</span>,<span class="s">"wxyz"</span>};
+
+<span class="k">private</span> <span class="k">void</span> dfs(String d, <span class="k">int</span> idx, StringBuilder sb, List&lt;String&gt; res) {
+    <span class="k">if</span> (idx == d.length()) { res.add(sb.toString()); <span class="k">return</span>; }
+    <span class="k">for</span> (<span class="k">char</span> ch : MAP[d.charAt(idx) - <span class="s">'0'</span>].toCharArray()) {
+        sb.append(ch);
+        dfs(d, idx + <span class="s">1</span>, sb, res);
+        sb.deleteCharAt(sb.length() - <span class="s">1</span>);            <span class="c">// un-choose</span>
+    }
+}   <span class="c">// caller: if (digits.isEmpty()) return res;  // MUST guard: [] not [""]</span></pre>
+    <p class="g"><b>Gotcha:</b> the empty-input guard. Every position must be filled, so &ldquo;one letter per digit&rdquo; is enforced by the recursion depth itself &mdash; no <code>start</code>, no <code>used[]</code>.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 22</span> &middot; Generate Parentheses</span><span class="tag">MEDIUM &middot; Amazon, Google, Uber &middot; Catalan, O(4&#8319;/&radic;n)</span></div>
+  <div class="body">
+    <div class="knobs"><b>choice</b> = append <code>'('</code> or <code>')'</code>, no input array &nbsp;|&nbsp; <b>prune</b> = validity invariant, so every leaf is valid by construction</div>
+<pre><span class="k">private</span> <span class="k">void</span> dfs(<span class="k">int</span> n, <span class="k">int</span> open, <span class="k">int</span> close, StringBuilder sb, List&lt;String&gt; res) {
+    <span class="k">if</span> (sb.length() == <span class="s">2</span> * n) { res.add(sb.toString()); <span class="k">return</span>; }
+    <span class="k">if</span> (open &lt; n) {                  <span class="c">// can always open while budget remains</span>
+        sb.append(<span class="s">'('</span>);   dfs(n, open + <span class="s">1</span>, close, sb, res);
+        sb.deleteCharAt(sb.length() - <span class="s">1</span>);
+    }
+    <span class="k">if</span> (close &lt; open) {              <span class="c">// close only if it stays balanced</span>
+        sb.append(<span class="s">')'</span>);   dfs(n, open, close + <span class="s">1</span>, sb, res);
+        sb.deleteCharAt(sb.length() - <span class="s">1</span>);
+    }
+}</pre>
+    <p class="g"><b>Gotcha:</b> the whole problem is the invariant <code>close &lt; open</code>. Brute force generates all 2&sup2;&#8319; strings and filters; the graded improvement is exactly <em>&ldquo;push the validity check into the generator so no invalid prefix is ever built.&rdquo;</em></p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 131</span> &middot; Palindrome Partitioning</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; O(n&middot;2&#8319;)</span></div>
+  <div class="body">
+    <div class="knobs"><b>choice</b> = where to cut &nbsp;|&nbsp; <code>start</code> = left edge, <code>end</code> = right edge &nbsp;|&nbsp; <b>prune</b> only cut at palindromes</div>
+<pre><span class="k">private</span> <span class="k">void</span> dfs(String s, <span class="k">int</span> start, List&lt;String&gt; path, List&lt;List&lt;String&gt;&gt; res) {
+    <span class="k">if</span> (start == s.length()) { res.add(<span class="k">new</span> ArrayList&lt;&gt;(path)); <span class="k">return</span>; }
+    <span class="k">for</span> (<span class="k">int</span> end = start; end &lt; s.length(); end++) {   <span class="c">// choose the cut</span>
+        <span class="k">if</span> (!isPal(s, start, end)) <span class="k">continue</span>;
+        path.add(s.substring(start, end + <span class="s">1</span>));
+        dfs(s, end + <span class="s">1</span>, path, res);                     <span class="c">// next piece starts after the cut</span>
+        path.remove(path.size() - <span class="s">1</span>);
+    }
+}</pre>
+    <p class="g"><b>Optimisation to mention:</b> precompute <code>pal[i][j]</code> with the O(n&sup2;) interval DP (<code>pal[i][j] = s[i]==s[j] &amp;&amp; (j-i&lt;2 || pal[i+1][j-1])</code>), making the check O(1). <b>Sibling:</b> LC 132 asks for <em>minimum</em> cuts &mdash; note the word and switch to DP (&sect;3.4).</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 93</span> &middot; Restore IP Addresses</span><span class="tag">MEDIUM &middot; Amazon, Meta &middot; O(1), &le; 3&#8308; splits</span></div>
+  <div class="body">
+    <div class="knobs"><b>choice</b> = segment length 1..3 &nbsp;|&nbsp; <b>record</b> 4 segments AND string consumed &nbsp;|&nbsp; <b>prune</b> &le; 255, no leading zeros, length feasibility</div>
+<pre><span class="k">private</span> <span class="k">void</span> dfs(String s, <span class="k">int</span> start, <span class="k">int</span> seg, List&lt;String&gt; path, List&lt;String&gt; res) {
+    <span class="k">if</span> (seg == <span class="s">4</span>) {
+        <span class="k">if</span> (start == s.length()) res.add(String.join(<span class="s">"."</span>, path));
+        <span class="k">return</span>;
+    }
+    <span class="k">int</span> left = s.length() - start, need = <span class="s">4</span> - seg;
+    <span class="k">if</span> (left &lt; need || left &gt; need * <span class="s">3</span>) <span class="k">return</span>;      <span class="c">// KNOB 5: length feasibility</span>
+
+    <span class="k">for</span> (<span class="k">int</span> len = <span class="s">1</span>; len &lt;= <span class="s">3</span> &amp;&amp; start + len &lt;= s.length(); len++) {
+        String part = s.substring(start, start + len);
+        <span class="k">if</span> (part.length() &gt; <span class="s">1</span> &amp;&amp; part.charAt(<span class="s">0</span>) == <span class="s">'0'</span>) <span class="k">break</span>;   <span class="c">// "01" illegal</span>
+        <span class="k">if</span> (Integer.parseInt(part) &gt; <span class="s">255</span>) <span class="k">break</span>;
+        path.add(part);
+        dfs(s, start + len, seg + <span class="s">1</span>, path, res);
+        path.remove(path.size() - <span class="s">1</span>);
+    }
+}</pre>
+    <p class="g"><b>Gotcha:</b> <code>"0"</code> is valid, <code>"01"</code> is not &mdash; so the guard is <code>length &gt; 1 &amp;&amp; starts with '0'</code>, and it can <code>break</code> because longer prefixes from the same start are illegal too.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 79</span> &middot; Word Search</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft &middot; O(m&middot;n&middot;4&#7473;)</span></div>
+  <div class="body">
+    <div class="knobs"><b>choice</b> = one of 4 neighbours &nbsp;|&nbsp; <b>&ldquo;used&rdquo;</b> = mutate the board in place &nbsp;|&nbsp; <b>record</b> = return <code>true</code>, unwind</div>
+<pre><span class="k">private</span> <span class="k">boolean</span> dfs(<span class="k">char</span>[][] b, <span class="k">int</span> r, <span class="k">int</span> c, String w, <span class="k">int</span> k) {
+    <span class="k">if</span> (k == w.length()) <span class="k">return</span> <span class="k">true</span>;
+    <span class="k">if</span> (r &lt; <span class="s">0</span> || r &gt;= b.length || c &lt; <span class="s">0</span> || c &gt;= b[<span class="s">0</span>].length) <span class="k">return</span> <span class="k">false</span>;
+    <span class="k">if</span> (b[r][c] != w.charAt(k)) <span class="k">return</span> <span class="k">false</span>;
+
+    <span class="k">char</span> tmp = b[r][c];
+    b[r][c] = <span class="s">'#'</span>;                                   <span class="c">// CHOOSE: mark visited in-place</span>
+    <span class="k">boolean</span> found = dfs(b, r+<span class="s">1</span>, c, w, k+<span class="s">1</span>) || dfs(b, r-<span class="s">1</span>, c, w, k+<span class="s">1</span>)
+                 || dfs(b, r, c+<span class="s">1</span>, w, k+<span class="s">1</span>) || dfs(b, r, c-<span class="s">1</span>, w, k+<span class="s">1</span>);
+    b[r][c] = tmp;                                    <span class="c">// UN-CHOOSE: restore</span>
+    <span class="k">return</span> found;
+}   <span class="c">// caller loops every (r,c) as a start</span></pre>
+    <p class="g"><b>Gotcha:</b> the in-place mark <em>is</em> the <code>used[]</code> array &mdash; it stops the path eating its own tail, and the restore lets a different start reuse the letter. Forgetting the restore passes the first test and fails the second. <b>Say:</b> &ldquo;O(1) extra space; if the board must stay immutable I'd use a <code>boolean[][]</code>.&rdquo;</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 212</span> &middot; Word Search II</span><span class="tag">HARD &middot; Amazon, Google, Microsoft, Uber &middot; O(m&middot;n&middot;4&middot;3&#7473;&#8315;&sup1;)</span></div>
+  <div class="body">
+    <div class="knobs"><b>choice</b> = neighbour, but the <b>Trie</b> supplies the pruning &mdash; &ldquo;is this branch dead&rdquo; becomes one child lookup</div>
+    <p style="font-size:8.8pt">Running LC 79 per word is O(W&middot;m&middot;n&middot;4&#7473;) and TLEs. Invert the loop: walk the grid <b>once</b>, carrying a Trie node alongside the cell. No child for this letter &rarr; the branch is dead for <em>all</em> remaining words at once.</p>
+<pre><span class="k">class</span> Node { Node[] next = <span class="k">new</span> Node[<span class="s">26</span>]; String word; }   <span class="c">// word != null marks a leaf</span>
+
+<span class="k">private</span> <span class="k">void</span> dfs(<span class="k">char</span>[][] b, <span class="k">int</span> r, <span class="k">int</span> c, Node node, List&lt;String&gt; res) {
+    <span class="k">char</span> ch = b[r][c];
+    <span class="k">if</span> (ch == <span class="s">'#'</span> || node.next[ch - <span class="s">'a'</span>] == <span class="k">null</span>) <span class="k">return</span>;   <span class="c">// Trie prune</span>
+    node = node.next[ch - <span class="s">'a'</span>];
+    <span class="k">if</span> (node.word != <span class="k">null</span>) { res.add(node.word); node.word = <span class="k">null</span>; }  <span class="c">// de-dup hits</span>
+
+    b[r][c] = <span class="s">'#'</span>;
+    <span class="k">if</span> (r &gt; <span class="s">0</span>)             dfs(b, r-<span class="s">1</span>, c, node, res);
+    <span class="k">if</span> (r &lt; b.length-<span class="s">1</span>)   dfs(b, r+<span class="s">1</span>, c, node, res);
+    <span class="k">if</span> (c &gt; <span class="s">0</span>)             dfs(b, r, c-<span class="s">1</span>, node, res);
+    <span class="k">if</span> (c &lt; b[<span class="s">0</span>].length-<span class="s">1</span>) dfs(b, r, c+<span class="s">1</span>, node, res);
+    b[r][c] = ch;
+}</pre>
+    <p class="g"><b>Two tricks worth naming:</b> setting <code>node.word = null</code> after a hit both records the word and prevents duplicates without a <code>Set</code>; and pruning matched leaves out of the Trie shrinks the search as it succeeds.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 51 / 52</span> &middot; N-Queens</span><span class="tag">HARD &middot; Amazon, Google, Adobe &middot; O(n!) bound</span></div>
+  <div class="body">
+    <div class="knobs"><b>choice</b> = column for row <code>r</code> &nbsp;|&nbsp; one queen per row is <em>assumed</em>, not searched &nbsp;|&nbsp; <b>prune</b> = three O(1) conflict sets</div>
+    <p style="font-size:8.8pt">The insight is modelling: every row holds exactly one queen, so recursing row by row removes a whole dimension. Diagonals then get O(1) identity &mdash; <code>r-c</code> is constant along &ldquo;&#9585;&rdquo; (offset by <code>n</code> to stay non-negative), <code>r+c</code> along &ldquo;&#9586;&rdquo;.</p>
+<pre><span class="k">private</span> <span class="k">void</span> dfs(<span class="k">int</span> r, <span class="k">int</span> n, <span class="k">int</span>[] pos,
+                 <span class="k">boolean</span>[] col, <span class="k">boolean</span>[] diag, <span class="k">boolean</span>[] anti, List&lt;List&lt;String&gt;&gt; res) {
+    <span class="k">if</span> (r == n) { res.add(render(pos, n)); <span class="k">return</span>; }
+    <span class="k">for</span> (<span class="k">int</span> c = <span class="s">0</span>; c &lt; n; c++) {
+        <span class="k">int</span> d = r - c + n, a = r + c;
+        <span class="k">if</span> (col[c] || diag[d] || anti[a]) <span class="k">continue</span>;      <span class="c">// O(1) conflict test</span>
+        col[c] = diag[d] = anti[a] = <span class="k">true</span>;  pos[r] = c;
+        dfs(r + <span class="s">1</span>, n, pos, col, diag, anti, res);
+        col[c] = diag[d] = anti[a] = <span class="k">false</span>;             <span class="c">// three undos</span>
+    }
+}   <span class="c">// arrays: new boolean[n], new boolean[2*n], new boolean[2*n]</span></pre>
+    <p class="g"><b>LC 52</b> is identical but returns a counter &mdash; drop <code>pos</code> and <code>render</code>. <b>Follow-up:</b> swap the boolean arrays for <code>int</code> bitmasks and iterate free columns via <code>free = ~(col|diag|anti) &amp; ((1&lt;&lt;n)-1)</code>, taking <code>free &amp; -free</code>. Fastest known formulation.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 698</span> &middot; Partition to K Equal Sum Subsets</span><span class="tag">MEDIUM(hard) &middot; Amazon, Google &middot; the pruning problem</span></div>
+  <div class="body">
+    <div class="knobs"><b>choice</b> = for item <code>i</code>, which of k buckets &nbsp;|&nbsp; <b>dedup</b> = equal buckets are interchangeable &nbsp;|&nbsp; <b>prune</b> = sort descending</div>
+<pre><span class="k">private</span> <span class="k">boolean</span> dfs(<span class="k">int</span>[] nums, <span class="k">int</span> i, <span class="k">int</span>[] buckets, <span class="k">int</span> target) {
+    <span class="k">if</span> (i == nums.length) <span class="k">return</span> <span class="k">true</span>;             <span class="c">// all placed; sums must match</span>
+    <span class="k">for</span> (<span class="k">int</span> b = <span class="s">0</span>; b &lt; buckets.length; b++) {
+        <span class="k">if</span> (buckets[b] + nums[i] &gt; target) <span class="k">continue</span>;
+        <span class="hl"><span class="k">if</span> (b &gt; <span class="s">0</span> &amp;&amp; buckets[b] == buckets[b-<span class="s">1</span>]) <span class="k">continue</span>;</span>  <span class="c">// KNOB 3, bucket flavour</span>
+        buckets[b] += nums[i];
+        <span class="k">if</span> (dfs(nums, i + <span class="s">1</span>, buckets, target)) <span class="k">return</span> <span class="k">true</span>;
+        buckets[b] -= nums[i];
+        <span class="hl"><span class="k">if</span> (buckets[b] == <span class="s">0</span>) <span class="k">break</span>;</span>              <span class="c">// empty bucket failed -> all will</span>
+    }
+    <span class="k">return</span> <span class="k">false</span>;
+}   <span class="c">// caller: sum%k!=0 -> false; sort DESC; nums[0] &gt; sum/k -> false</span></pre>
+    <p class="g"><b>Three prunes carry this problem</b> &mdash; without them it TLEs: descending sort places hard items while buckets are empty; skip a bucket whose sum equals the previous one's; and if item <code>i</code> fails in an <em>empty</em> bucket, no other empty bucket helps. <b>Sibling:</b> LC 473 Matchsticks to Square is this with k = 4.</p>
+  </div>
+</div>
+
+<h3>3.3 &nbsp;Same shape, worth 10 minutes each</h3>
+<table>
+<tr><th style="width:26%">Problem</th><th style="width:30%">What the &ldquo;choice&rdquo; is</th><th style="width:44%">Knob setting / note</th></tr>
+<tr><td><b>LC 491</b> Non-decreasing Subseq.</td><td>next element &ge; last</td><td><b>Cannot sort</b> &rarr; per-level <code>HashSet</code> (&sect;2). Record every node of size &ge; 2.</td></tr>
+<tr><td><b>LC 37</b> Sudoku Solver</td><td>digit 1-9 for the next empty cell</td><td>Return <code>true</code> on the first solution. The <code>return false</code> goes <em>inside</em> the cell loop. Upgrade: row/col/box bitmasks + MRV (most-constrained cell first).</td></tr>
+<tr><td><b>LC 784</b> Letter Case Permutation</td><td>each char: lower or upper</td><td>Pick/skip skeleton. Digits branch once, letters twice.</td></tr>
+<tr><td><b>LC 526</b> Beautiful Arrangement</td><td>which number goes in position <code>i</code></td><td>Permutation + divisibility filter. Fill positions <em>backwards</em> (most-constrained first) for a large speedup.</td></tr>
+<tr><td><b>LC 254</b> Factor Combinations</td><td>next factor &ge; previous</td><td><code>start</code> is a factor floor, not an index. Loop while <code>i*i &le; n</code>, then add <code>n</code>.</td></tr>
+<tr><td><b>LC 1219</b> Path with Maximum Gold</td><td>neighbour cell</td><td>Word Search with a running max instead of a target string.</td></tr>
+<tr><td><b>LC 1863</b> Sum of All Subset XORs</td><td>include / exclude</td><td>Backtracking is accepted; the insight answer is <code>OR(all) &lt;&lt; (n-1)</code> &mdash; each bit is set in half the subsets.</td></tr>
+<tr><td><b>LC 267</b> Palindrome Permutation II</td><td>half-permutation, then mirror</td><td>Permutations II on half the multiset. Reduces n! to (n/2)!.</td></tr>
+</table>
+
+<h3 class="page-break">3.4 &nbsp;The look-alikes that are secretly DP</h3>
+<p>Roughly a third of candidates lose this family by writing exponential backtracking for a problem that wanted DP. The tell is one word in the first sentence.</p>
+
+<table>
+<tr><th style="width:30%">The problem asks for&hellip;</th><th style="width:22%">Right tool</th><th style="width:48%">Why</th></tr>
+<tr><td><b>&ldquo;return all / list every&rdquo;</b></td><td>Backtracking</td><td>The output itself is exponential, so exponential work is unavoidable. Nothing to memoise.</td></tr>
+<tr><td><b>&ldquo;how many ways&rdquo;</b></td><td>DP</td><td>You need a count, not the items. Overlapping subproblems collapse into a table.</td></tr>
+<tr><td><b>&ldquo;minimum / maximum&rdquo;</b></td><td>DP or greedy</td><td>Only the optimum survives; the enumeration is waste.</td></tr>
+<tr><td><b>&ldquo;is it possible&rdquo;</b></td><td>DP, or backtracking + memo</td><td>Boolean reachability. Memoise the state, or prune hard.</td></tr>
+</table>
+
+<div class="box trap">
+  <div class="lbl">The four you must separate on sight</div>
+<table style="margin:5px 0 0">
+<tr><th style="width:30%">Looks like</th><th style="width:24%">Actually is</th><th style="width:46%">The distinguishing detail</th></tr>
+<tr><td><b>LC 39</b> Combination Sum</td><td>Backtracking</td><td>Wants the combinations themselves.</td></tr>
+<tr><td><b>LC 377</b> Combination Sum IV</td><td>1-D DP</td><td>Wants a <em>count</em> &mdash; and despite the name it counts <em>permutations</em>. <code>dp[t] += dp[t-num]</code>, target in the <b>outer</b> loop.</td></tr>
+<tr><td><b>LC 518</b> Coin Change II</td><td>1-D DP</td><td>Counts true combinations. Same recurrence, but <b>coin in the outer loop</b> &mdash; that loop order kills reorderings, the DP equivalent of the <code>start</code> index.</td></tr>
+<tr><td><b>LC 416</b> Partition Equal Subset Sum</td><td>0/1 knapsack DP</td><td>Boolean over sums, not a listing. <code>dp[s] |= dp[s-num]</code>, <code>s</code> descending.</td></tr>
+</table>
+  <p style="margin:7px 0 0"><b>Memorise this pair &mdash; interviewers love it:</b></p>
+<pre class="tight" style="background:#fff;border-left-color:#a32020;margin-bottom:0">for (int coin : coins)              for (int t = 1; t &lt;= target; t++)
+  for (int t = coin; t &lt;= target; t++)  for (int coin : coins)
+    dp[t] += dp[t - coin];                if (t &gt;= coin) dp[t] += dp[t - coin];
+
+  LC 518: COMBINATIONS  {1,1,2}       LC 377: PERMUTATIONS  {1,1,2},{1,2,1},{2,1,1}
+  outer = item -> each item is         outer = target -> every item is reconsidered
+  considered once, in a fixed order    at every step, so orderings multiply</pre>
+</div>
+
+<h4>The bridge: backtracking &rarr; memo &rarr; DP (LC 494 Target Sum)</h4>
+<p>When a problem says &ldquo;how many&rdquo;, write the backtracking first, then name the repeated state and memoise. Then reduce.</p>
+<pre><span class="c">// 1. Brute force, pick/skip skeleton -- O(2^n)</span>
+<span class="k">int</span> dfs(<span class="k">int</span>[] a, <span class="k">int</span> i, <span class="k">int</span> sum, <span class="k">int</span> target) {
+    <span class="k">if</span> (i == a.length) <span class="k">return</span> sum == target ? <span class="s">1</span> : <span class="s">0</span>;
+    <span class="k">return</span> dfs(a, i+<span class="s">1</span>, sum + a[i], target) + dfs(a, i+<span class="s">1</span>, sum - a[i], target);
+}
+<span class="c">// 2. Say: "the state is (i, sum) and it recurs" -> memo on that key -> O(n * sumRange)</span>
+
+<span class="c">// 3. The reduction they want: let P = the '+' subset, N = the '-' subset.</span>
+<span class="c">//    P - N = target and P + N = sum  =>  P = (sum + target) / 2</span>
+<span class="c">//    "How many subsets sum to (sum+target)/2?" -- plain 0/1 subset-sum counting.</span>
+<span class="k">public</span> <span class="k">int</span> findTargetSumWays(<span class="k">int</span>[] nums, <span class="k">int</span> target) {
+    <span class="k">int</span> sum = <span class="s">0</span>; <span class="k">for</span> (<span class="k">int</span> x : nums) sum += x;
+    <span class="k">if</span> (Math.abs(target) &gt; sum || ((sum + target) &amp; <span class="s">1</span>) == <span class="s">1</span>) <span class="k">return</span> <span class="s">0</span>;  <span class="c">// parity</span>
+    <span class="k">int</span> s = (sum + target) / <span class="s">2</span>;
+    <span class="k">int</span>[] dp = <span class="k">new</span> <span class="k">int</span>[s + <span class="s">1</span>];  dp[<span class="s">0</span>] = <span class="s">1</span>;
+    <span class="k">for</span> (<span class="k">int</span> num : nums)
+        <span class="k">for</span> (<span class="k">int</span> t = s; t &gt;= num; t--)      <span class="c">// DOWNWARD => 0/1, each item once</span>
+            dp[t] += dp[t - num];
+    <span class="k">return</span> dp[s];
+}</pre>
+
+<div class="box win">
+  <div class="lbl">The one-line rule for knapsack loop direction</div>
+  <p style="margin-bottom:0"><b>Sum downwards for 0/1</b> (each item once &mdash; you read <code>dp[t-num]</code> from the previous item's row); <b>upwards for unbounded</b> (item reusable &mdash; you read the current row, already updated). This is the DP mirror of <code>dfs(i+1)</code> vs <code>dfs(i)</code>.</p>
+</div>
+</section>
+
+<!-- ============================ 4. REFERENCE ============================ -->
+<section class="page-break">
+<h2><span class="num">04</span>Reference</h2>
+
+<h3>Complexity cheat sheet</h3>
+<p>Every one is &ldquo;output size &times; cost to emit one output.&rdquo; State the output size and you have stated the complexity.</p>
+<table>
+<tr><th style="width:34%">Shape</th><th style="width:22%">Time</th><th style="width:14%">Space</th><th style="width:30%">Because</th></tr>
+<tr><td>Subsets (78, 90)</td><td>O(n &middot; 2&#8319;)</td><td>O(n)</td><td>2&#8319; subsets, O(n) to copy each</td></tr>
+<tr><td>Combinations of size k (77)</td><td>O(k &middot; C(n,k))</td><td>O(k)</td><td>C(n,k) results</td></tr>
+<tr><td>Permutations (46, 47)</td><td>O(n &middot; n!)</td><td>O(n)</td><td>n! results</td></tr>
+<tr><td>Combination Sum (39)</td><td>O(n<sup>T/m</sup>)</td><td>O(T/m)</td><td>branching n, depth target / min-candidate</td></tr>
+<tr><td>Combination Sum II (40)</td><td>O(n &middot; 2&#8319;)</td><td>O(n)</td><td>each element in or out</td></tr>
+<tr><td>String partitioning (131)</td><td>O(n &middot; 2&#8319;)</td><td>O(n)</td><td>2&#8319;&#8315;&sup1; ways to place cuts</td></tr>
+<tr><td>Grid word search (79)</td><td>O(m &middot; n &middot; 4&#7473;)</td><td>O(L)</td><td>every cell a start, 4-way branch, depth L</td></tr>
+<tr><td>Grid + Trie (212)</td><td>O(m &middot; n &middot; 4 &middot; 3&#7473;&#8315;&sup1;)</td><td>O(&Sigma;words)</td><td>can't return to the cell you came from</td></tr>
+<tr><td>N-Queens (51)</td><td>O(n!)</td><td>O(n)</td><td>&le; n choices per row, pruned hard</td></tr>
+<tr><td>k-subset bucketing (698)</td><td>O(k &middot; 2&#8319;) memoised</td><td>O(2&#8319;)</td><td>state = bitmask of placed items</td></tr>
+</table>
+<p style="font-size:8.5pt;color:var(--ink2)"><b>On space:</b> quote O(n) for the stack plus <code>path</code>, and say the output isn't counted. They ask this deliberately &mdash; the right reply is &ldquo;excluding output, O(n); including output, it is the output size.&rdquo;</p>
+
+<h3>Top bugs, in the order they bite</h3>
+<table>
+<tr><th style="width:38%">Bug</th><th style="width:62%">Symptom &amp; fix</th></tr>
+<tr><td><code>res.add(path)</code> without copying</td><td>All results identical / empty &rarr; <code>new ArrayList&lt;&gt;(path)</code></td></tr>
+<tr><td>Missing un-choose</td><td>Results grow monotonically &rarr; write choose/un-choose as a pair, always</td></tr>
+<tr><td><code>i &gt; 0</code> instead of <code>i &gt; start</code></td><td>Loses valid answers containing repeated values, e.g. <code>[1,1]</code></td></tr>
+<tr><td>Dedup without sorting first</td><td>The guard silently does nothing &mdash; equal values aren't adjacent</td></tr>
+<tr><td><code>dfs(i)</code> vs <code>dfs(i+1)</code> mixed up</td><td>Stack overflow, or missing reuse answers</td></tr>
+<tr><td>Goal test after the loop, not before</td><td>Overruns the target, misses leaves</td></tr>
+<tr><td><code>return</code> after recording in a subsets problem</td><td>Truncates the tree &mdash; subsets need <em>no</em> return at the record point</td></tr>
+<tr><td>Undoing one of two mutations (<code>used[]</code> + <code>path</code>)</td><td>Elements leak between branches; wrong and hard to spot</td></tr>
+<tr><td>Dedup <code>HashSet</code> hoisted to a field</td><td>Deletes valid answers across sibling subtrees &mdash; it must be per-level</td></tr>
+</table>
+
+<div class="box key">
+  <div class="lbl">A 90-second opening that works for any problem here</div>
+  <ol style="margin-bottom:0">
+    <li><b>Classify aloud.</b> &ldquo;This asks me to <em>enumerate</em>, not count &mdash; so backtracking, not DP.&rdquo;</li>
+    <li><b>Define the tree.</b> &ldquo;A node is a partial combination; at each node I choose the next element from index <code>start</code> onwards.&rdquo;</li>
+    <li><b>Set the knobs explicitly.</b> &ldquo;Order doesn't matter &rarr; carry <code>start</code>. Reuse allowed &rarr; recurse with <code>i</code>. Input has duplicates &rarr; sort and skip equal siblings.&rdquo;</li>
+    <li><b>State complexity before coding.</b> &ldquo;Up to 2&#8319; results, O(n) to copy each &rarr; O(n&middot;2&#8319;) time, O(n) auxiliary.&rdquo;</li>
+    <li><b>Then write it</b> &mdash; un-choose line immediately after the choose line, before filling in the middle.</li>
+    <li><b>Dry-run <code>[1,1,2]</code></b> two levels out loud. That's where the dedup bug shows, and checking is worth as much as the code.</li>
+  </ol>
+</div>
+
+<h3>Practice ladder</h3>
+<p>Each rung changes exactly one knob from the previous.</p>
+<table>
+<tr><th style="width:10%">Session</th><th style="width:46%">Problems</th><th style="width:44%">What you're drilling</th></tr>
+<tr><td><b>1</b></td><td>78 &rarr; 77 &rarr; 39</td><td>The template, and knobs 1, 2, 4</td></tr>
+<tr><td><b>2</b></td><td>90 &rarr; 40 &rarr; 216</td><td>Knob 3 (dedup) and knob 5 (pruning)</td></tr>
+<tr><td><b>3</b></td><td>46 &rarr; 47</td><td><code>used[]</code>, and why the dedup guard changes form</td></tr>
+<tr><td><b>4</b></td><td>17 &rarr; 22 &rarr; 131 &rarr; 93</td><td>Knob 6: the choice isn't an array element</td></tr>
+<tr><td><b>5</b></td><td>79 &rarr; 212 &rarr; 51</td><td>In-place state and O(1) constraint checks</td></tr>
+<tr><td><b>6</b></td><td>698 &rarr; 491 &rarr; 37</td><td>Pruning that decides TLE vs AC; dedup without sorting</td></tr>
+<tr><td><b>7</b></td><td>494 &rarr; 416 &rarr; 518 &rarr; 377</td><td>&sect;3.4 &mdash; recognising when to switch to DP</td></tr>
+</table>
+
+<div class="box win">
+  <div class="lbl">You own this pattern when you can</div>
+  <ul style="margin-bottom:0">
+    <li>Write LC 78 from scratch in under two minutes without hesitating on the un-choose line.</li>
+    <li>Explain why LC 40 uses <code>i &gt; start</code> but LC 47 uses <code>i &gt; 0 &amp;&amp; !used[i-1]</code> &mdash; from the tree, not from memory.</li>
+    <li>State, for any of the core eight, which single line converts it into any other.</li>
+    <li>See &ldquo;count the number of ways&rdquo; and reach for DP before recursion.</li>
+    <li>Name a prune for every backtracking problem you write &mdash; even if it's &ldquo;none applies, the array is unsorted.&rdquo;</li>
+  </ul>
+</div>
+
+<p class="foot">DSA Pattern Playbook Vol. I &middot; Backtracking &middot; LC 17, 22, 37, 39, 40, 46, 47, 51, 52, 77, 78, 79, 90, 93, 131, 132, 212, 216, 254, 267, 377, 416, 473, 491, 494, 518, 526, 698, 784, 1219, 1863</p>
+</section>
+
+</body>
+</html>

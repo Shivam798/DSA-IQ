@@ -1,0 +1,116 @@
+/* ============================================================
+   DSA Pattern Playbook — shared stylesheet
+   Linked by every <pattern>.html. Edit here, re-render all.
+   ============================================================ */
+
+@page { size: A4; margin: 13mm 12mm 14mm 12mm; }
+
+:root{
+  --ink:#12161c; --ink2:#39424f; --mut:#6b7480;
+  --line:#d9dee5; --line2:#eceff3;
+  --accent:#1f5fd6; --accent-bg:#eef3fd;
+  --green:#0d7a4a; --green-bg:#e9f7f0;
+  --amber:#8a5a00; --amber-bg:#fdf4e3;
+  --red:#a32020; --red-bg:#fdeeee;
+  --code-bg:#f6f8fa;
+}
+
+*{ box-sizing:border-box; }
+body{
+  font-family:"Charter","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  color:var(--ink); font-size:9.4pt; line-height:1.45; margin:0;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact;
+}
+h1,h2,h3,h4{ font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; line-height:1.2; margin:0; }
+
+/* ---------- cover ---------- */
+.cover{ height:268mm; display:flex; flex-direction:column; justify-content:center; }
+.cover .kicker{ font-size:8.5pt; letter-spacing:.22em; text-transform:uppercase; color:var(--accent); font-weight:700; font-family:Helvetica,Arial,sans-serif; }
+.cover h1{ font-size:40pt; letter-spacing:-.025em; margin:8px 0 4px; }
+.cover .sub{ font-size:13pt; color:var(--ink2); font-style:italic; max-width:132mm; }
+.cover .rule{ height:3px; background:var(--accent); width:52mm; margin:16px 0 18px; }
+.toc{ margin-top:14px; border-top:1px solid var(--line); }
+.toc .row{ display:flex; gap:12px; padding:6px 0; border-bottom:1px solid var(--line2); align-items:baseline; }
+.toc .n{ font-family:Helvetica,Arial,sans-serif; font-weight:700; color:var(--accent); width:20px; flex:none; font-size:10pt; }
+.toc .t{ font-family:Helvetica,Arial,sans-serif; font-weight:700; font-size:10pt; width:40mm; flex:none; color:var(--ink); }
+.toc .d{ font-size:8.6pt; color:var(--mut); }
+.cover .meta{ margin-top:16px; font-size:8.6pt; color:var(--mut); font-family:Helvetica,Arial,sans-serif; }
+
+.page-break{ page-break-before:always; }
+
+/* ---------- headings ---------- */
+h2{ font-size:15pt; letter-spacing:-.01em; margin:0 0 9px; padding-bottom:5px; border-bottom:2px solid var(--ink); page-break-after:avoid; }
+h2 .num{ color:var(--accent); font-variant-numeric:tabular-nums; margin-right:8px; }
+h3{ font-size:11pt; margin:14px 0 5px; page-break-after:avoid; }
+h4{ font-size:9.2pt; margin:9px 0 3px; text-transform:uppercase; letter-spacing:.08em; color:var(--mut); page-break-after:avoid; }
+p{ margin:0 0 6px; }
+ul,ol{ margin:0 0 6px; padding-left:18px; }
+li{ margin:2px 0; }
+
+/* ---------- code ---------- */
+code, .mono{ font-family:"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace; }
+p code, li code, td code, th code{ font-size:8.2pt; background:var(--code-bg); border:1px solid var(--line2); border-radius:3px; padding:0 3px; }
+
+pre{
+  background:var(--code-bg); border:1px solid var(--line); border-left:3px solid var(--accent);
+  border-radius:4px; padding:7px 9px; margin:6px 0 7px;
+  font-family:"SF Mono",Menlo,Consolas,"DejaVu Sans Mono",monospace;
+  font-size:7.7pt; line-height:1.38; white-space:pre; page-break-inside:avoid;
+}
+pre.tight{ font-size:7.3pt; }
+pre .c{ color:#7a8493; font-style:italic; }   /* comment */
+pre .k{ color:#8f2ea8; }                       /* keyword */
+pre .s{ color:#0a6b3d; }                       /* literal */
+pre .hl{ background:#fff2b8; border-radius:2px; padding:0 1px; font-weight:700; }
+
+/* ---------- tables ---------- */
+table{ width:100%; border-collapse:collapse; margin:7px 0 8px; font-size:8.1pt; page-break-inside:avoid; }
+th{ background:var(--ink); color:#fff; text-align:left; padding:4px 6px; font-family:Helvetica,Arial,sans-serif; font-weight:600; font-size:7.8pt; }
+td{ padding:4px 6px; border-bottom:1px solid var(--line2); vertical-align:top; }
+tr:nth-child(even) td{ background:#fafbfc; }
+table.mono-t td:first-child{ font-family:"SF Mono",Menlo,monospace; font-size:7.5pt; }
+
+/* ---------- callout boxes ---------- */
+.box{ border:1px solid var(--line); border-radius:5px; padding:8px 10px; margin:8px 0; page-break-inside:avoid; }
+.box .lbl{ font-family:Helvetica,Arial,sans-serif; font-size:7.4pt; font-weight:700; letter-spacing:.1em; text-transform:uppercase; margin-bottom:3px; }
+.box p:last-child, .box ul:last-child, .box ol:last-child, .box pre:last-child, .box table:last-child{ margin-bottom:0; }
+.key{ background:var(--accent-bg); border-color:#c3d5f5; } .key .lbl{ color:var(--accent); }
+.win{ background:var(--green-bg); border-color:#bfe3d2; } .win .lbl{ color:var(--green); }
+.warn{ background:var(--amber-bg); border-color:#f0dcae; } .warn .lbl{ color:var(--amber); }
+.trap{ background:var(--red-bg); border-color:#f2c7c7; } .trap .lbl{ color:var(--red); }
+
+/* ---------- problem cards ---------- */
+.prob{ border:1px solid var(--line); border-radius:5px; margin:9px 0; page-break-inside:avoid; overflow:hidden; }
+.prob > .head{ background:#f2f4f7; border-bottom:1px solid var(--line); padding:5px 9px; display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+.prob > .head .t{ font-family:Helvetica,Arial,sans-serif; font-weight:700; font-size:9.6pt; }
+.prob > .head .t .lc{ color:var(--accent); }
+.prob > .head .tag{ font-family:Helvetica,Arial,sans-serif; font-size:7.2pt; color:var(--mut); white-space:nowrap; }
+.prob > .body{ padding:7px 9px 8px; }
+.prob > .body > *:last-child{ margin-bottom:0; }
+
+.knobs{ font-family:"SF Mono",Menlo,monospace; font-size:7.3pt; background:#fff; border:1px dashed var(--line);
+        border-radius:4px; padding:4px 7px; margin:0 0 6px; color:var(--ink2); }
+.knobs b{ color:var(--ink); }
+.g{ font-size:8.6pt; margin-bottom:0; }
+.g b{ color:var(--red); }
+
+/* ---------- approach ladder (brute -> optimal) ---------- */
+.step{ border-left:3px solid var(--accent); padding:0 0 0 10px; margin:9px 0; page-break-inside:avoid; }
+.step > .sh{ font-family:Helvetica,Arial,sans-serif; font-weight:700; font-size:9.4pt; margin-bottom:3px; display:flex; gap:8px; align-items:baseline; }
+.step > .sh .sn{ background:var(--accent); color:#fff; border-radius:3px; padding:1px 5px; font-size:7.4pt; letter-spacing:.05em; }
+.step > .sh .cx{ margin-left:auto; font-weight:400; font-size:7.8pt; color:var(--mut); font-family:"SF Mono",Menlo,monospace; }
+.step > *:last-child{ margin-bottom:0; }
+.step.final{ border-left-color:var(--green); }
+.step.final > .sh .sn{ background:var(--green); }
+
+/* ---------- misc ---------- */
+.split{ display:flex; gap:10px; }
+.split > *{ flex:1; min-width:0; }
+.split pre.tight{ font-size:7pt; }
+
+.lead{ font-size:10pt; color:var(--ink2); margin-bottom:10px; }
+
+.tree{ font-family:"SF Mono",Menlo,monospace; font-size:7.4pt; line-height:1.32; background:#fff;
+       border:1px solid var(--line); border-radius:4px; padding:8px 10px; margin:7px 0; white-space:pre; page-break-inside:avoid; }
+
+.foot{ margin-top:12px; padding-top:6px; border-top:1px solid var(--line); font-size:7.8pt; color:var(--mut); font-style:italic; }

@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The Sheet — 142 Questions</title>
+<link rel="stylesheet" href="playbook.css">
+<style>
+  td.rk{font-family:"SF Mono",Menlo,monospace;font-size:7.4pt;color:var(--mut);}
+  td.dn{text-align:center;font-weight:700;}
+  .yes{color:var(--green);} .no{color:#c9ced6;}
+  td.co{font-size:7.4pt;color:var(--mut);}
+  .bar{height:7px;background:var(--line2);border-radius:4px;overflow:hidden;min-width:34mm;}
+  .bar > i{display:block;height:100%;background:var(--green);}
+  .pill{font-family:Helvetica,Arial,sans-serif;font-size:7pt;font-weight:700;padding:1px 5px;
+        border-radius:3px;background:var(--accent-bg);color:var(--accent);white-space:nowrap;}
+  h3.pat{display:flex;align-items:baseline;gap:10px;}
+  h3.pat .cnt{font-size:8pt;font-weight:400;color:var(--mut);margin-left:auto;}
+</style></head><body>
+<section class="cover">
+  <div class="kicker">DSA Pattern Playbook &middot; The Index</div>
+  <h1>The Sheet</h1>
+  <div class="rule"></div>
+  <div class="sub">142 interview questions across 18 patterns, ranked and tiered &mdash; and which volume of the playbook explains each one.</div>
+  <div class="toc">
+    <div class="row"><div class="n">01</div><div class="t">Progress</div><div class="d">Coverage per pattern, per tier, and which playbook volume to read for it.</div></div>
+    <div class="row"><div class="n">02</div><div class="t">By Pattern</div><div class="d">The full sheet grouped the way you study it &mdash; every question with difficulty, tier, companies and key technique.</div></div>
+    <div class="row"><div class="n">03</div><div class="t">By Tier</div><div class="d">The same 142 questions in revision order: tier 1 must-know first.</div></div>
+  </div>
+  <div class="meta">Source of truth is <span class="mono">DSA-Sheet.csv</span> &mdash; edit that, then re-run <span class="mono">src/build-sheet.py</span> and re-print.</div>
+</section>
+<section class="page-break"><h2><span class="num">01</span>Progress</h2>
+<p class="lead"><b>53 of 142</b> marked done (37%). Tier 1 is the must-know core; tier 3 is polish.</p>
+<table><tr><th style="width:20%">Pattern</th><th style="width:8%">Total</th><th style="width:8%">Done</th><th style="width:24%">Coverage</th><th style="width:14%">Tier 1 / 2 / 3</th><th style="width:26%">Playbook volume</th></tr>
+<tr><td><b>Trees</b></td><td>16</td><td>7</td><td><span class="bar"><i style="width:44%"></i></span></td><td>7 / 8 / 1</td><td><span class="pill">Vol IV</span> Trees &amp; Tries</td></tr>
+<tr><td><b>Arrays &amp; Hashing</b></td><td>12</td><td>6</td><td><span class="bar"><i style="width:50%"></i></span></td><td>6 / 4 / 2</td><td><span class="pill">Vol V</span> Arrays &amp; Hashing</td></tr>
+<tr><td><b>Graphs</b></td><td>12</td><td>5</td><td><span class="bar"><i style="width:42%"></i></span></td><td>4 / 6 / 2</td><td><span class="pill">Vol III</span> Graphs</td></tr>
+<tr><td><b>1-D DP</b></td><td>11</td><td>6</td><td><span class="bar"><i style="width:55%"></i></span></td><td>6 / 4 / 1</td><td><span class="pill">Vol II</span> Dynamic Programming</td></tr>
+<tr><td><b>Linked List</b></td><td>10</td><td>5</td><td><span class="bar"><i style="width:50%"></i></span></td><td>5 / 5 / 0</td><td><span class="pill">Vol XII</span> Linked List</td></tr>
+<tr><td><b>Backtracking</b></td><td>9</td><td>5</td><td><span class="bar"><i style="width:56%"></i></span></td><td>4 / 3 / 2</td><td><span class="pill">Vol I</span> Backtracking</td></tr>
+<tr><td><b>2-D DP</b></td><td>8</td><td>3</td><td><span class="bar"><i style="width:38%"></i></span></td><td>2 / 4 / 2</td><td><span class="pill">Vol II</span> Dynamic Programming</td></tr>
+<tr><td><b>Binary Search</b></td><td>7</td><td>2</td><td><span class="bar"><i style="width:29%"></i></span></td><td>2 / 4 / 1</td><td><span class="pill">Vol VIII</span> Binary Search</td></tr>
+<tr><td><b>Stack</b></td><td>7</td><td>2</td><td><span class="bar"><i style="width:29%"></i></span></td><td>2 / 4 / 1</td><td><span class="pill">Vol IX</span> Stack</td></tr>
+<tr><td><b>Advanced Graphs</b></td><td>6</td><td>1</td><td><span class="bar"><i style="width:17%"></i></span></td><td>1 / 3 / 2</td><td><span class="pill">Vol III</span> Graphs</td></tr>
+<tr><td><b>Bit Manipulation</b></td><td>6</td><td>0</td><td><span class="bar"><i style="width:0%"></i></span></td><td>0 / 4 / 2</td><td><span class="pill">Vol XIV</span> Bit Manipulation</td></tr>
+<tr><td><b>Heap / Priority Queue</b></td><td>6</td><td>2</td><td><span class="bar"><i style="width:33%"></i></span></td><td>2 / 2 / 2</td><td><span class="pill">Vol X</span> Heap</td></tr>
+<tr><td><b>Intervals</b></td><td>6</td><td>2</td><td><span class="bar"><i style="width:33%"></i></span></td><td>2 / 3 / 1</td><td><span class="pill">Vol XI</span> Intervals</td></tr>
+<tr><td><b>Math &amp; Geometry</b></td><td>6</td><td>0</td><td><span class="bar"><i style="width:0%"></i></span></td><td>0 / 4 / 2</td><td><span class="pill">Vol XV</span> Math &amp; Geometry</td></tr>
+<tr><td><b>Sliding Window</b></td><td>6</td><td>2</td><td><span class="bar"><i style="width:33%"></i></span></td><td>2 / 3 / 1</td><td><span class="pill">Vol VII</span> Sliding Window</td></tr>
+<tr><td><b>Two Pointers</b></td><td>6</td><td>3</td><td><span class="bar"><i style="width:50%"></i></span></td><td>3 / 3 / 0</td><td><span class="pill">Vol VI</span> Two Pointers</td></tr>
+<tr><td><b>Greedy</b></td><td>5</td><td>1</td><td><span class="bar"><i style="width:20%"></i></span></td><td>1 / 3 / 1</td><td><span class="pill">Vol XIII</span> Greedy</td></tr>
+<tr><td><b>Tries</b></td><td>3</td><td>1</td><td><span class="bar"><i style="width:33%"></i></span></td><td>1 / 2 / 0</td><td><span class="pill">Vol IV</span> Trees &amp; Tries</td></tr>
+<tr><td><b>TOTAL</b></td><td><b>142</b></td><td><b>53</b></td><td><span class="bar"><i style="width:37%"></i></span></td><td>50 / 69 / 23</td><td></td></tr>
+</table>
+<div class="box key"><div class="lbl">How to use this with the playbook</div>
+<p style="margin-bottom:0">Each volume teaches <b>one template plus the knobs that vary it</b>, then works the questions from this
+sheet as cards. Read a volume's &sect;1&ndash;&sect;2 once, then solve that pattern's tier 1 rows here from scratch before
+looking at &sect;3. Flip the <span class="mono">Done</span> column in the CSV as you go and re-run the build script &mdash;
+the bars above are generated from it.</p></div>
+</section>
+<section class="page-break"><h2><span class="num">02</span>By Pattern</h2><p class="lead">Grouped the way you study. Within a pattern, rows are in the sheet's own rank order.</p>
+<h3 class="pat">1-D DP <span class="pill">Vol II &middot; Dynamic Programming</span><span class="cnt">6/11 done</span></h3>
+<table><tr><th style="width:5%">#</th><th style="width:33%">Question</th><th style="width:9%">Diff</th><th style="width:6%">Tier</th><th style="width:6%">Done</th><th style="width:41%">Key technique</th></tr>
+<tr><td class="rk">40</td><td>Climbing Stairs (LC 70)</td><td>Easy</td><td>1</td><td class="dn yes">&#10003;</td><td>Fibonacci DP<br><span class="co">Amazon, Google, Adobe, Apple</span></td></tr>
+<tr><td class="rk">41</td><td>Coin Change (LC 322)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>Unbounded knapsack min<br><span class="co">Amazon, Google, Uber, Microsoft</span></td></tr>
+<tr><td class="rk">42</td><td>House Robber (LC 198)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>Rob/skip DP<br><span class="co">Amazon, Google, LinkedIn</span></td></tr>
+<tr><td class="rk">43</td><td>Longest Increasing Subsequence (LC 300)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>DP O(n^2) / patience O(n log n)<br><span class="co">Amazon, Google, Microsoft</span></td></tr>
+<tr><td class="rk">44</td><td>Longest Palindromic Substring (LC 5)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>Expand around center / DP<br><span class="co">Amazon, Microsoft, Adobe</span></td></tr>
+<tr><td class="rk">45</td><td>Word Break (LC 139)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>DP + dictionary set<br><span class="co">Amazon, Google, Meta, Uber</span></td></tr>
+<tr><td class="rk">98</td><td>Decode Ways (LC 91)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>DP on valid 1/2-digit<br><span class="co">Amazon, Meta, Google, Uber</span></td></tr>
+<tr><td class="rk">99</td><td>House Robber II (LC 213)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Two linear passes (circle)<br><span class="co">Amazon, Google, Microsoft</span></td></tr>
+<tr><td class="rk">100</td><td>Maximum Product Subarray (LC 152)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Track min &amp; max<br><span class="co">Amazon, LinkedIn, Google</span></td></tr>
+<tr><td class="rk">101</td><td>Partition Equal Subset Sum (LC 416)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>0/1 knapsack subset<br><span class="co">Amazon, Google, Meta</span></td></tr>
+<tr><td class="rk">134</td><td>Palindromic Substrings (LC 647)</td><td>Medium</td><td>3</td><td class="dn no">&mdash;</td><td>Expand around center<br><span class="co">Amazon, Meta</span></td></tr>
+</table>
+<h3 class="pat">2-D DP <span class="pill">Vol II &middot; Dynamic Programming</span><span class="cnt">3/8 done</span></h3>
+<table><tr><th style="width:5%">#</th><th style="width:33%">Question</th><th style="width:9%">Diff</th><th style="width:6%">Tier</th><th style="width:6%">Done</th><th style="width:41%">Key technique</th></tr>
+<tr><td class="rk">46</td><td>Longest Common Subsequence (LC 1143)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>2D grid DP<br><span class="co">Amazon, Google, Microsoft</span></td></tr>
+<tr><td class="rk">47</td><td>Edit Distance (LC 72)</td><td>Hard</td><td>1</td><td class="dn yes">&#10003;</td><td>Levenshtein 2D DP<br><span class="co">Amazon, Google, Microsoft, Uber</span></td></tr>
+<tr><td class="rk">102</td><td>Best Time Buy/Sell with Cooldown (LC 309)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>State machine DP<br><span class="co">Amazon, Google</span></td></tr>
+<tr><td class="rk">103</td><td>Coin Change II (LC 518)</td><td>Medium</td><td>2</td><td class="dn yes">&#10003;</td><td>Unbounded knapsack count<br><span class="co">Amazon, Google</span></td></tr>
+<tr><td class="rk">104</td><td>Unique Paths (LC 62)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Grid path counting DP<br><span class="co">Amazon, Google, Bloomberg</span></td></tr>
+<tr><td class="rk">105</td><td>Longest Increasing Path in Matrix (LC 329)</td><td>Hard</td><td>2</td><td class="dn no">&mdash;</td><td>DFS + memoization<br><span class="co">Amazon, Google, Meta</span></td></tr>
+<tr><td class="rk">135</td><td>Interleaving String (LC 97)</td><td>Medium</td><td>3</td><td class="dn no">&mdash;</td><td>2D boolean DP<br><span class="co">Amazon, Google</span></td></tr>
+<tr><td class="rk">136</td><td>Target Sum (LC 494)</td><td>Medium</td><td>3</td><td class="dn no">&mdash;</td><td>Subset-sum transform<br><span class="co">Amazon, Meta, Google</span></td></tr>
+</table>
+<h3 class="pat">Advanced Graphs <span class="pill">Vol III &middot; Graphs</span><span class="cnt">1/6 done</span></h3>
+<table><tr><th style="width:5%">#</th><th style="width:33%">Question</th><th style="width:9%">Diff</th><th style="width:6%">Tier</th><th style="width:6%">Done</th><th style="width:41%">Key technique</th></tr>
+<tr><td class="rk">39</td><td>Alien Dictionary (LC 269)</td><td>Hard</td><td>1</td><td class="dn yes">&#10003;</td><td>Build graph + topo sort<br><span class="co">Amazon, Meta, Google, Airbnb</span></td></tr>
+<tr><td class="rk">95</td><td>Cheapest Flights Within K Stops (LC 787)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Bellman-Ford / BFS layers<br><span class="co">Amazon, Google, Uber</span></td></tr>
+<tr><td class="rk">96</td><td>Min Cost to Connect All Points (LC 1584)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Prim&#x27;s MST<br><span class="co">Amazon, Google</span></td></tr>
+<tr><td class="rk">97</td><td>Network Delay Time (LC 743)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Dijkstra shortest path<br><span class="co">Amazon, Google, Uber</span></td></tr>
+<tr><td class="rk">132</td><td>Reconstruct Itinerary (LC 332)</td><td>Hard</td><td>3</td><td class="dn no">&mdash;</td><td>Hierholzer Eulerian path<br><span class="co">Amazon, Google, Uber</span></td></tr>
+<tr><td class="rk">133</td><td>Swim in Rising Water (LC 778)</td><td>Hard</td><td>3</td><td class="dn no">&mdash;</td><td>Dijkstra / BS + DFS<br><span class="co">Amazon, Google</span></td></tr>
+</table>
+<h3 class="pat">Arrays &amp; Hashing <span class="pill">Vol V &middot; Arrays &amp; Hashing</span><span class="cnt">6/12 done</span></h3>
+<table><tr><th style="width:5%">#</th><th style="width:33%">Question</th><th style="width:9%">Diff</th><th style="width:6%">Tier</th><th style="width:6%">Done</th><th style="width:41%">Key technique</th></tr>
+<tr><td class="rk">1</td><td>Best Time to Buy &amp; Sell Stock (LC 121)</td><td>Easy</td><td>1</td><td class="dn yes">&#10003;</td><td>Track running min / max profit<br><span class="co">Amazon, Meta, Google, Bloomberg</span></td></tr>
+<tr><td class="rk">2</td><td>Contains Duplicate (LC 217)</td><td>Easy</td><td>1</td><td class="dn yes">&#10003;</td><td>HashSet membership<br><span class="co">Amazon, Google, Apple</span></td></tr>
+<tr><td class="rk">3</td><td>Two Sum (LC 1)</td><td>Easy</td><td>1</td><td class="dn yes">&#10003;</td><td>HashMap complement lookup<br><span class="co">Amazon, Google, Microsoft, Meta</span></td></tr>
+<tr><td class="rk">4</td><td>Maximum Subarray - Kadane (LC 53)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>Kadane&#x27;s DP running sum<br><span class="co">Amazon, Microsoft, LinkedIn, Bloomberg</span></td></tr>
+<tr><td class="rk">5</td><td>Product of Array Except Self (LC 238)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>Prefix &amp; suffix products<br><span class="co">Amazon, Meta, Microsoft, Apple</span></td></tr>
+<tr><td class="rk">6</td><td>Top K Frequent Elements (LC 347)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>HashMap + bucket sort / heap<br><span class="co">Amazon, Meta, Google, Uber</span></td></tr>
+<tr><td class="rk">51</td><td>Valid Anagram (LC 242)</td><td>Easy</td><td>2</td><td class="dn no">&mdash;</td><td>Char frequency count<br><span class="co">Amazon, Google, Bloomberg</span></td></tr>
+<tr><td class="rk">52</td><td>Group Anagrams (LC 49)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Sorted-key / count-key hashing<br><span class="co">Amazon, Uber, Microsoft, Meta</span></td></tr>
+<tr><td class="rk">53</td><td>Longest Consecutive Sequence (LC 128)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>HashSet sequence-start check<br><span class="co">Amazon, Google, Meta</span></td></tr>
+<tr><td class="rk">54</td><td>Subarray Sum Equals K (LC 560)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Prefix sum + HashMap<br><span class="co">Amazon, Meta, Google</span></td></tr>
+<tr><td class="rk">120</td><td>Majority Element - Boyer-Moore (LC 169)</td><td>Easy</td><td>3</td><td class="dn no">&mdash;</td><td>Boyer-Moore voting<br><span class="co">Amazon, Adobe, Google</span></td></tr>
+<tr><td class="rk">121</td><td>Encode and Decode Strings (LC 271)</td><td>Medium</td><td>3</td><td class="dn no">&mdash;</td><td>Length-prefixed serialization<br><span class="co">Google, Meta, Amazon</span></td></tr>
+</table>
+<h3 class="pat">Backtracking <span class="pill">Vol I &middot; Backtracking</span><span class="cnt">5/9 done</span></h3>
+<table><tr><th style="width:5%">#</th><th style="width:33%">Question</th><th style="width:9%">Diff</th><th style="width:6%">Tier</th><th style="width:6%">Done</th><th style="width:41%">Key technique</th></tr>
+<tr><td class="rk">31</td><td>Combination Sum (LC 39)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>DFS with reuse index<br><span class="co">Amazon, Uber, Meta, Bloomberg</span></td></tr>
+<tr><td class="rk">32</td><td>Permutations (LC 46)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>Used-array swap DFS<br><span class="co">Amazon, Meta, Microsoft</span></td></tr>
+<tr><td class="rk">33</td><td>Subsets (LC 78)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>Include/exclude recursion<br><span class="co">Amazon, Meta, Google, Bloomberg</span></td></tr>
+<tr><td class="rk">34</td><td>Word Search (LC 79)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>Grid DFS + visited<br><span class="co">Amazon, Meta, Microsoft, Bloomberg</span></td></tr>
+<tr><td class="rk">86</td><td>Letter Combinations of Phone No. (LC 17)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Digit-&gt;letters DFS<br><span class="co">Amazon, Meta, Google, Uber</span></td></tr>
+<tr><td class="rk">87</td><td>Palindrome Partitioning (LC 131)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>DFS + palindrome check<br><span class="co">Amazon, Google</span></td></tr>
+<tr><td class="rk">88</td><td>Subsets II (LC 90)</td><td>Medium</td><td>2</td><td class="dn yes">&#10003;</td><td>Sort + skip dups<br><span class="co">Amazon, Meta</span></td></tr>
+<tr><td class="rk">128</td><td>Combination Sum II (LC 40)</td><td>Medium</td><td>3</td><td class="dn no">&mdash;</td><td>Sort + skip dups, no reuse<br><span class="co">Amazon, Microsoft</span></td></tr>
+<tr><td class="rk">129</td><td>N-Queens (LC 51)</td><td>Hard</td><td>3</td><td class="dn no">&mdash;</td><td>Column/diagonal sets DFS<br><span class="co">Amazon, Google, Adobe</span></td></tr>
+</table>
+<h3 class="pat">Binary Search <span class="pill">Vol VIII &middot; Binary Search</span><span class="cnt">2/7 done</span></h3>
+<table><tr><th style="width:5%">#</th><th style="width:33%">Question</th><th style="width:9%">Diff</th><th style="width:6%">Tier</th><th style="width:6%">Done</th><th style="width:41%">Key technique</th></tr>
+<tr><td class="rk">14</td><td>Binary Search (LC 704)</td><td>Easy</td><td>1</td><td class="dn yes">&#10003;</td><td>Classic lo/hi mid<br><span class="co">Amazon, Google, Microsoft</span></td></tr>
+<tr><td class="rk">15</td><td>Search in Rotated Sorted Array (LC 33)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>Find sorted half<br><span class="co">Amazon, Meta, Microsoft, Uber</span></td></tr>
+<tr><td class="rk">65</td><td>Find Minimum in Rotated Sorted (LC 153)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Pivot search<br><span class="co">Amazon, Microsoft, Google</span></td></tr>
+<tr><td class="rk">66</td><td>Koko Eating Bananas (LC 875)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Binary search on answer<br><span class="co">Amazon, Google, Meta</span></td></tr>
+<tr><td class="rk">67</td><td>Search a 2D Matrix (LC 74)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Flattened index BS<br><span class="co">Amazon, Microsoft</span></td></tr>
+<tr><td class="rk">68</td><td>Median of Two Sorted Arrays (LC 4)</td><td>Hard</td><td>2</td><td class="dn no">&mdash;</td><td>Partition binary search<br><span class="co">Amazon, Google, Adobe, Apple</span></td></tr>
+<tr><td class="rk">124</td><td>Time Based Key-Value Store (LC 981)</td><td>Medium</td><td>3</td><td class="dn no">&mdash;</td><td>BS on timestamps<br><span class="co">Amazon, Google, Uber</span></td></tr>
+</table>
+<h3 class="pat">Bit Manipulation <span class="pill">Vol XIV &middot; Bit Manipulation</span><span class="cnt">0/6 done</span></h3>
+<table><tr><th style="width:5%">#</th><th style="width:33%">Question</th><th style="width:9%">Diff</th><th style="width:6%">Tier</th><th style="width:6%">Done</th><th style="width:41%">Key technique</th></tr>
+<tr><td class="rk">116</td><td>Counting Bits (LC 338)</td><td>Easy</td><td>2</td><td class="dn no">&mdash;</td><td>DP i&gt;&gt;1 + i&amp;1<br><span class="co">Amazon, Google</span></td></tr>
+<tr><td class="rk">117</td><td>Missing Number (LC 268)</td><td>Easy</td><td>2</td><td class="dn no">&mdash;</td><td>XOR / sum formula<br><span class="co">Amazon, Microsoft, Bloomberg</span></td></tr>
+<tr><td class="rk">118</td><td>Number of 1 Bits (LC 191)</td><td>Easy</td><td>2</td><td class="dn no">&mdash;</td><td>n &amp; (n-1) trick<br><span class="co">Amazon, Apple, Microsoft</span></td></tr>
+<tr><td class="rk">119</td><td>Single Number (LC 136)</td><td>Easy</td><td>2</td><td class="dn no">&mdash;</td><td>XOR cancellation<br><span class="co">Amazon, Google, Bloomberg</span></td></tr>
+<tr><td class="rk">141</td><td>Reverse Bits (LC 190)</td><td>Easy</td><td>3</td><td class="dn no">&mdash;</td><td>Bit-by-bit shift<br><span class="co">Amazon, Apple</span></td></tr>
+<tr><td class="rk">142</td><td>Sum of Two Integers (LC 371)</td><td>Medium</td><td>3</td><td class="dn no">&mdash;</td><td>XOR sum + carry shift<br><span class="co">Amazon, Google</span></td></tr>
+</table>
+<h3 class="pat">Graphs <span class="pill">Vol III &middot; Graphs</span><span class="cnt">5/12 done</span></h3>
+<table><tr><th style="width:5%">#</th><th style="width:33%">Question</th><th style="width:9%">Diff</th><th style="width:6%">Tier</th><th style="width:6%">Done</th><th style="width:41%">Key technique</th></tr>
+<tr><td class="rk">35</td><td>Clone Graph (LC 133)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>DFS/BFS + visited map<br><span class="co">Amazon, Meta, Google, Uber</span></td></tr>
+<tr><td class="rk">36</td><td>Course Schedule (LC 207)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>Topo sort / cycle detect<br><span class="co">Amazon, Meta, Google, Uber, Microsoft</span></td></tr>
+<tr><td class="rk">37</td><td>Number of Islands (LC 200)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>Flood-fill DFS/BFS<br><span class="co">Amazon, Meta, Google, Microsoft, Uber</span></td></tr>
+<tr><td class="rk">38</td><td>Rotting Oranges (LC 994)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>Multi-source BFS<br><span class="co">Amazon, Google, Microsoft</span></td></tr>
+<tr><td class="rk">89</td><td>Course Schedule II (LC 210)</td><td>Medium</td><td>2</td><td class="dn yes">&#10003;</td><td>Kahn&#x27;s topo order<br><span class="co">Amazon, Meta, Google</span></td></tr>
+<tr><td class="rk">90</td><td>Graph Valid Tree (LC 261)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Union-Find cycle + count<br><span class="co">Amazon, Meta, Google</span></td></tr>
+<tr><td class="rk">91</td><td>Number of Connected Components (LC 323)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Union-Find / DFS<br><span class="co">Amazon, Google, Uber</span></td></tr>
+<tr><td class="rk">92</td><td>Pacific Atlantic Water Flow (LC 417)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Reverse DFS from borders<br><span class="co">Amazon, Google, Meta</span></td></tr>
+<tr><td class="rk">93</td><td>Redundant Connection (LC 684)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Union-Find first cycle edge<br><span class="co">Amazon, Google</span></td></tr>
+<tr><td class="rk">94</td><td>Word Ladder (LC 127)</td><td>Hard</td><td>2</td><td class="dn no">&mdash;</td><td>BFS shortest transform<br><span class="co">Amazon, Meta, Google, Uber</span></td></tr>
+<tr><td class="rk">130</td><td>Max Area of Island (LC 695)</td><td>Medium</td><td>3</td><td class="dn no">&mdash;</td><td>DFS area count<br><span class="co">Amazon, Google, Meta</span></td></tr>
+<tr><td class="rk">131</td><td>Surrounded Regions (LC 130)</td><td>Medium</td><td>3</td><td class="dn no">&mdash;</td><td>Border DFS mark-safe<br><span class="co">Amazon, Google</span></td></tr>
+</table>
+<h3 class="pat">Greedy <span class="pill">Vol XIII &middot; Greedy</span><span class="cnt">1/5 done</span></h3>
+<table><tr><th style="width:5%">#</th><th style="width:33%">Question</th><th style="width:9%">Diff</th><th style="width:6%">Tier</th><th style="width:6%">Done</th><th style="width:41%">Key technique</th></tr>
+<tr><td class="rk">48</td><td>Jump Game (LC 55)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>Furthest-reach greedy<br><span class="co">Amazon, Google, Microsoft</span></td></tr>
+<tr><td class="rk">106</td><td>Gas Station (LC 134)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Total + running tank greedy<br><span class="co">Amazon, Google, Bloomberg</span></td></tr>
+<tr><td class="rk">107</td><td>Jump Game II (LC 45)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>BFS-like level greedy<br><span class="co">Amazon, Google, Meta</span></td></tr>
+<tr><td class="rk">108</td><td>Partition Labels (LC 763)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Last-index window<br><span class="co">Amazon, Meta, Google</span></td></tr>
+<tr><td class="rk">137</td><td>Hand of Straights (LC 846)</td><td>Medium</td><td>3</td><td class="dn no">&mdash;</td><td>Sorted + freq map greedy<br><span class="co">Google, Amazon</span></td></tr>
+</table>
+<h3 class="pat">Heap / Priority Queue <span class="pill">Vol X &middot; Heap</span><span class="cnt">2/6 done</span></h3>
+<table><tr><th style="width:5%">#</th><th style="width:33%">Question</th><th style="width:9%">Diff</th><th style="width:6%">Tier</th><th style="width:6%">Done</th><th style="width:41%">Key technique</th></tr>
+<tr><td class="rk">29</td><td>Kth Largest Element in Array (LC 215)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>Min-heap size k / quickselect<br><span class="co">Amazon, Meta, Google, Microsoft</span></td></tr>
+<tr><td class="rk">30</td><td>Find Median from Data Stream (LC 295)</td><td>Hard</td><td>1</td><td class="dn yes">&#10003;</td><td>Two heaps balance<br><span class="co">Amazon, Google, Microsoft, Uber</span></td></tr>
+<tr><td class="rk">84</td><td>K Closest Points to Origin (LC 973)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Max-heap size k / quickselect<br><span class="co">Amazon, Meta, Uber, Google</span></td></tr>
+<tr><td class="rk">85</td><td>Task Scheduler (LC 621)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Greedy freq + cooldown<br><span class="co">Amazon, Meta, Uber, Google</span></td></tr>
+<tr><td class="rk">126</td><td>Kth Largest Element in a Stream (LC 703)</td><td>Easy</td><td>3</td><td class="dn no">&mdash;</td><td>Min-heap of size k<br><span class="co">Amazon, Google</span></td></tr>
+<tr><td class="rk">127</td><td>Last Stone Weight (LC 1046)</td><td>Easy</td><td>3</td><td class="dn no">&mdash;</td><td>Max-heap simulation<br><span class="co">Amazon, Google</span></td></tr>
+</table>
+<h3 class="pat">Intervals <span class="pill">Vol XI &middot; Intervals</span><span class="cnt">2/6 done</span></h3>
+<table><tr><th style="width:5%">#</th><th style="width:33%">Question</th><th style="width:9%">Diff</th><th style="width:6%">Tier</th><th style="width:6%">Done</th><th style="width:41%">Key technique</th></tr>
+<tr><td class="rk">49</td><td>Meeting Rooms II (LC 253)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>Min-heap of end times<br><span class="co">Amazon, Meta, Google, Uber, Bloomberg</span></td></tr>
+<tr><td class="rk">50</td><td>Merge Intervals (LC 56)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>Sort by start + merge<br><span class="co">Amazon, Meta, Google, Microsoft, Bloomberg</span></td></tr>
+<tr><td class="rk">109</td><td>Meeting Rooms (LC 252)</td><td>Easy</td><td>2</td><td class="dn no">&mdash;</td><td>Sort + overlap check<br><span class="co">Amazon, Meta, Google</span></td></tr>
+<tr><td class="rk">110</td><td>Insert Interval (LC 57)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>3-phase merge<br><span class="co">Amazon, Google, Meta, LinkedIn</span></td></tr>
+<tr><td class="rk">111</td><td>Non-overlapping Intervals (LC 435)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Greedy earliest end<br><span class="co">Amazon, Google</span></td></tr>
+<tr><td class="rk">138</td><td>Minimum Interval to Include Query (LC 1851)</td><td>Hard</td><td>3</td><td class="dn no">&mdash;</td><td>Sort + heap by size<br><span class="co">Amazon, Google</span></td></tr>
+</table>
+<h3 class="pat">Linked List <span class="pill">Vol XII &middot; Linked List</span><span class="cnt">5/10 done</span></h3>
+<table><tr><th style="width:5%">#</th><th style="width:33%">Question</th><th style="width:9%">Diff</th><th style="width:6%">Tier</th><th style="width:6%">Done</th><th style="width:41%">Key technique</th></tr>
+<tr><td class="rk">16</td><td>Linked List Cycle (LC 141)</td><td>Easy</td><td>1</td><td class="dn yes">&#10003;</td><td>Floyd fast/slow<br><span class="co">Amazon, Microsoft, Bloomberg</span></td></tr>
+<tr><td class="rk">17</td><td>Merge Two Sorted Lists (LC 21)</td><td>Easy</td><td>1</td><td class="dn yes">&#10003;</td><td>Dummy head merge<br><span class="co">Amazon, Microsoft, Apple</span></td></tr>
+<tr><td class="rk">18</td><td>Reverse Linked List (LC 206)</td><td>Easy</td><td>1</td><td class="dn yes">&#10003;</td><td>Iterative pointer reversal<br><span class="co">Amazon, Meta, Microsoft, Apple</span></td></tr>
+<tr><td class="rk">19</td><td>LRU Cache (LC 146)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>HashMap + doubly linked list<br><span class="co">Amazon, Meta, Microsoft, Uber, Google</span></td></tr>
+<tr><td class="rk">20</td><td>Merge k Sorted Lists (LC 23)</td><td>Hard</td><td>1</td><td class="dn yes">&#10003;</td><td>Min-heap / divide &amp; conquer<br><span class="co">Amazon, Meta, Google, Uber</span></td></tr>
+<tr><td class="rk">69</td><td>Add Two Numbers (LC 2)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Digit-by-digit carry<br><span class="co">Amazon, Microsoft, Bloomberg, Adobe</span></td></tr>
+<tr><td class="rk">70</td><td>Copy List with Random Pointer (LC 138)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Interleave / HashMap clone<br><span class="co">Amazon, Meta, Microsoft, Bloomberg</span></td></tr>
+<tr><td class="rk">71</td><td>Find the Duplicate Number (LC 287)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Floyd cycle on indices<br><span class="co">Amazon, Google, Microsoft</span></td></tr>
+<tr><td class="rk">72</td><td>Remove Nth Node From End (LC 19)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Two-pointer gap<br><span class="co">Amazon, Meta, Microsoft</span></td></tr>
+<tr><td class="rk">73</td><td>Reorder List (LC 143)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Find mid + reverse + merge<br><span class="co">Amazon, Meta, Microsoft</span></td></tr>
+</table>
+<h3 class="pat">Math &amp; Geometry <span class="pill">Vol XV &middot; Math &amp; Geometry</span><span class="cnt">0/6 done</span></h3>
+<table><tr><th style="width:5%">#</th><th style="width:33%">Question</th><th style="width:9%">Diff</th><th style="width:6%">Tier</th><th style="width:6%">Done</th><th style="width:41%">Key technique</th></tr>
+<tr><td class="rk">112</td><td>Pow(x, n) (LC 50)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Fast exponentiation<br><span class="co">Amazon, Google, LinkedIn, Bloomberg</span></td></tr>
+<tr><td class="rk">113</td><td>Rotate Image (LC 48)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Transpose + reverse<br><span class="co">Amazon, Microsoft, Apple, Google</span></td></tr>
+<tr><td class="rk">114</td><td>Set Matrix Zeroes (LC 73)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>First row/col as markers<br><span class="co">Amazon, Microsoft, Meta</span></td></tr>
+<tr><td class="rk">115</td><td>Spiral Matrix (LC 54)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Boundary shrink walk<br><span class="co">Amazon, Microsoft, Google, Uber</span></td></tr>
+<tr><td class="rk">139</td><td>Happy Number (LC 202)</td><td>Easy</td><td>3</td><td class="dn no">&mdash;</td><td>Cycle detect on digit-squares<br><span class="co">Amazon, Google, Uber</span></td></tr>
+<tr><td class="rk">140</td><td>Multiply Strings (LC 43)</td><td>Medium</td><td>3</td><td class="dn no">&mdash;</td><td>Grade-school multiply<br><span class="co">Amazon, Meta, Microsoft</span></td></tr>
+</table>
+<h3 class="pat">Sliding Window <span class="pill">Vol VII &middot; Sliding Window</span><span class="cnt">2/6 done</span></h3>
+<table><tr><th style="width:5%">#</th><th style="width:33%">Question</th><th style="width:9%">Diff</th><th style="width:6%">Tier</th><th style="width:6%">Done</th><th style="width:41%">Key technique</th></tr>
+<tr><td class="rk">10</td><td>Longest Substring Without Repeating (LC 3)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>Variable window + last-seen map<br><span class="co">Amazon, Google, Meta, Bloomberg</span></td></tr>
+<tr><td class="rk">11</td><td>Minimum Window Substring (LC 76)</td><td>Hard</td><td>1</td><td class="dn yes">&#10003;</td><td>Need/window count expand-shrink<br><span class="co">Amazon, Meta, Uber, Microsoft</span></td></tr>
+<tr><td class="rk">58</td><td>Longest Repeating Char Replacement (LC 424)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Window - maxFreq &lt;= k<br><span class="co">Amazon, Google</span></td></tr>
+<tr><td class="rk">59</td><td>Permutation in String (LC 567)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Fixed window freq match<br><span class="co">Amazon, Microsoft, Meta</span></td></tr>
+<tr><td class="rk">60</td><td>Sliding Window Maximum (LC 239)</td><td>Hard</td><td>2</td><td class="dn no">&mdash;</td><td>Monotonic deque<br><span class="co">Amazon, Google, Uber</span></td></tr>
+<tr><td class="rk">122</td><td>Minimum Size Subarray Sum (LC 209)</td><td>Medium</td><td>3</td><td class="dn no">&mdash;</td><td>Shrinking window on sum<br><span class="co">Amazon, Google</span></td></tr>
+</table>
+<h3 class="pat">Stack <span class="pill">Vol IX &middot; Stack</span><span class="cnt">2/7 done</span></h3>
+<table><tr><th style="width:5%">#</th><th style="width:33%">Question</th><th style="width:9%">Diff</th><th style="width:6%">Tier</th><th style="width:6%">Done</th><th style="width:41%">Key technique</th></tr>
+<tr><td class="rk">12</td><td>Valid Parentheses (LC 20)</td><td>Easy</td><td>1</td><td class="dn yes">&#10003;</td><td>Matching-bracket stack<br><span class="co">Amazon, Google, Meta, Microsoft</span></td></tr>
+<tr><td class="rk">13</td><td>Daily Temperatures (LC 739)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>Monotonic decreasing stack<br><span class="co">Amazon, Google, Uber</span></td></tr>
+<tr><td class="rk">61</td><td>Decode String (LC 394)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Nested count/string stacks<br><span class="co">Amazon, Google, Bloomberg</span></td></tr>
+<tr><td class="rk">62</td><td>Evaluate Reverse Polish Notation (LC 150)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Operand stack<br><span class="co">Amazon, LinkedIn, Google</span></td></tr>
+<tr><td class="rk">63</td><td>Min Stack (LC 155)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Aux min stack / pairs<br><span class="co">Amazon, Bloomberg, Google</span></td></tr>
+<tr><td class="rk">64</td><td>Largest Rectangle in Histogram (LC 84)</td><td>Hard</td><td>2</td><td class="dn no">&mdash;</td><td>Monotonic stack widths<br><span class="co">Amazon, Google, Meta</span></td></tr>
+<tr><td class="rk">123</td><td>Car Fleet (LC 853)</td><td>Medium</td><td>3</td><td class="dn no">&mdash;</td><td>Sort by pos + monotonic time<br><span class="co">Google, Amazon</span></td></tr>
+</table>
+<h3 class="pat">Trees <span class="pill">Vol IV &middot; Trees &amp; Tries</span><span class="cnt">7/16 done</span></h3>
+<table><tr><th style="width:5%">#</th><th style="width:33%">Question</th><th style="width:9%">Diff</th><th style="width:6%">Tier</th><th style="width:6%">Done</th><th style="width:41%">Key technique</th></tr>
+<tr><td class="rk">21</td><td>Invert Binary Tree (LC 226)</td><td>Easy</td><td>1</td><td class="dn yes">&#10003;</td><td>Recursive swap<br><span class="co">Google, Amazon, Meta</span></td></tr>
+<tr><td class="rk">22</td><td>Maximum Depth of Binary Tree (LC 104)</td><td>Easy</td><td>1</td><td class="dn yes">&#10003;</td><td>DFS depth<br><span class="co">Amazon, Google, LinkedIn</span></td></tr>
+<tr><td class="rk">23</td><td>Binary Tree Level Order Traversal (LC 102)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>BFS queue by level<br><span class="co">Amazon, Meta, Microsoft, Bloomberg</span></td></tr>
+<tr><td class="rk">24</td><td>Lowest Common Ancestor of BT (LC 236)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>Post-order LCA<br><span class="co">Amazon, Meta, Microsoft, LinkedIn</span></td></tr>
+<tr><td class="rk">25</td><td>Validate Binary Search Tree (LC 98)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>Min/max bounds DFS<br><span class="co">Amazon, Meta, Microsoft, Bloomberg</span></td></tr>
+<tr><td class="rk">26</td><td>Binary Tree Max Path Sum (LC 124)</td><td>Hard</td><td>1</td><td class="dn yes">&#10003;</td><td>DFS gain, global max<br><span class="co">Amazon, Meta, Microsoft, DE Shaw</span></td></tr>
+<tr><td class="rk">27</td><td>Serialize &amp; Deserialize Binary Tree (LC 297)</td><td>Hard</td><td>1</td><td class="dn yes">&#10003;</td><td>Pre-order with null markers<br><span class="co">Amazon, Meta, Google, LinkedIn</span></td></tr>
+<tr><td class="rk">74</td><td>Balanced Binary Tree (LC 110)</td><td>Easy</td><td>2</td><td class="dn no">&mdash;</td><td>Height with -1 short-circuit<br><span class="co">Amazon, Google, Bloomberg</span></td></tr>
+<tr><td class="rk">75</td><td>Diameter of Binary Tree (LC 543)</td><td>Easy</td><td>2</td><td class="dn no">&mdash;</td><td>DFS height + global max<br><span class="co">Amazon, Meta, Google</span></td></tr>
+<tr><td class="rk">76</td><td>Same Tree (LC 100)</td><td>Easy</td><td>2</td><td class="dn no">&mdash;</td><td>Parallel DFS<br><span class="co">Amazon, Google</span></td></tr>
+<tr><td class="rk">77</td><td>Subtree of Another Tree (LC 572)</td><td>Easy</td><td>2</td><td class="dn no">&mdash;</td><td>isSame at each node<br><span class="co">Amazon, Meta, Google</span></td></tr>
+<tr><td class="rk">78</td><td>Binary Tree Right Side View (LC 199)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>BFS last-per-level<br><span class="co">Amazon, Meta, Bloomberg</span></td></tr>
+<tr><td class="rk">79</td><td>Construct BT from Preorder+Inorder (LC 105)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Recursion + index map<br><span class="co">Amazon, Microsoft, Bloomberg</span></td></tr>
+<tr><td class="rk">80</td><td>Kth Smallest Element in BST (LC 230)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>In-order traversal<br><span class="co">Amazon, Meta, Google</span></td></tr>
+<tr><td class="rk">81</td><td>Lowest Common Ancestor of BST (LC 235)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>BST property walk<br><span class="co">Amazon, Meta, LinkedIn</span></td></tr>
+<tr><td class="rk">125</td><td>Count Good Nodes in Binary Tree (LC 1448)</td><td>Medium</td><td>3</td><td class="dn no">&mdash;</td><td>DFS carry max-so-far<br><span class="co">Amazon, Microsoft</span></td></tr>
+</table>
+<h3 class="pat">Tries <span class="pill">Vol IV &middot; Trees &amp; Tries</span><span class="cnt">1/3 done</span></h3>
+<table><tr><th style="width:5%">#</th><th style="width:33%">Question</th><th style="width:9%">Diff</th><th style="width:6%">Tier</th><th style="width:6%">Done</th><th style="width:41%">Key technique</th></tr>
+<tr><td class="rk">28</td><td>Implement Trie / Prefix Tree (LC 208)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>Trie node children map<br><span class="co">Amazon, Google, Microsoft, Uber</span></td></tr>
+<tr><td class="rk">82</td><td>Design Add &amp; Search Words (LC 211)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Trie + wildcard DFS<br><span class="co">Amazon, Meta, Google</span></td></tr>
+<tr><td class="rk">83</td><td>Word Search II (LC 212)</td><td>Hard</td><td>2</td><td class="dn no">&mdash;</td><td>Trie + grid backtracking<br><span class="co">Amazon, Google, Microsoft, Uber</span></td></tr>
+</table>
+<h3 class="pat">Two Pointers <span class="pill">Vol VI &middot; Two Pointers</span><span class="cnt">3/6 done</span></h3>
+<table><tr><th style="width:5%">#</th><th style="width:33%">Question</th><th style="width:9%">Diff</th><th style="width:6%">Tier</th><th style="width:6%">Done</th><th style="width:41%">Key technique</th></tr>
+<tr><td class="rk">7</td><td>3Sum (LC 15)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>Sort + two-pointer, skip dups<br><span class="co">Amazon, Meta, Microsoft, Adobe</span></td></tr>
+<tr><td class="rk">8</td><td>Container With Most Water (LC 11)</td><td>Medium</td><td>1</td><td class="dn yes">&#10003;</td><td>Shrink from wider side<br><span class="co">Amazon, Meta, Bloomberg, Google</span></td></tr>
+<tr><td class="rk">9</td><td>Trapping Rain Water (LC 42)</td><td>Hard</td><td>1</td><td class="dn yes">&#10003;</td><td>Two-pointer max-left/right<br><span class="co">Amazon, Google, Goldman, Apple</span></td></tr>
+<tr><td class="rk">55</td><td>Valid Palindrome (LC 125)</td><td>Easy</td><td>2</td><td class="dn no">&mdash;</td><td>Converging pointers<br><span class="co">Meta, Amazon, Microsoft</span></td></tr>
+<tr><td class="rk">56</td><td>Sort Colors - Dutch Flag (LC 75)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>3-way partition<br><span class="co">Amazon, Microsoft, Meta</span></td></tr>
+<tr><td class="rk">57</td><td>Two Sum II - Sorted (LC 167)</td><td>Medium</td><td>2</td><td class="dn no">&mdash;</td><td>Converging pointers on sorted<br><span class="co">Amazon, Google</span></td></tr>
+</table>
+</section>
+<section class="page-break"><h2><span class="num">03</span>By Tier</h2><p class="lead">Revision order. Finish tier 1 across every pattern before starting tier 2 &mdash; breadth beats depth for interview coverage.</p>
+<h3 class="pat">Tier 1 &mdash; must know cold <span class="cnt">50/50 done</span></h3>
+<table><tr><th style="width:5%">#</th><th style="width:36%">Question</th><th style="width:20%">Pattern</th><th style="width:9%">Diff</th><th style="width:6%">Done</th><th style="width:24%">Companies</th></tr>
+<tr><td class="rk">40</td><td>Climbing Stairs (LC 70)</td><td>1-D DP</td><td>Easy</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Google, Adobe, Apple</td></tr>
+<tr><td class="rk">1</td><td>Best Time to Buy &amp; Sell Stock (LC 121)</td><td>Arrays &amp; Hashing</td><td>Easy</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Google, Bloomberg</td></tr>
+<tr><td class="rk">2</td><td>Contains Duplicate (LC 217)</td><td>Arrays &amp; Hashing</td><td>Easy</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Google, Apple</td></tr>
+<tr><td class="rk">3</td><td>Two Sum (LC 1)</td><td>Arrays &amp; Hashing</td><td>Easy</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Google, Microsoft, Meta</td></tr>
+<tr><td class="rk">14</td><td>Binary Search (LC 704)</td><td>Binary Search</td><td>Easy</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Google, Microsoft</td></tr>
+<tr><td class="rk">16</td><td>Linked List Cycle (LC 141)</td><td>Linked List</td><td>Easy</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Microsoft, Bloomberg</td></tr>
+<tr><td class="rk">17</td><td>Merge Two Sorted Lists (LC 21)</td><td>Linked List</td><td>Easy</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Microsoft, Apple</td></tr>
+<tr><td class="rk">18</td><td>Reverse Linked List (LC 206)</td><td>Linked List</td><td>Easy</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Microsoft, Apple</td></tr>
+<tr><td class="rk">12</td><td>Valid Parentheses (LC 20)</td><td>Stack</td><td>Easy</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Google, Meta, Microsoft</td></tr>
+<tr><td class="rk">21</td><td>Invert Binary Tree (LC 226)</td><td>Trees</td><td>Easy</td><td class="dn yes">&#10003;</td><td class="co">Google, Amazon, Meta</td></tr>
+<tr><td class="rk">22</td><td>Maximum Depth of Binary Tree (LC 104)</td><td>Trees</td><td>Easy</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Google, LinkedIn</td></tr>
+<tr><td class="rk">41</td><td>Coin Change (LC 322)</td><td>1-D DP</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Google, Uber, Microsoft</td></tr>
+<tr><td class="rk">42</td><td>House Robber (LC 198)</td><td>1-D DP</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Google, LinkedIn</td></tr>
+<tr><td class="rk">43</td><td>Longest Increasing Subsequence (LC 300)</td><td>1-D DP</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Google, Microsoft</td></tr>
+<tr><td class="rk">44</td><td>Longest Palindromic Substring (LC 5)</td><td>1-D DP</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Microsoft, Adobe</td></tr>
+<tr><td class="rk">45</td><td>Word Break (LC 139)</td><td>1-D DP</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Google, Meta, Uber</td></tr>
+<tr><td class="rk">46</td><td>Longest Common Subsequence (LC 1143)</td><td>2-D DP</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Google, Microsoft</td></tr>
+<tr><td class="rk">4</td><td>Maximum Subarray - Kadane (LC 53)</td><td>Arrays &amp; Hashing</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Microsoft, LinkedIn, Bloomberg</td></tr>
+<tr><td class="rk">5</td><td>Product of Array Except Self (LC 238)</td><td>Arrays &amp; Hashing</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Microsoft, Apple</td></tr>
+<tr><td class="rk">6</td><td>Top K Frequent Elements (LC 347)</td><td>Arrays &amp; Hashing</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Google, Uber</td></tr>
+<tr><td class="rk">31</td><td>Combination Sum (LC 39)</td><td>Backtracking</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Uber, Meta, Bloomberg</td></tr>
+<tr><td class="rk">32</td><td>Permutations (LC 46)</td><td>Backtracking</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Microsoft</td></tr>
+<tr><td class="rk">33</td><td>Subsets (LC 78)</td><td>Backtracking</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Google, Bloomberg</td></tr>
+<tr><td class="rk">34</td><td>Word Search (LC 79)</td><td>Backtracking</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Microsoft, Bloomberg</td></tr>
+<tr><td class="rk">15</td><td>Search in Rotated Sorted Array (LC 33)</td><td>Binary Search</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Microsoft, Uber</td></tr>
+<tr><td class="rk">35</td><td>Clone Graph (LC 133)</td><td>Graphs</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Google, Uber</td></tr>
+<tr><td class="rk">36</td><td>Course Schedule (LC 207)</td><td>Graphs</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Google, Uber, Microsoft</td></tr>
+<tr><td class="rk">37</td><td>Number of Islands (LC 200)</td><td>Graphs</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Google, Microsoft, Uber</td></tr>
+<tr><td class="rk">38</td><td>Rotting Oranges (LC 994)</td><td>Graphs</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Google, Microsoft</td></tr>
+<tr><td class="rk">48</td><td>Jump Game (LC 55)</td><td>Greedy</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Google, Microsoft</td></tr>
+<tr><td class="rk">29</td><td>Kth Largest Element in Array (LC 215)</td><td>Heap / Priority Queue</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Google, Microsoft</td></tr>
+<tr><td class="rk">49</td><td>Meeting Rooms II (LC 253)</td><td>Intervals</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Google, Uber, Bloomberg</td></tr>
+<tr><td class="rk">50</td><td>Merge Intervals (LC 56)</td><td>Intervals</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Google, Microsoft, Bloomberg</td></tr>
+<tr><td class="rk">19</td><td>LRU Cache (LC 146)</td><td>Linked List</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Microsoft, Uber, Google</td></tr>
+<tr><td class="rk">10</td><td>Longest Substring Without Repeating (LC 3)</td><td>Sliding Window</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Google, Meta, Bloomberg</td></tr>
+<tr><td class="rk">13</td><td>Daily Temperatures (LC 739)</td><td>Stack</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Google, Uber</td></tr>
+<tr><td class="rk">23</td><td>Binary Tree Level Order Traversal (LC 102)</td><td>Trees</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Microsoft, Bloomberg</td></tr>
+<tr><td class="rk">24</td><td>Lowest Common Ancestor of BT (LC 236)</td><td>Trees</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Microsoft, LinkedIn</td></tr>
+<tr><td class="rk">25</td><td>Validate Binary Search Tree (LC 98)</td><td>Trees</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Microsoft, Bloomberg</td></tr>
+<tr><td class="rk">28</td><td>Implement Trie / Prefix Tree (LC 208)</td><td>Tries</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Google, Microsoft, Uber</td></tr>
+<tr><td class="rk">7</td><td>3Sum (LC 15)</td><td>Two Pointers</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Microsoft, Adobe</td></tr>
+<tr><td class="rk">8</td><td>Container With Most Water (LC 11)</td><td>Two Pointers</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Bloomberg, Google</td></tr>
+<tr><td class="rk">47</td><td>Edit Distance (LC 72)</td><td>2-D DP</td><td>Hard</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Google, Microsoft, Uber</td></tr>
+<tr><td class="rk">39</td><td>Alien Dictionary (LC 269)</td><td>Advanced Graphs</td><td>Hard</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Google, Airbnb</td></tr>
+<tr><td class="rk">30</td><td>Find Median from Data Stream (LC 295)</td><td>Heap / Priority Queue</td><td>Hard</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Google, Microsoft, Uber</td></tr>
+<tr><td class="rk">20</td><td>Merge k Sorted Lists (LC 23)</td><td>Linked List</td><td>Hard</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Google, Uber</td></tr>
+<tr><td class="rk">11</td><td>Minimum Window Substring (LC 76)</td><td>Sliding Window</td><td>Hard</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Uber, Microsoft</td></tr>
+<tr><td class="rk">26</td><td>Binary Tree Max Path Sum (LC 124)</td><td>Trees</td><td>Hard</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Microsoft, DE Shaw</td></tr>
+<tr><td class="rk">27</td><td>Serialize &amp; Deserialize Binary Tree (LC 297)</td><td>Trees</td><td>Hard</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Google, LinkedIn</td></tr>
+<tr><td class="rk">9</td><td>Trapping Rain Water (LC 42)</td><td>Two Pointers</td><td>Hard</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Google, Goldman, Apple</td></tr>
+</table>
+<h3 class="pat">Tier 2 &mdash; expected at senior level <span class="cnt">3/69 done</span></h3>
+<table><tr><th style="width:5%">#</th><th style="width:36%">Question</th><th style="width:20%">Pattern</th><th style="width:9%">Diff</th><th style="width:6%">Done</th><th style="width:24%">Companies</th></tr>
+<tr><td class="rk">51</td><td>Valid Anagram (LC 242)</td><td>Arrays &amp; Hashing</td><td>Easy</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Bloomberg</td></tr>
+<tr><td class="rk">116</td><td>Counting Bits (LC 338)</td><td>Bit Manipulation</td><td>Easy</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google</td></tr>
+<tr><td class="rk">117</td><td>Missing Number (LC 268)</td><td>Bit Manipulation</td><td>Easy</td><td class="dn no">&mdash;</td><td class="co">Amazon, Microsoft, Bloomberg</td></tr>
+<tr><td class="rk">118</td><td>Number of 1 Bits (LC 191)</td><td>Bit Manipulation</td><td>Easy</td><td class="dn no">&mdash;</td><td class="co">Amazon, Apple, Microsoft</td></tr>
+<tr><td class="rk">119</td><td>Single Number (LC 136)</td><td>Bit Manipulation</td><td>Easy</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Bloomberg</td></tr>
+<tr><td class="rk">109</td><td>Meeting Rooms (LC 252)</td><td>Intervals</td><td>Easy</td><td class="dn no">&mdash;</td><td class="co">Amazon, Meta, Google</td></tr>
+<tr><td class="rk">74</td><td>Balanced Binary Tree (LC 110)</td><td>Trees</td><td>Easy</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Bloomberg</td></tr>
+<tr><td class="rk">75</td><td>Diameter of Binary Tree (LC 543)</td><td>Trees</td><td>Easy</td><td class="dn no">&mdash;</td><td class="co">Amazon, Meta, Google</td></tr>
+<tr><td class="rk">76</td><td>Same Tree (LC 100)</td><td>Trees</td><td>Easy</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google</td></tr>
+<tr><td class="rk">77</td><td>Subtree of Another Tree (LC 572)</td><td>Trees</td><td>Easy</td><td class="dn no">&mdash;</td><td class="co">Amazon, Meta, Google</td></tr>
+<tr><td class="rk">55</td><td>Valid Palindrome (LC 125)</td><td>Two Pointers</td><td>Easy</td><td class="dn no">&mdash;</td><td class="co">Meta, Amazon, Microsoft</td></tr>
+<tr><td class="rk">98</td><td>Decode Ways (LC 91)</td><td>1-D DP</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Meta, Google, Uber</td></tr>
+<tr><td class="rk">99</td><td>House Robber II (LC 213)</td><td>1-D DP</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Microsoft</td></tr>
+<tr><td class="rk">100</td><td>Maximum Product Subarray (LC 152)</td><td>1-D DP</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, LinkedIn, Google</td></tr>
+<tr><td class="rk">101</td><td>Partition Equal Subset Sum (LC 416)</td><td>1-D DP</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Meta</td></tr>
+<tr><td class="rk">102</td><td>Best Time Buy/Sell with Cooldown (LC 309)</td><td>2-D DP</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google</td></tr>
+<tr><td class="rk">103</td><td>Coin Change II (LC 518)</td><td>2-D DP</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Google</td></tr>
+<tr><td class="rk">104</td><td>Unique Paths (LC 62)</td><td>2-D DP</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Bloomberg</td></tr>
+<tr><td class="rk">95</td><td>Cheapest Flights Within K Stops (LC 787)</td><td>Advanced Graphs</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Uber</td></tr>
+<tr><td class="rk">96</td><td>Min Cost to Connect All Points (LC 1584)</td><td>Advanced Graphs</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google</td></tr>
+<tr><td class="rk">97</td><td>Network Delay Time (LC 743)</td><td>Advanced Graphs</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Uber</td></tr>
+<tr><td class="rk">52</td><td>Group Anagrams (LC 49)</td><td>Arrays &amp; Hashing</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Uber, Microsoft, Meta</td></tr>
+<tr><td class="rk">53</td><td>Longest Consecutive Sequence (LC 128)</td><td>Arrays &amp; Hashing</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Meta</td></tr>
+<tr><td class="rk">54</td><td>Subarray Sum Equals K (LC 560)</td><td>Arrays &amp; Hashing</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Meta, Google</td></tr>
+<tr><td class="rk">86</td><td>Letter Combinations of Phone No. (LC 17)</td><td>Backtracking</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Meta, Google, Uber</td></tr>
+<tr><td class="rk">87</td><td>Palindrome Partitioning (LC 131)</td><td>Backtracking</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google</td></tr>
+<tr><td class="rk">88</td><td>Subsets II (LC 90)</td><td>Backtracking</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta</td></tr>
+<tr><td class="rk">65</td><td>Find Minimum in Rotated Sorted (LC 153)</td><td>Binary Search</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Microsoft, Google</td></tr>
+<tr><td class="rk">66</td><td>Koko Eating Bananas (LC 875)</td><td>Binary Search</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Meta</td></tr>
+<tr><td class="rk">67</td><td>Search a 2D Matrix (LC 74)</td><td>Binary Search</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Microsoft</td></tr>
+<tr><td class="rk">89</td><td>Course Schedule II (LC 210)</td><td>Graphs</td><td>Medium</td><td class="dn yes">&#10003;</td><td class="co">Amazon, Meta, Google</td></tr>
+<tr><td class="rk">90</td><td>Graph Valid Tree (LC 261)</td><td>Graphs</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Meta, Google</td></tr>
+<tr><td class="rk">91</td><td>Number of Connected Components (LC 323)</td><td>Graphs</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Uber</td></tr>
+<tr><td class="rk">92</td><td>Pacific Atlantic Water Flow (LC 417)</td><td>Graphs</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Meta</td></tr>
+<tr><td class="rk">93</td><td>Redundant Connection (LC 684)</td><td>Graphs</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google</td></tr>
+<tr><td class="rk">106</td><td>Gas Station (LC 134)</td><td>Greedy</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Bloomberg</td></tr>
+<tr><td class="rk">107</td><td>Jump Game II (LC 45)</td><td>Greedy</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Meta</td></tr>
+<tr><td class="rk">108</td><td>Partition Labels (LC 763)</td><td>Greedy</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Meta, Google</td></tr>
+<tr><td class="rk">84</td><td>K Closest Points to Origin (LC 973)</td><td>Heap / Priority Queue</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Meta, Uber, Google</td></tr>
+<tr><td class="rk">85</td><td>Task Scheduler (LC 621)</td><td>Heap / Priority Queue</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Meta, Uber, Google</td></tr>
+<tr><td class="rk">110</td><td>Insert Interval (LC 57)</td><td>Intervals</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Meta, LinkedIn</td></tr>
+<tr><td class="rk">111</td><td>Non-overlapping Intervals (LC 435)</td><td>Intervals</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google</td></tr>
+<tr><td class="rk">69</td><td>Add Two Numbers (LC 2)</td><td>Linked List</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Microsoft, Bloomberg, Adobe</td></tr>
+<tr><td class="rk">70</td><td>Copy List with Random Pointer (LC 138)</td><td>Linked List</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Meta, Microsoft, Bloomberg</td></tr>
+<tr><td class="rk">71</td><td>Find the Duplicate Number (LC 287)</td><td>Linked List</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Microsoft</td></tr>
+<tr><td class="rk">72</td><td>Remove Nth Node From End (LC 19)</td><td>Linked List</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Meta, Microsoft</td></tr>
+<tr><td class="rk">73</td><td>Reorder List (LC 143)</td><td>Linked List</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Meta, Microsoft</td></tr>
+<tr><td class="rk">112</td><td>Pow(x, n) (LC 50)</td><td>Math &amp; Geometry</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, LinkedIn, Bloomberg</td></tr>
+<tr><td class="rk">113</td><td>Rotate Image (LC 48)</td><td>Math &amp; Geometry</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Microsoft, Apple, Google</td></tr>
+<tr><td class="rk">114</td><td>Set Matrix Zeroes (LC 73)</td><td>Math &amp; Geometry</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Microsoft, Meta</td></tr>
+<tr><td class="rk">115</td><td>Spiral Matrix (LC 54)</td><td>Math &amp; Geometry</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Microsoft, Google, Uber</td></tr>
+<tr><td class="rk">58</td><td>Longest Repeating Char Replacement (LC 424)</td><td>Sliding Window</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google</td></tr>
+<tr><td class="rk">59</td><td>Permutation in String (LC 567)</td><td>Sliding Window</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Microsoft, Meta</td></tr>
+<tr><td class="rk">61</td><td>Decode String (LC 394)</td><td>Stack</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Bloomberg</td></tr>
+<tr><td class="rk">62</td><td>Evaluate Reverse Polish Notation (LC 150)</td><td>Stack</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, LinkedIn, Google</td></tr>
+<tr><td class="rk">63</td><td>Min Stack (LC 155)</td><td>Stack</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Bloomberg, Google</td></tr>
+<tr><td class="rk">78</td><td>Binary Tree Right Side View (LC 199)</td><td>Trees</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Meta, Bloomberg</td></tr>
+<tr><td class="rk">79</td><td>Construct BT from Preorder+Inorder (LC 105)</td><td>Trees</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Microsoft, Bloomberg</td></tr>
+<tr><td class="rk">80</td><td>Kth Smallest Element in BST (LC 230)</td><td>Trees</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Meta, Google</td></tr>
+<tr><td class="rk">81</td><td>Lowest Common Ancestor of BST (LC 235)</td><td>Trees</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Meta, LinkedIn</td></tr>
+<tr><td class="rk">82</td><td>Design Add &amp; Search Words (LC 211)</td><td>Tries</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Meta, Google</td></tr>
+<tr><td class="rk">56</td><td>Sort Colors - Dutch Flag (LC 75)</td><td>Two Pointers</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Microsoft, Meta</td></tr>
+<tr><td class="rk">57</td><td>Two Sum II - Sorted (LC 167)</td><td>Two Pointers</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google</td></tr>
+<tr><td class="rk">105</td><td>Longest Increasing Path in Matrix (LC 329)</td><td>2-D DP</td><td>Hard</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Meta</td></tr>
+<tr><td class="rk">68</td><td>Median of Two Sorted Arrays (LC 4)</td><td>Binary Search</td><td>Hard</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Adobe, Apple</td></tr>
+<tr><td class="rk">94</td><td>Word Ladder (LC 127)</td><td>Graphs</td><td>Hard</td><td class="dn no">&mdash;</td><td class="co">Amazon, Meta, Google, Uber</td></tr>
+<tr><td class="rk">60</td><td>Sliding Window Maximum (LC 239)</td><td>Sliding Window</td><td>Hard</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Uber</td></tr>
+<tr><td class="rk">64</td><td>Largest Rectangle in Histogram (LC 84)</td><td>Stack</td><td>Hard</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Meta</td></tr>
+<tr><td class="rk">83</td><td>Word Search II (LC 212)</td><td>Tries</td><td>Hard</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Microsoft, Uber</td></tr>
+</table>
+<h3 class="pat">Tier 3 &mdash; polish and rounding out <span class="cnt">0/23 done</span></h3>
+<table><tr><th style="width:5%">#</th><th style="width:36%">Question</th><th style="width:20%">Pattern</th><th style="width:9%">Diff</th><th style="width:6%">Done</th><th style="width:24%">Companies</th></tr>
+<tr><td class="rk">120</td><td>Majority Element - Boyer-Moore (LC 169)</td><td>Arrays &amp; Hashing</td><td>Easy</td><td class="dn no">&mdash;</td><td class="co">Amazon, Adobe, Google</td></tr>
+<tr><td class="rk">141</td><td>Reverse Bits (LC 190)</td><td>Bit Manipulation</td><td>Easy</td><td class="dn no">&mdash;</td><td class="co">Amazon, Apple</td></tr>
+<tr><td class="rk">126</td><td>Kth Largest Element in a Stream (LC 703)</td><td>Heap / Priority Queue</td><td>Easy</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google</td></tr>
+<tr><td class="rk">127</td><td>Last Stone Weight (LC 1046)</td><td>Heap / Priority Queue</td><td>Easy</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google</td></tr>
+<tr><td class="rk">139</td><td>Happy Number (LC 202)</td><td>Math &amp; Geometry</td><td>Easy</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Uber</td></tr>
+<tr><td class="rk">134</td><td>Palindromic Substrings (LC 647)</td><td>1-D DP</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Meta</td></tr>
+<tr><td class="rk">135</td><td>Interleaving String (LC 97)</td><td>2-D DP</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google</td></tr>
+<tr><td class="rk">136</td><td>Target Sum (LC 494)</td><td>2-D DP</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Meta, Google</td></tr>
+<tr><td class="rk">121</td><td>Encode and Decode Strings (LC 271)</td><td>Arrays &amp; Hashing</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Google, Meta, Amazon</td></tr>
+<tr><td class="rk">128</td><td>Combination Sum II (LC 40)</td><td>Backtracking</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Microsoft</td></tr>
+<tr><td class="rk">124</td><td>Time Based Key-Value Store (LC 981)</td><td>Binary Search</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Uber</td></tr>
+<tr><td class="rk">142</td><td>Sum of Two Integers (LC 371)</td><td>Bit Manipulation</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google</td></tr>
+<tr><td class="rk">130</td><td>Max Area of Island (LC 695)</td><td>Graphs</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Meta</td></tr>
+<tr><td class="rk">131</td><td>Surrounded Regions (LC 130)</td><td>Graphs</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google</td></tr>
+<tr><td class="rk">137</td><td>Hand of Straights (LC 846)</td><td>Greedy</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Google, Amazon</td></tr>
+<tr><td class="rk">140</td><td>Multiply Strings (LC 43)</td><td>Math &amp; Geometry</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Meta, Microsoft</td></tr>
+<tr><td class="rk">122</td><td>Minimum Size Subarray Sum (LC 209)</td><td>Sliding Window</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google</td></tr>
+<tr><td class="rk">123</td><td>Car Fleet (LC 853)</td><td>Stack</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Google, Amazon</td></tr>
+<tr><td class="rk">125</td><td>Count Good Nodes in Binary Tree (LC 1448)</td><td>Trees</td><td>Medium</td><td class="dn no">&mdash;</td><td class="co">Amazon, Microsoft</td></tr>
+<tr><td class="rk">132</td><td>Reconstruct Itinerary (LC 332)</td><td>Advanced Graphs</td><td>Hard</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Uber</td></tr>
+<tr><td class="rk">133</td><td>Swim in Rising Water (LC 778)</td><td>Advanced Graphs</td><td>Hard</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google</td></tr>
+<tr><td class="rk">129</td><td>N-Queens (LC 51)</td><td>Backtracking</td><td>Hard</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google, Adobe</td></tr>
+<tr><td class="rk">138</td><td>Minimum Interval to Include Query (LC 1851)</td><td>Intervals</td><td>Hard</td><td class="dn no">&mdash;</td><td class="co">Amazon, Google</td></tr>
+</table>
+<p class="foot">DSA Pattern Playbook &middot; The Index &middot; generated from DSA-Sheet.csv &middot; 142 questions, 53 done</p>
+</section></body></html>
