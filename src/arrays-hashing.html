@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Arrays &amp; Hashing — Trade Space for Time</title>
+<link rel="stylesheet" href="playbook.css">
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover">
+  <div class="kicker">DSA Pattern Playbook &middot; Volume V</div>
+  <h1>Arrays &amp;&nbsp;Hashing</h1>
+  <div class="rule"></div>
+  <div class="sub">The whole pattern is one move: stop re-scanning the array and remember what you've already seen. The interview is in choosing the key.</div>
+
+  <div class="toc">
+    <div class="row"><div class="n">01</div><div class="t">The Template</div><div class="d">The three-rung ladder from nested loops to a hash map, the four hash shapes, and the prefix-sum skeleton.</div></div>
+    <div class="row"><div class="n">02</div><div class="t">The Knobs</div><div class="d">Six switches: what the key is, what the value is, one pass or two, seen-vs-count, prefix sums, and when hashing is the wrong tool.</div></div>
+    <div class="row"><div class="n">03</div><div class="t">The Questions</div><div class="d">Lookup, grouping, counting, prefix sums, and the product/top-K problems that aren't really hashing at all.</div></div>
+    <div class="row"><div class="n">04</div><div class="t">Reference</div><div class="d">Complexity, top bugs, a narration script, a practice ladder.</div></div>
+  </div>
+
+  <div class="meta">Java &nbsp;&middot;&nbsp; This is the volume most interviews open with. Fluency here buys goodwill for the hard rounds.</div>
+</section>
+
+<!-- ============================ 1. TEMPLATE ============================ -->
+<section class="page-break">
+<h2><span class="num">01</span>The Template</h2>
+
+<p class="lead">Nearly every problem here starts as a nested loop and ends as one pass with a map. Show that climb explicitly &mdash; the interviewer is grading the <em>reasoning</em>, and jumping straight to the map looks memorised.</p>
+
+<h3>The ladder, worked: Two Sum (LC 1)</h3>
+
+<div class="step">
+  <div class="sh"><span class="sn">RUNG 1</span> Brute force <span class="cx">O(n&sup2;) time &middot; O(1) space</span></div>
+<pre><span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; n; i++)
+    <span class="k">for</span> (<span class="k">int</span> j = i + <span class="s">1</span>; j &lt; n; j++)
+        <span class="k">if</span> (a[i] + a[j] == target) <span class="k">return</span> <span class="k">new</span> <span class="k">int</span>[]{i, j};
+<span class="c">// Say: "the inner loop is asking 'have I seen target - a[i]?' -- that is a</span>
+<span class="c">// membership question, and a hash set answers it in O(1)."</span></pre>
+</div>
+
+<div class="step">
+  <div class="sh"><span class="sn">RUNG 2</span> Sort + two pointers <span class="cx">O(n log n) &middot; O(1) space</span></div>
+  <p style="font-size:8.8pt;margin-bottom:0">Valid, and the right answer when the input is <em>already</em> sorted (LC 167) or when you cannot afford O(n) memory. Here it loses the original indices, so it needs an index-pair array &mdash; mention it, then move on.</p>
+</div>
+
+<div class="step final">
+  <div class="sh"><span class="sn">RUNG 3</span> One pass with a hash map <span class="cx">O(n) time &middot; O(n) space</span></div>
+<pre><span class="k">int</span>[] twoSum(<span class="k">int</span>[] a, <span class="k">int</span> target) {
+    Map&lt;Integer, Integer&gt; seen = <span class="k">new</span> HashMap&lt;&gt;();      <span class="c">// value -&gt; its index</span>
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; a.length; i++) {
+        <span class="k">int</span> need = target - a[i];
+        <span class="hl"><span class="k">if</span> (seen.containsKey(need)) <span class="k">return</span> <span class="k">new</span> <span class="k">int</span>[]{seen.get(need), i};</span>
+        seen.put(a[i], i);                            <span class="c">// put AFTER the check</span>
+    }
+    <span class="k">return</span> <span class="k">new</span> <span class="k">int</span>[<span class="s">0</span>];
+}</pre>
+  <p style="font-size:8.6pt;margin-bottom:0"><b>Check before you insert.</b> Inserting first lets an element pair with itself when <code>target == 2*a[i]</code>. One pass works because if the pair exists, you'll be standing on the <em>second</em> element when you look for the first.</p>
+</div>
+
+<h3>The four hash shapes</h3>
+<p>Almost every problem in this volume is one of these. Naming which one you're using is half the answer.</p>
+<table>
+<tr><th style="width:20%">Shape</th><th style="width:26%">Java type</th><th style="width:26%">Answers the question</th><th style="width:28%">Problems</th></tr>
+<tr><td><b>Seen-set</b></td><td><code>HashSet&lt;T&gt;</code></td><td>&ldquo;have I met this before?&rdquo;</td><td>217, 128, 202</td></tr>
+<tr><td><b>Count-map</b></td><td><code>HashMap&lt;T,Integer&gt;</code> or <code>int[26]</code></td><td>&ldquo;how many of each?&rdquo;</td><td>242, 347, 169, 383</td></tr>
+<tr><td><b>Index-map</b></td><td><code>HashMap&lt;T,Integer&gt;</code></td><td>&ldquo;where did I last see it?&rdquo;</td><td>1, 3, 219</td></tr>
+<tr><td><b>Signature-map</b></td><td><code>HashMap&lt;String,List&gt;</code></td><td>&ldquo;which items are equivalent?&rdquo;</td><td>49, 205, 290</td></tr>
+</table>
+
+<h3>Prefix sums &mdash; the other half of this volume</h3>
+<p>Any question about the sum of a <em>range</em> becomes a question about two prefix values, because <code>sum(i..j) = pre[j+1] - pre[i]</code>.</p>
+<pre><span class="c">// Build once, answer any range in O(1)</span>
+<span class="k">int</span>[] pre = <span class="k">new</span> <span class="k">int</span>[n + <span class="s">1</span>];
+<span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; n; i++) pre[i + <span class="s">1</span>] = pre[i] + a[i];
+
+<span class="c">// Combined with a hash map, it answers "how many ranges sum to k?" in one pass:</span>
+<span class="c">//   running - k  has been seen c times  =&gt;  c ranges ending here sum to k.</span>
+<span class="k">int</span> subarraySum(<span class="k">int</span>[] a, <span class="k">int</span> k) {
+    Map&lt;Integer, Integer&gt; count = <span class="k">new</span> HashMap&lt;&gt;();
+    <span class="hl">count.put(<span class="s">0</span>, <span class="s">1</span>);</span>                                  <span class="c">// the empty prefix - essential</span>
+    <span class="k">int</span> running = <span class="s">0</span>, res = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">int</span> x : a) {
+        running += x;
+        res += count.getOrDefault(running - k, <span class="s">0</span>);
+        count.merge(running, <span class="s">1</span>, Integer::sum);
+    }
+    <span class="k">return</span> res;
+}</pre>
+<div class="box warn">
+  <div class="lbl">Why <code>count.put(0, 1)</code> is not optional</div>
+  <p style="margin-bottom:0">It represents the empty prefix, and it is what lets a subarray <em>starting at index 0</em> be counted. Without it, <code>[3], k=3</code> returns 0. This one line is the most common failure in the entire prefix-sum family &mdash; and the same seeding appears in LC 437 (Vol IV) and LC 525.</p>
+</div>
+
+<div class="box key">
+  <div class="lbl">Prefix sums vs sliding window &mdash; know which you need</div>
+  <p style="margin-bottom:0"><b>Sliding window</b> (Vol VII) requires that shrinking the window helps &mdash; true when all values are non-negative. <b>Prefix sum + hash map</b> works with <b>negative numbers</b>, where a window cannot shrink monotonically. If the array can contain negatives and the question is about subarray sums, reach for the map, not the window.</p>
+</div>
+</section>
+
+<!-- ============================ 2. KNOBS ============================ -->
+<section class="page-break">
+<h2><span class="num">02</span>The Knobs</h2>
+
+<table>
+<tr><th style="width:5%">#</th><th style="width:19%">Knob</th><th style="width:30%">Question it answers</th><th style="width:46%">What it controls</th></tr>
+<tr><td><b>1</b></td><td><b>The key</b></td><td>What makes two items &ldquo;the same&rdquo;?</td><td>The value itself &middot; the <em>complement</em> (<code>target - x</code>) &middot; a canonical signature (sorted string, count array) &middot; a running prefix sum</td></tr>
+<tr><td><b>2</b></td><td><b>The value</b></td><td>What do I need to recall about it?</td><td>Nothing &rarr; <code>Set</code> &middot; a tally &rarr; <code>Map&lt;K,Integer&gt;</code> &middot; a position &rarr; <code>Map&lt;K,Integer&gt;</code> &middot; all members &rarr; <code>Map&lt;K,List&gt;</code></td></tr>
+<tr><td><b>3</b></td><td><b>Check then insert?</b></td><td>May an element pair with itself?</td><td>Check <em>before</em> inserting (Two Sum). Insert first only when self-pairing is legal</td></tr>
+<tr><td><b>4</b></td><td><b>Bounded values?</b></td><td>Is the alphabet small and known?</td><td>Yes &rarr; use <code>int[26]</code> / <code>int[128]</code> / buckets, not a HashMap &mdash; faster, and it enables bucket sort (LC 347)</td></tr>
+<tr><td><b>5</b></td><td><b>Range or point?</b></td><td>Is the question about a subarray?</td><td>Yes &rarr; prefix sums; with negatives, prefix + hash map rather than a window</td></tr>
+<tr><td><b>6</b></td><td><b>Is hashing right at all?</b></td><td>Could I exploit structure instead?</td><td>Sorted input &rarr; two pointers (Vol VI) &middot; need order stats &rarr; heap (Vol X) &middot; values in <code>1..n</code> &rarr; index-as-hash, O(1) space</td></tr>
+</table>
+
+<div class="box win">
+  <div class="lbl">Knob 6 &mdash; the O(1)-space trick worth knowing</div>
+  <p style="margin-bottom:0">When values are guaranteed to lie in <code>1..n</code>, <b>the array is already a hash table</b>: map value <code>v</code> to index <code>v-1</code> and record presence by negating <code>a[v-1]</code> or adding <code>n</code> to it. That turns LC 448, 442 and 41 into O(1) extra space. If an interviewer says &ldquo;now do it without extra space&rdquo; on a value-bounded array, this is what they want.</p>
+</div>
+
+<h3>Knob 1 &mdash; picking the key is the whole problem</h3>
+<pre><span class="c">// Group Anagrams (LC 49): what makes two words equivalent?</span>
+<span class="c">// KEY OPTION A - sorted characters. O(n * L log L)</span>
+String key = <span class="k">new</span> String(chars);          <span class="c">// after Arrays.sort(chars)</span>
+
+<span class="c">// KEY OPTION B - a 26-slot count signature. O(n * L), better when L is large</span>
+<span class="k">int</span>[] cnt = <span class="k">new</span> <span class="k">int</span>[<span class="s">26</span>];
+<span class="k">for</span> (<span class="k">char</span> c : w.toCharArray()) cnt[c - <span class="s">'a'</span>]++;
+String key = Arrays.toString(cnt);         <span class="c">// or build "1#0#2#..." manually</span>
+</pre>
+<p style="font-size:8.8pt">Both are &ldquo;canonical form&rdquo; devices &mdash; exactly the same idea as the <code>start</code> index in backtracking (Vol I) and item-outer loops in DP (Vol II): <b>collapse everything equivalent onto one representative.</b> Offering both keys and comparing them is a strong answer.</p>
+</section>
+
+<!-- ============================ 3. QUESTIONS ============================ -->
+<section class="page-break">
+<h2><span class="num">03</span>The Questions</h2>
+
+<h3>3.1 &nbsp;Lookup and membership</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 1 / 217 / 242</span> &middot; Two Sum &middot; Contains Duplicate &middot; Valid Anagram</span><span class="tag">EASY &middot; Amazon, Google, Microsoft, Meta &middot; the warm-ups</span></div>
+  <div class="body">
+<pre><span class="c">// 1   Two Sum         : index-map, check before insert (ladder in &sect;1)</span>
+<span class="c">// 217 Contains Dup    : seen-set; return true the moment add() returns false</span>
+<span class="k">boolean</span> containsDuplicate(<span class="k">int</span>[] a) {
+    Set&lt;Integer&gt; seen = <span class="k">new</span> HashSet&lt;&gt;();
+    <span class="k">for</span> (<span class="k">int</span> x : a) <span class="k">if</span> (!seen.add(x)) <span class="k">return</span> <span class="k">true</span>;   <span class="c">// add() returns false on dup</span>
+    <span class="k">return</span> <span class="k">false</span>;
+}
+<span class="c">// 242 Valid Anagram   : count-map. Bounded alphabet -&gt; int[26], one pass up, one down</span>
+<span class="k">boolean</span> isAnagram(String s, String t) {
+    <span class="k">if</span> (s.length() != t.length()) <span class="k">return</span> <span class="k">false</span>;
+    <span class="k">int</span>[] cnt = <span class="k">new</span> <span class="k">int</span>[<span class="s">26</span>];
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; s.length(); i++) { cnt[s.charAt(i)-<span class="s">'a'</span>]++; cnt[t.charAt(i)-<span class="s">'a'</span>]--; }
+    <span class="k">for</span> (<span class="k">int</span> c : cnt) <span class="k">if</span> (c != <span class="s">0</span>) <span class="k">return</span> <span class="k">false</span>;
+    <span class="k">return</span> <span class="k">true</span>;
+}</pre>
+    <p class="g"><b>Gotcha (242):</b> the length check first, and one array with <code>++</code>/<code>--</code> rather than two arrays. <b>Follow-up they always ask:</b> &ldquo;what about Unicode?&rdquo; &rarr; switch to a <code>HashMap&lt;Character,Integer&gt;</code>; <code>int[26]</code> assumes lowercase ASCII, so state the assumption before you rely on it.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 49</span> &middot; Group Anagrams</span><span class="tag">MEDIUM &middot; Amazon, Uber, Microsoft, Meta &middot; O(n&middot;L)</span></div>
+  <div class="body">
+    <div class="knobs"><b>shape</b> signature-map &nbsp;|&nbsp; <b>key</b> canonical form of the word (see &sect;2)</div>
+<pre>List&lt;List&lt;String&gt;&gt; groupAnagrams(String[] strs) {
+    Map&lt;String, List&lt;String&gt;&gt; groups = <span class="k">new</span> HashMap&lt;&gt;();
+    <span class="k">for</span> (String w : strs) {
+        <span class="k">int</span>[] cnt = <span class="k">new</span> <span class="k">int</span>[<span class="s">26</span>];
+        <span class="k">for</span> (<span class="k">char</span> c : w.toCharArray()) cnt[c - <span class="s">'a'</span>]++;
+        String key = Arrays.toString(cnt);                <span class="c">// O(L), beats sorting</span>
+        groups.computeIfAbsent(key, k -&gt; <span class="k">new</span> ArrayList&lt;&gt;()).add(w);
+    }
+    <span class="k">return</span> <span class="k">new</span> ArrayList&lt;&gt;(groups.values());
+}</pre>
+    <p class="g"><b>Gotcha:</b> <code>computeIfAbsent</code> instead of a <code>containsKey</code>/<code>put</code> dance &mdash; small, but interviewers notice idiomatic Java. <b>Say:</b> &ldquo;sorted-key is O(n&middot;L log L) and count-key is O(n&middot;L); with long words the count key wins.&rdquo;</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 128</span> &middot; Longest Consecutive Sequence</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta &middot; O(n) &mdash; the proof matters</span></div>
+  <div class="body">
+    <div class="knobs"><b>shape</b> seen-set &nbsp;|&nbsp;&nbsp;<b>the trick</b> only start counting from a sequence <em>start</em></div>
+<pre><span class="k">int</span> longestConsecutive(<span class="k">int</span>[] a) {
+    Set&lt;Integer&gt; set = <span class="k">new</span> HashSet&lt;&gt;();
+    <span class="k">for</span> (<span class="k">int</span> x : a) set.add(x);
+    <span class="k">int</span> best = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">int</span> x : set) {
+        <span class="hl"><span class="k">if</span> (set.contains(x - <span class="s">1</span>)) <span class="k">continue</span>;</span>            <span class="c">// not a start -&gt; skip entirely</span>
+        <span class="k">int</span> len = <span class="s">1</span>;
+        <span class="k">while</span> (set.contains(x + len)) len++;
+        best = Math.max(best, len);
+    }
+    <span class="k">return</span> best;
+}</pre>
+    <p class="g"><b>Gotcha:</b> without the <code>x - 1</code> guard this is O(n&sup2;). <b>The complexity argument is the interview:</b> the inner <code>while</code> only runs for sequence starts, and across all starts it visits each element exactly once &mdash; so the total is O(n) despite the nested loop. Be ready to say that; &ldquo;it looks O(n&sup2;) but isn't&rdquo; is the whole point of the problem.</p>
+  </div>
+</div>
+
+<h3>3.2 &nbsp;Prefix sums</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 560</span> &middot; Subarray Sum Equals K</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google &middot; O(n) / O(n)</span></div>
+  <div class="body">
+    <div class="knobs"><b>prefix sum + count-map</b> &mdash; skeleton in &sect;1 &nbsp;|&nbsp; works with negatives, unlike a window</div>
+    <p class="g" style="margin-bottom:0"><b>Gotcha:</b> <code>count.put(0, 1)</code>. <b>The question they follow with:</b> &ldquo;why not a sliding window?&rdquo; &rarr; because negative numbers break the monotonicity a window relies on: growing the window no longer monotonically increases the sum, so shrinking on overshoot is unsound. <b>Siblings:</b> LC 523 (prefix sums mod k), LC 525 (map 0&rarr;&minus;1 and count balance), LC 974.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 238</span> &middot; Product of Array Except Self</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft, Apple &middot; O(n) / O(1)</span></div>
+  <div class="body">
+    <div class="knobs"><b>prefix &amp; suffix products</b> &mdash; not hashing at all &nbsp;|&nbsp; <b>division is banned</b>, and that's the point</div>
+<pre><span class="k">int</span>[] productExceptSelf(<span class="k">int</span>[] a) {
+    <span class="k">int</span> n = a.length;
+    <span class="k">int</span>[] res = <span class="k">new</span> <span class="k">int</span>[n];
+    res[<span class="s">0</span>] = <span class="s">1</span>;
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">1</span>; i &lt; n; i++) res[i] = res[i - <span class="s">1</span>] * a[i - <span class="s">1</span>];   <span class="c">// prefix products</span>
+    <span class="k">int</span> suffix = <span class="s">1</span>;
+    <span class="k">for</span> (<span class="k">int</span> i = n - <span class="s">1</span>; i &gt;= <span class="s">0</span>; i--) {                          <span class="c">// suffix in a variable</span>
+        res[i] *= suffix;
+        suffix *= a[i];
+    }
+    <span class="k">return</span> res;
+}</pre>
+    <p class="g"><b>Gotcha:</b> the second pass carries the suffix in a single variable so the output array is the only allocation &mdash; that's what &ldquo;O(1) extra space&rdquo; means here (the result doesn't count). <b>Why division is forbidden:</b> a single zero makes it undefined, two zeros make every answer zero. Say that even though the constraint already bans it &mdash; it shows you understand <em>why</em>.</p>
+  </div>
+</div>
+
+<h3>3.3 &nbsp;Counting and ordering</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 347</span> &middot; Top K Frequent Elements</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google, Uber &middot; ladder below</span></div>
+  <div class="body">
+<div class="step">
+  <div class="sh"><span class="sn">RUNG 1</span> Count, then sort by frequency <span class="cx">O(n log n)</span></div>
+  <p style="font-size:8.6pt;margin-bottom:0">Correct and worth stating. Then: &ldquo;I only need the top k, not a full ordering.&rdquo;</p>
+</div>
+<div class="step">
+  <div class="sh"><span class="sn">RUNG 2</span> Min-heap of size k <span class="cx">O(n log k)</span></div>
+  <p style="font-size:8.6pt;margin-bottom:0">Keep the k largest by evicting the smallest. The standard answer &mdash; see Vol X.</p>
+</div>
+<div class="step final">
+  <div class="sh"><span class="sn">RUNG 3</span> Bucket sort by frequency <span class="cx">O(n) time</span></div>
+<pre class="tight"><span class="c">// A frequency can never exceed n, so index buckets BY frequency.</span>
+List&lt;Integer&gt;[] bucket = <span class="k">new</span> List[a.length + <span class="s">1</span>];
+Map&lt;Integer, Integer&gt; freq = <span class="k">new</span> HashMap&lt;&gt;();
+<span class="k">for</span> (<span class="k">int</span> x : a) freq.merge(x, <span class="s">1</span>, Integer::sum);
+<span class="k">for</span> (<span class="k">var</span> e : freq.entrySet()) {
+    <span class="k">int</span> f = e.getValue();
+    <span class="k">if</span> (bucket[f] == <span class="k">null</span>) bucket[f] = <span class="k">new</span> ArrayList&lt;&gt;();
+    bucket[f].add(e.getKey());
+}
+<span class="k">int</span>[] res = <span class="k">new</span> <span class="k">int</span>[k];  <span class="k">int</span> idx = <span class="s">0</span>;
+<span class="k">for</span> (<span class="k">int</span> f = a.length; f &gt;= <span class="s">1</span> &amp;&amp; idx &lt; k; f--)          <span class="c">// walk down from n</span>
+    <span class="k">if</span> (bucket[f] != <span class="k">null</span>) <span class="k">for</span> (<span class="k">int</span> v : bucket[f]) { <span class="k">if</span> (idx &lt; k) res[idx++] = v; }
+<span class="k">return</span> res;</pre>
+</div>
+    <p class="g" style="margin-top:7px"><b>The bucket insight:</b> frequencies are bounded by <code>n</code>, so they can be array indices &mdash; knob 4. <b>Say the ladder out loud</b>; this problem is specifically designed to see whether you notice that a full sort is more than you need.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 169</span> &middot; Majority Element</span><span class="tag">EASY &middot; Amazon, Adobe, Google &middot; O(n) / O(1)</span></div>
+  <div class="body">
+<pre><span class="c">// Boyer-Moore voting: the majority element survives pairwise cancellation.</span>
+<span class="k">int</span> majorityElement(<span class="k">int</span>[] a) {
+    <span class="k">int</span> candidate = a[<span class="s">0</span>], count = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">int</span> x : a) {
+        <span class="k">if</span> (count == <span class="s">0</span>) candidate = x;
+        count += (x == candidate) ? <span class="s">1</span> : -<span class="s">1</span>;
+    }
+    <span class="k">return</span> candidate;
+}</pre>
+    <p class="g"><b>The argument to give:</b> &ldquo;pair every occurrence of the majority element with a different element; since it appears more than n/2 times it cannot be fully cancelled, so it's whatever is left standing.&rdquo; <b>Gotcha:</b> this is only valid because the problem <em>guarantees</em> a majority exists &mdash; otherwise you need a verification pass. Say that; it's the follow-up.</p>
+  </div>
+</div>
+
+<h3>3.4 &nbsp;Design and encoding</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 271</span> &middot; Encode and Decode Strings</span><span class="tag">MEDIUM &middot; Google, Meta, Amazon &middot; O(total length)</span></div>
+  <div class="body">
+    <div class="knobs"><b>length-prefixed framing</b> &mdash; the only delimiter-free scheme that always works</div>
+<pre><span class="c">// encode: "4#code5#leet"     -- length, '#', then the raw bytes</span>
+String encode(List&lt;String&gt; strs) {
+    StringBuilder sb = <span class="k">new</span> StringBuilder();
+    <span class="k">for</span> (String s : strs) sb.append(s.length()).append(<span class="s">'#'</span>).append(s);
+    <span class="k">return</span> sb.toString();
+}
+List&lt;String&gt; decode(String s) {
+    List&lt;String&gt; res = <span class="k">new</span> ArrayList&lt;&gt;();
+    <span class="k">int</span> i = <span class="s">0</span>;
+    <span class="k">while</span> (i &lt; s.length()) {
+        <span class="k">int</span> j = s.indexOf(<span class="s">'#'</span>, i);
+        <span class="k">int</span> len = Integer.parseInt(s.substring(i, j));
+        res.add(s.substring(j + <span class="s">1</span>, j + <span class="s">1</span> + len));       <span class="c">// take exactly len chars</span>
+        i = j + <span class="s">1</span> + len;
+    }
+    <span class="k">return</span> res;
+}</pre>
+    <p class="g"><b>The whole problem is the follow-up:</b> &ldquo;what if a string contains your delimiter?&rdquo; Any single separator fails, and escaping is fiddly. Length-prefixing sidesteps it entirely &mdash; the <code>#</code> is only a marker for where the <em>number</em> ends, and the payload is then read blindly by count. <b>Say that trade-off;</b> it's the reason this question exists, and it's how real protocols (HTTP <code>Content-Length</code>, protobuf) frame data.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 380 / 36 / 454 / 205</span> &middot; O(1) Random Set &middot; Valid Sudoku &middot; 4Sum II &middot; Isomorphic</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google &middot; not on the sheet, asked often</span></div>
+  <div class="body">
+<pre><span class="c">// 380 Insert/Delete/GetRandom O(1): ArrayList + Map&lt;value, index&gt;.</span>
+<span class="c">//   Remove = swap the target with the LAST element, pop, fix that element's index.</span>
+<span class="c">//   Swap-with-last is the trick; a plain remove is O(n).</span>
+
+<span class="c">// 36 Valid Sudoku: three sets per constraint. Box index = (r/3)*3 + c/3.</span>
+<span class="c">//   Or one HashSet of strings: "5 in row 2", "5 in col 4", "5 in box 1".</span>
+
+<span class="c">// 454 4Sum II: split 4 arrays into 2+2. Map every a+b sum to its count, then</span>
+<span class="c">//   look up -(c+d). O(n^2) instead of O(n^4). MEET IN THE MIDDLE - worth naming.</span>
+
+<span class="c">// 205 Isomorphic / 290 Word Pattern: TWO maps, one each way. A single map</span>
+<span class="c">//   accepts "ab" -&gt; "aa" because it never checks the mapping is injective.</span></pre>
+    <p class="g"><b>Why these four:</b> 380 is the standard &ldquo;design a data structure&rdquo; opener; 454 is the cleanest meet-in-the-middle; 205/290 catch the one-map bug that nearly everyone writes first. <b>Gotcha (36):</b> the box index formula <code>(r/3)*3 + c/3</code> is worth memorising &mdash; it reappears in LC 37 (Vol I).</p>
+  </div>
+</div>
+</section>
+
+<!-- ============================ 4. REFERENCE ============================ -->
+<section class="page-break">
+<h2><span class="num">04</span>Reference</h2>
+
+<h3>Complexity</h3>
+<table>
+<tr><th style="width:36%">Approach</th><th style="width:20%">Time</th><th style="width:18%">Space</th><th style="width:26%">When it's right</th></tr>
+<tr><td>Nested loops</td><td>O(n&sup2;)</td><td>O(1)</td><td>The rung-1 answer you state, then improve</td></tr>
+<tr><td>Sort first</td><td>O(n log n)</td><td>O(1)&ndash;O(n)</td><td>Order helps; memory is tight</td></tr>
+<tr><td>Hash set / map, one pass</td><td>O(n)</td><td>O(n)</td><td>The default. Trade space for time</td></tr>
+<tr><td>Counting array / buckets</td><td>O(n)</td><td>O(alphabet)</td><td>Values bounded and small</td></tr>
+<tr><td>Prefix sums</td><td>O(n) build, O(1) query</td><td>O(n)</td><td>Repeated range-sum questions</td></tr>
+<tr><td>Prefix sum + hash map</td><td>O(n)</td><td>O(n)</td><td>Counting subarrays, negatives allowed</td></tr>
+<tr><td>Index-as-hash (values 1..n)</td><td>O(n)</td><td>O(1)</td><td>&ldquo;Now do it without extra space&rdquo;</td></tr>
+<tr><td>Boyer-Moore voting</td><td>O(n)</td><td>O(1)</td><td>Majority guaranteed to exist</td></tr>
+</table>
+
+<h3>Top bugs, in the order they bite</h3>
+<table>
+<tr><th style="width:38%">Bug</th><th style="width:62%">Symptom &amp; fix</th></tr>
+<tr><td>Inserting before checking (Two Sum)</td><td>An element pairs with itself when <code>target == 2*a[i]</code></td></tr>
+<tr><td>Missing <code>count.put(0, 1)</code></td><td>Subarrays starting at index 0 are never counted (LC 560, 437, 525)</td></tr>
+<tr><td>Sliding window on an array with negatives</td><td>Unsound &mdash; shrinking no longer reduces the sum. Use prefix + map</td></tr>
+<tr><td>No sequence-start guard in LC 128</td><td>Silently O(n&sup2;); passes samples, TLEs on the real tests</td></tr>
+<tr><td>One map for a bijection (LC 205, 290)</td><td>Accepts <code>"ab" &rarr; "aa"</code>. You need both directions</td></tr>
+<tr><td>Assuming lowercase ASCII</td><td><code>int[26]</code> breaks on Unicode or mixed case. State the assumption</td></tr>
+<tr><td>Any single delimiter in LC 271</td><td>Fails when the payload contains it. Length-prefix instead</td></tr>
+<tr><td><code>int</code> overflow on products / sums</td><td>LC 238 and prefix sums on large inputs &mdash; consider <code>long</code></td></tr>
+<tr><td>O(n) <code>List.remove</code> in LC 380</td><td>Breaks the O(1) contract. Swap with the last element first</td></tr>
+<tr><td>Counting the output array as extra space</td><td>It isn't &mdash; but the second array in LC 238 is. Be precise</td></tr>
+</table>
+
+<div class="box key">
+  <div class="lbl">A 60-second opening for any array/hashing problem</div>
+  <ol style="margin-bottom:0">
+    <li><b>State the brute force and its cost.</b> &ldquo;Two nested loops, O(n&sup2;).&rdquo;</li>
+    <li><b>Name the repeated question.</b> &ldquo;The inner loop keeps asking <em>have I seen X?</em> &mdash; that's a membership test.&rdquo;</li>
+    <li><b>Pick the shape.</b> &ldquo;So a seen-set / count-map / index-map, giving O(n) time and O(n) space.&rdquo;</li>
+    <li><b>Name the key explicitly.</b> &ldquo;The key is the complement / the sorted signature / the running prefix sum.&rdquo;</li>
+    <li><b>Check knob 4 and 6.</b> &ldquo;Values are bounded, so an array beats a HashMap &mdash; and if you want O(1) space I can index-as-hash.&rdquo;</li>
+    <li><b>Say the edge cases</b> before coding: empty input, all duplicates, negatives, overflow.</li>
+  </ol>
+</div>
+
+<h3>Practice ladder</h3>
+<table>
+<tr><th style="width:10%">Session</th><th style="width:46%">Problems</th><th style="width:44%">What you're drilling</th></tr>
+<tr><td><b>1</b></td><td>217 &rarr; 242 &rarr; 1 &rarr; 49</td><td>The four hash shapes; check-before-insert</td></tr>
+<tr><td><b>2</b></td><td>128 &rarr; 169</td><td>Complexity arguments for loops that look quadratic</td></tr>
+<tr><td><b>3</b></td><td>560 &rarr; 525 &rarr; 523</td><td>Prefix sum + map; the empty-prefix seed</td></tr>
+<tr><td><b>4</b></td><td>238 &rarr; 53 &rarr; 121</td><td>Prefix/suffix passes and running-state scans</td></tr>
+<tr><td><b>5</b></td><td>347 &rarr; 454</td><td>The full ladder; bucket sort; meet in the middle</td></tr>
+<tr><td><b>6</b></td><td>271 &rarr; 380 &rarr; 36 &rarr; 205</td><td>Design questions and framing trade-offs</td></tr>
+</table>
+
+<div class="box win">
+  <div class="lbl">You own this pattern when you can</div>
+  <ul style="margin-bottom:0">
+    <li>Say the brute force, name the repeated question inside it, and derive the map &mdash; without reciting the answer.</li>
+    <li>Choose between a <code>Set</code>, a count-map, an index-map and a signature-map in one sentence.</li>
+    <li>Explain why LC 128 is O(n) despite the nested loop.</li>
+    <li>Explain why LC 560 needs prefix sums rather than a sliding window.</li>
+    <li>Produce the O(1)-space variant when values are bounded by <code>n</code>.</li>
+  </ul>
+</div>
+
+<p class="foot">DSA Pattern Playbook Vol. V &middot; Arrays &amp; Hashing &middot; LC 1, 36, 41, 49, 53, 121, 128, 169, 205, 217, 219, 238, 242, 271, 290, 347, 380, 442, 448, 454, 523, 525, 560, 974</p>
+</section>
+
+</body>
+</html>

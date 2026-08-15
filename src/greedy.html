@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Greedy — The Proof Is the Answer</title>
+<link rel="stylesheet" href="playbook.css">
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover">
+  <div class="kicker">DSA Pattern Playbook &middot; Volume XIII</div>
+  <h1>Greedy</h1>
+  <div class="rule"></div>
+  <div class="sub">Greedy code is always short. The interview is never about the code &mdash; it is about whether you can say why taking the locally best option can't cost you the global optimum.</div>
+
+  <div class="toc">
+    <div class="row"><div class="n">01</div><div class="t">The Template</div><div class="d">The three-question checklist, the two proof techniques, and the four greedy shapes that cover almost every problem.</div></div>
+    <div class="row"><div class="n">02</div><div class="t">The Knobs</div><div class="d">Six switches, including the one that decides the whole problem: greedy or DP.</div></div>
+    <div class="row"><div class="n">03</div><div class="t">The Questions</div><div class="d">Reachability, partitioning, running balance, and sort-then-scan.</div></div>
+    <div class="row"><div class="n">04</div><div class="t">Reference</div><div class="d">The greedy-vs-DP table, complexity, top bugs, a narration script, a practice ladder.</div></div>
+  </div>
+
+  <div class="meta">Java &nbsp;&middot;&nbsp; If you cannot state the exchange argument, do not claim the greedy is correct &mdash; say you'd verify with DP.</div>
+</section>
+
+<!-- ============================ 1. TEMPLATE ============================ -->
+<section class="page-break">
+<h2><span class="num">01</span>The Template</h2>
+
+<p class="lead">Greedy means: commit to the best-looking choice right now and never reconsider. That is only valid when a local choice provably cannot rule out the optimum. <b>There is no greedy skeleton to memorise</b> &mdash; what you memorise is the <em>checklist</em> and the <em>proof shapes</em>.</p>
+
+<div class="box key">
+  <div class="lbl">The three questions, in order</div>
+  <ol style="margin-bottom:0">
+    <li><b>What is the local choice?</b> &ldquo;Take the interval that finishes earliest.&rdquo; &ldquo;Jump to whatever gets me furthest.&rdquo;</li>
+    <li><b>Why is it safe?</b> Give an exchange argument or a staying-ahead argument (below). <b>This is the graded step.</b></li>
+    <li><b>What breaks it?</b> Name a variation where the greedy would fail and DP is needed. This proves you understand the boundary rather than having guessed.</li>
+  </ol>
+</div>
+
+<h3>Proof shape 1 &mdash; the exchange argument</h3>
+<p>Assume some optimal solution differs from your greedy choice. Show you can <em>swap</em> its first differing choice for the greedy one without making it worse. Repeat, and the optimal transforms into the greedy solution &mdash; so greedy is optimal too.</p>
+<pre><span class="c">// Interval scheduling (LC 435): greedy = always take the earliest-FINISHING interval.</span>
+<span class="c">// Suppose an optimal solution's first pick ends later than the greedy pick.</span>
+<span class="c">// Swap it for the greedy one: it starts no later and ends no later, so every</span>
+<span class="c">// interval the optimal chose afterwards is still compatible.</span>
+<span class="c">// The swapped solution is the same size -&gt; still optimal -&gt; greedy is safe.</span></pre>
+
+<h3>Proof shape 2 &mdash; staying ahead</h3>
+<p>Show that after every step, the greedy solution is at least as good as any other partial solution. If it is never behind, it cannot lose at the end.</p>
+<pre><span class="c">// Jump Game (LC 55): after processing index i, greedy's `furthest` is the maximum</span>
+<span class="c">// index reachable using only indices 0..i. No strategy can reach beyond that.</span>
+<span class="c">// So if greedy cannot reach the end, nothing can.</span></pre>
+
+<h3>The four greedy shapes</h3>
+<table>
+<tr><th style="width:22%">Shape</th><th style="width:32%">The local choice</th><th style="width:24%">Proof</th><th style="width:22%">Problems</th></tr>
+<tr><td><b>Furthest reach</b></td><td>Track the maximum index reachable so far</td><td>Staying ahead</td><td>55, 45, 1306</td></tr>
+<tr><td><b>Sort, then scan</b></td><td>Sort by the right key, then take greedily</td><td>Exchange</td><td>435, 452, 846, 406</td></tr>
+<tr><td><b>Running balance</b></td><td>Reset a counter when it goes bad</td><td>Case analysis</td><td>134, 53, 678</td></tr>
+<tr><td><b>Last occurrence</b></td><td>Extend a window to the furthest need</td><td>Staying ahead</td><td>763, 1024</td></tr>
+</table>
+
+<h3>The furthest-reach skeleton</h3>
+<pre><span class="c">// The whole of LC 55, and the base of LC 45.</span>
+<span class="k">boolean</span> canJump(<span class="k">int</span>[] a) {
+    <span class="k">int</span> furthest = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; a.length; i++) {
+        <span class="k">if</span> (i &gt; furthest) <span class="k">return</span> <span class="k">false</span>;              <span class="c">// this index is unreachable</span>
+        furthest = Math.max(furthest, i + a[i]);
+    }
+    <span class="k">return</span> <span class="k">true</span>;
+}</pre>
+<p style="font-size:8.8pt"><b>Note what is <em>not</em> here:</b> no decision about which jump to take. You never choose a path &mdash; you only track the frontier. That reframing (&ldquo;reachability, not routing&rdquo;) is what collapses an apparent DP into four lines.</p>
+
+<div class="box trap">
+  <div class="lbl">When greedy is wrong &mdash; and you must switch to DP</div>
+  <p>Greedy fails when a locally worse choice unlocks a better future. The classic pair:</p>
+<pre class="tight" style="background:#fff;border-left-color:#a32020"><b>Coin Change</b>, coins = [1, 3, 4], amount = 6
+  greedy (take the biggest first): 4 + 1 + 1  =  3 coins
+  optimal:                         3 + 3      =  2 coins   &lt;- greedy loses
+  &rarr; arbitrary coin systems need DP (Vol II). Greedy IS correct for the
+    canonical systems used by real currencies, but you cannot assume that.</pre>
+  <p style="margin-bottom:0"><b>The safe move in an interview:</b> propose the greedy, state the exchange argument, and if you cannot construct one, say &ldquo;I can't prove this greedy is safe, so I'd use DP &mdash; here's the recurrence.&rdquo; <b>That is a stronger answer than an unproven greedy that happens to pass.</b></p>
+</div>
+</section>
+
+<!-- ============================ 2. KNOBS ============================ -->
+<section class="page-break">
+<h2><span class="num">02</span>The Knobs</h2>
+
+<table>
+<tr><th style="width:5%">#</th><th style="width:19%">Knob</th><th style="width:29%">Question it answers</th><th style="width:47%">What it controls</th></tr>
+<tr><td><b>1</b></td><td><b>Greedy or DP?</b></td><td>Can I prove the local choice is safe?</td><td>Yes &rarr; greedy, O(n) or O(n log n). No &rarr; DP (Vol II). <b>Decide this first;</b> everything else follows</td></tr>
+<tr><td><b>2</b></td><td><b>Sort key</b></td><td>What order makes the choice obvious?</td><td>By end &rarr; scheduling &middot; by start &rarr; merging &middot; by frequency &rarr; rearranging &middot; by height then count &rarr; LC 406. The key <em>is</em> the algorithm</td></tr>
+<tr><td><b>3</b></td><td><b>The local rule</b></td><td>What do I take at each step?</td><td>Furthest reach &middot; earliest finish &middot; largest remaining &middot; reset on a bad balance</td></tr>
+<tr><td><b>4</b></td><td><b>Carried state</b></td><td>What must I remember?</td><td>Usually one or two ints &mdash; <code>furthest</code>, <code>lastEnd</code>, <code>tank</code>. If you need a table, it was DP</td></tr>
+<tr><td><b>5</b></td><td><b>Direction</b></td><td>Forward or backward?</td><td>Some greedies are far easier from the right (LC 1005, 763 uses last-occurrence indices)</td></tr>
+<tr><td><b>6</b></td><td><b>Feasibility inside a search</b></td><td>Is greedy a <em>subroutine</em>?</td><td>Binary search on the answer (Vol VIII) uses a greedy feasibility check &mdash; LC 410, 1011. Greedy is often the inner loop, not the whole answer</td></tr>
+</table>
+
+<div class="box key">
+  <div class="lbl">Knob 1 &mdash; the decision table</div>
+<table style="margin:5px 0 0">
+<tr><th style="width:34%">Situation</th><th style="width:18%">Tool</th><th style="width:48%">Why</th></tr>
+<tr><td>Local choice provably never blocks the optimum</td><td>Greedy</td><td>Exchange or staying-ahead argument exists</td></tr>
+<tr><td>A worse choice now can pay off later</td><td>DP</td><td>You must keep both options alive</td></tr>
+<tr><td>&ldquo;How many ways&rdquo;</td><td>DP</td><td>Greedy produces one solution, not a count</td></tr>
+<tr><td>&ldquo;List all&rdquo;</td><td>Backtracking</td><td>Vol I &mdash; enumeration, not optimisation</td></tr>
+<tr><td>Minimise the maximum / maximise the minimum</td><td>Binary search + greedy check</td><td>Vol VIII knob: search the answer space</td></tr>
+</table>
+</div>
+</section>
+
+<!-- ============================ 3. QUESTIONS ============================ -->
+<section class="page-break">
+<h2><span class="num">03</span>The Questions</h2>
+
+<h3>3.1 &nbsp;Furthest reach</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 55</span> &middot; Jump Game</span><span class="tag">MEDIUM &middot; Amazon, Google, Microsoft &middot; O(n) / O(1)</span></div>
+  <div class="body">
+    <div class="knobs"><b>shape</b> furthest reach &nbsp;|&nbsp; skeleton in &sect;1 &nbsp;|&nbsp; <b>proof</b> staying ahead</div>
+    <p class="g" style="margin-bottom:0"><b>The reframe that solves it:</b> you are not choosing a route, you are tracking a frontier. <code>furthest</code> is the maximum index reachable using indices <code>0..i</code>, and no strategy can beat it &mdash; so if <code>i &gt; furthest</code>, the position is unreachable by <em>anyone</em>. <b>Also mention the backwards greedy:</b> walk from the end tracking the leftmost index that can reach the goal. Both are O(n); the forward one is easier to defend.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 45</span> &middot; Jump Game II</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta &middot; O(n) / O(1)</span></div>
+  <div class="body">
+    <div class="knobs"><b>BFS by levels, without a queue</b> &mdash; each &ldquo;jump&rdquo; is one BFS level</div>
+<pre><span class="k">int</span> jump(<span class="k">int</span>[] a) {
+    <span class="k">int</span> jumps = <span class="s">0</span>, curEnd = <span class="s">0</span>, furthest = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; a.length - <span class="s">1</span>; i++) {      <span class="c">// note: stop BEFORE the last index</span>
+        furthest = Math.max(furthest, i + a[i]);
+        <span class="hl"><span class="k">if</span> (i == curEnd) {</span>                        <span class="c">// exhausted the current level</span>
+            jumps++;
+            curEnd = furthest;                    <span class="c">// the next level's boundary</span>
+        }
+    }
+    <span class="k">return</span> jumps;
+}</pre>
+    <p class="g"><b>The model to state:</b> &ldquo;this is BFS on an implicit graph. <code>curEnd</code> is the end of the current level; everything reachable within it is one jump away. When I reach the boundary I've used a jump and the frontier becomes the next level.&rdquo; That framing makes the two variables obvious instead of magic. <b>Gotcha:</b> the loop stops at <code>length - 1</code> &mdash; arriving at the last index must not trigger another increment.</p>
+  </div>
+</div>
+
+<h3>3.2 &nbsp;Running balance</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 134</span> &middot; Gas Station</span><span class="tag">MEDIUM &middot; Amazon, Google, Bloomberg &middot; O(n) / O(1)</span></div>
+  <div class="body">
+    <div class="knobs"><b>two facts</b> &mdash; a global feasibility check, plus &ldquo;restart after any failure&rdquo;</div>
+<pre><span class="k">int</span> canCompleteCircuit(<span class="k">int</span>[] gas, <span class="k">int</span>[] cost) {
+    <span class="k">int</span> total = <span class="s">0</span>, tank = <span class="s">0</span>, start = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; gas.length; i++) {
+        <span class="k">int</span> diff = gas[i] - cost[i];
+        total += diff;
+        tank  += diff;
+        <span class="hl"><span class="k">if</span> (tank &lt; <span class="s">0</span>) { start = i + <span class="s">1</span>; tank = <span class="s">0</span>; }</span>   <span class="c">// restart from the NEXT station</span>
+    }
+    <span class="k">return</span> total &lt; <span class="s">0</span> ? -<span class="s">1</span> : start;
+}</pre>
+    <p class="g"><b>The two arguments, both needed:</b> (1) if <code>total &lt; 0</code> the whole loop is impossible, and if <code>total &ge; 0</code> a solution is guaranteed to exist &mdash; so the answer is never &ldquo;several candidates&rdquo;. (2) If you run dry between <code>start</code> and <code>i</code>, then <b>no station in that range can be the answer</b>: any later start has strictly less fuel on arrival at <code>i</code>. So skipping straight to <code>i + 1</code> loses nothing. <b>Say both.</b> The code is eight lines and the whole interview is that second argument.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 678 / 53</span> &middot; Valid Parenthesis String &middot; Maximum Subarray</span><span class="tag">MEDIUM &middot; Amazon, Meta, Bloomberg</span></div>
+  <div class="body">
+<pre><span class="c">// 678 with wildcards '*': track a RANGE of possible open counts instead of one value.</span>
+<span class="k">int</span> lo = <span class="s">0</span>, hi = <span class="s">0</span>;                       <span class="c">// min and max possible unmatched '('</span>
+<span class="k">for</span> (<span class="k">char</span> c : s.toCharArray()) {
+    <span class="k">if</span> (c == <span class="s">'('</span>)      { lo++; hi++; }
+    <span class="k">else</span> <span class="k">if</span> (c == <span class="s">')'</span>) { lo--; hi--; }
+    <span class="k">else</span>               { lo--; hi++; }     <span class="c">// '*' can be ')' , '' or '('</span>
+    <span class="k">if</span> (hi &lt; <span class="s">0</span>) <span class="k">return</span> <span class="k">false</span>;              <span class="c">// even all-'(' can't rescue it</span>
+    lo = Math.max(lo, <span class="s">0</span>);                <span class="c">// can't have negative open brackets</span>
+}
+<span class="k">return</span> lo == <span class="s">0</span>;                        <span class="c">// zero unmatched is achievable</span>
+
+<span class="c">// 53 Kadane: cur = max(x, cur + x). "Reset when the running sum turns negative"</span>
+<span class="c">//    -- a prefix with a negative sum can only hurt whatever follows.</span>
+</pre>
+    <p class="g"><b>The idea in 678:</b> carrying a <em>range</em> instead of a value is greedy applied to uncertainty &mdash; you never decide what a <code>'*'</code> is, you just track the envelope of what it could be. That trick reappears whenever a symbol is ambiguous. <b>Gotcha:</b> clamping <code>lo</code> at 0 is essential; letting it go negative would demand impossible closers later.</p>
+  </div>
+</div>
+
+<h3>3.3 &nbsp;Sort, then scan</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 763</span> &middot; Partition Labels</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google &middot; O(n) / O(1)</span></div>
+  <div class="body">
+    <div class="knobs"><b>shape</b> last occurrence &mdash; precompute where each letter last appears, then extend a window</div>
+<pre>List&lt;Integer&gt; partitionLabels(String s) {
+    <span class="k">int</span>[] last = <span class="k">new</span> <span class="k">int</span>[<span class="s">26</span>];
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; s.length(); i++) last[s.charAt(i) - <span class="s">'a'</span>] = i;
+
+    List&lt;Integer&gt; res = <span class="k">new</span> ArrayList&lt;&gt;();
+    <span class="k">int</span> start = <span class="s">0</span>, end = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; s.length(); i++) {
+        end = Math.max(end, last[s.charAt(i) - <span class="s">'a'</span>]);   <span class="c">// window must reach here</span>
+        <span class="hl"><span class="k">if</span> (i == end) {</span>                                 <span class="c">// nothing inside recurs later</span>
+            res.add(end - start + <span class="s">1</span>);
+            start = i + <span class="s">1</span>;
+        }
+    }
+    <span class="k">return</span> res;
+}</pre>
+    <p class="g"><b>The argument:</b> a partition can close at <code>i</code> exactly when no character seen so far appears after <code>i</code>. Tracking <code>max(lastOccurrence)</code> makes that an O(1) test. Closing as early as legally possible maximises the number of parts, and cannot hurt &mdash; a later close only merges parts. <b>Note the shape:</b> this is the same &ldquo;extend to the furthest need&rdquo; frontier as LC 45.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 846</span> &middot; Hand of Straights</span><span class="tag">MEDIUM &middot; Google, Amazon &middot; O(n log n)</span></div>
+  <div class="body">
+    <div class="knobs"><b>sort key</b> value ascending &nbsp;|&nbsp; <b>rule</b> the smallest remaining card must start a group</div>
+<pre><span class="k">boolean</span> isNStraightHand(<span class="k">int</span>[] hand, <span class="k">int</span> k) {
+    <span class="k">if</span> (hand.length % k != <span class="s">0</span>) <span class="k">return</span> <span class="k">false</span>;         <span class="c">// cheap early exit</span>
+    TreeMap&lt;Integer, Integer&gt; count = <span class="k">new</span> TreeMap&lt;&gt;();
+    <span class="k">for</span> (<span class="k">int</span> c : hand) count.merge(c, <span class="s">1</span>, Integer::sum);
+    <span class="k">while</span> (!count.isEmpty()) {
+        <span class="k">int</span> first = count.firstKey();                <span class="c">// smallest card left</span>
+        <span class="k">for</span> (<span class="k">int</span> v = first; v &lt; first + k; v++) {
+            Integer c = count.get(v);
+            <span class="k">if</span> (c == <span class="k">null</span>) <span class="k">return</span> <span class="k">false</span>;              <span class="c">// gap -&gt; impossible</span>
+            <span class="k">if</span> (c == <span class="s">1</span>) count.remove(v); <span class="k">else</span> count.put(v, c - <span class="s">1</span>);
+        }
+    }
+    <span class="k">return</span> <span class="k">true</span>;
+}</pre>
+    <p class="g"><b>The exchange argument:</b> the smallest remaining card has no smaller partner, so it <em>must</em> be the first card of some group &mdash; there is no choice to make. Forcing it removes all freedom, and repeating drives the whole solution. <b>Gotcha:</b> a <code>TreeMap</code> gives <code>firstKey()</code> in O(log n); with a <code>HashMap</code> you'd rescan for the minimum. <b>Gotcha:</b> remove the key at zero or <code>firstKey()</code> returns an exhausted card. <b>Identical problem:</b> LC 1296.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 406 / 122 / 1005</span> &middot; Queue Reconstruction &middot; Stock II &middot; Maximize Sum After K Negations</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; the sort-key problems</span></div>
+  <div class="body">
+<pre><span class="c">// 406 Queue Reconstruction by Height: sort by height DESC, then k ASC, then</span>
+<span class="c">//   INSERT each person at index k. Works because everyone already placed is</span>
+<span class="c">//   taller, so inserting at k puts exactly k taller people in front -- and</span>
+<span class="c">//   later (shorter) insertions never disturb that count.</span>
+people.sort((a, b) -&gt; a[<span class="s">0</span>] == b[<span class="s">0</span>] ? a[<span class="s">1</span>] - b[<span class="s">1</span>] : b[<span class="s">0</span>] - a[<span class="s">0</span>]);
+<span class="k">for</span> (<span class="k">int</span>[] p : people) out.add(p[<span class="s">1</span>], p);
+
+<span class="c">// 122 Best Time to Buy/Sell II: sum every positive daily delta. You are allowed</span>
+<span class="c">//   unlimited transactions, so every upward step is independently collectable.</span>
+<span class="k">for</span> (<span class="k">int</span> i = <span class="s">1</span>; i &lt; p.length; i++) profit += Math.max(<span class="s">0</span>, p[i] - p[i - <span class="s">1</span>]);
+
+<span class="c">// 1005: flip the most negative value each time (min-heap or sort). If k remains</span>
+<span class="c">//   after all negatives are gone, spend the parity on the smallest |value|.</span></pre>
+    <p class="g"><b>Gotcha (406):</b> the sort key is the entire solution and it is genuinely non-obvious &mdash; tallest first, and ties broken by <em>ascending</em> k. Practise stating <em>why</em>: the invariant is that inserting a shorter person never changes an already-placed taller person's count. <b>Gotcha (122):</b> summing positive deltas is equivalent to buying at every valley and selling at every peak &mdash; say the equivalence, because it looks like cheating otherwise.</p>
+  </div>
+</div>
+</section>
+
+<!-- ============================ 4. REFERENCE ============================ -->
+<section class="page-break">
+<h2><span class="num">04</span>Reference</h2>
+
+<h3>Greedy or DP &mdash; the calls you should get right</h3>
+<table>
+<tr><th style="width:30%">Problem</th><th style="width:14%">Answer</th><th style="width:56%">Why</th></tr>
+<tr><td>LC 55 / 45 Jump Game</td><td>Greedy</td><td>Reachability frontier; staying ahead. (DP also works, at O(n&sup2;))</td></tr>
+<tr><td>LC 322 Coin Change</td><td><b>DP</b></td><td>Arbitrary denominations break the greedy &mdash; <code>[1,3,4]</code>, amount 6</td></tr>
+<tr><td>LC 435 / 452 Intervals</td><td>Greedy</td><td>Earliest finish; exchange argument</td></tr>
+<tr><td>LC 134 Gas Station</td><td>Greedy</td><td>Failure range can be skipped wholesale</td></tr>
+<tr><td>LC 121 Stock (one trade)</td><td>Greedy</td><td>Track the running minimum</td></tr>
+<tr><td>LC 122 Stock (unlimited)</td><td>Greedy</td><td>Every positive delta is independently collectable</td></tr>
+<tr><td>LC 309 / 188 Stock (cooldown / k trades)</td><td><b>DP</b></td><td>A constraint couples decisions across days &mdash; state machine (Vol II)</td></tr>
+<tr><td>LC 53 Maximum Subarray</td><td>Either</td><td>Kadane is a greedy that <em>is</em> the DP recurrence</td></tr>
+<tr><td>LC 410 Split Array</td><td>Both</td><td>Binary search the answer, with a greedy feasibility check (Vol VIII)</td></tr>
+<tr><td>LC 300 LIS</td><td><b>DP</b></td><td>Taking the smallest next element can be locally right and globally wrong</td></tr>
+</table>
+
+<h3>Complexity</h3>
+<table>
+<tr><th style="width:36%">Shape</th><th style="width:22%">Time</th><th style="width:16%">Space</th><th style="width:26%">Problems</th></tr>
+<tr><td>Single scan with a counter</td><td>O(n)</td><td>O(1)</td><td>55, 45, 134, 53, 122, 678</td></tr>
+<tr><td>Precompute + scan</td><td>O(n)</td><td>O(alphabet)</td><td>763</td></tr>
+<tr><td>Sort, then scan</td><td>O(n log n)</td><td>O(1)&ndash;O(n)</td><td>435, 452, 846, 1005</td></tr>
+<tr><td>Sort + heap</td><td>O(n log n)</td><td>O(n)</td><td>253, 621, 767</td></tr>
+<tr><td>Sort + insertion</td><td>O(n&sup2;)</td><td>O(n)</td><td>406 &mdash; list insertion is O(n)</td></tr>
+<tr><td>Binary search + greedy check</td><td>O(n log(range))</td><td>O(1)</td><td>410, 875, 1011</td></tr>
+</table>
+
+<h3>Top bugs, in the order they bite</h3>
+<table>
+<tr><th style="width:38%">Bug</th><th style="width:62%">Symptom &amp; fix</th></tr>
+<tr><td>Asserting a greedy without a proof</td><td>The real risk: it passes samples and fails hidden tests. Prove it or use DP</td></tr>
+<tr><td>Sorting by the wrong key</td><td>By start instead of end wrecks LC 435/452. The key <em>is</em> the algorithm</td></tr>
+<tr><td>Greedy on Coin Change</td><td>Wrong for arbitrary denominations. Recognise it and switch to DP</td></tr>
+<tr><td>Looping to <code>length</code> in LC 45</td><td>One jump too many. Stop at <code>length - 1</code></td></tr>
+<tr><td>Forgetting the <code>total &lt; 0</code> check in LC 134</td><td>Returns a start index for an impossible circuit</td></tr>
+<tr><td>Not clamping <code>lo</code> at 0 in LC 678</td><td>Negative open count demands impossible closers</td></tr>
+<tr><td>Zero-count keys left in the map (LC 846)</td><td><code>firstKey()</code> returns an exhausted card</td></tr>
+<tr><td>Tie-break direction in LC 406</td><td>Height descending, k <em>ascending</em>. Reversed gives a wrong queue</td></tr>
+<tr><td><code>a[0] - b[0]</code> comparators</td><td>Overflow on large values. <code>Integer.compare</code></td></tr>
+<tr><td>Missing the cheap early exit</td><td><code>hand.length % k != 0</code>, <code>total &lt; 0</code> &mdash; state them; they show care</td></tr>
+</table>
+
+<div class="box key">
+  <div class="lbl">A 60-second opening for any greedy problem</div>
+  <ol style="margin-bottom:0">
+    <li><b>Propose the local choice.</b> &ldquo;At each step I'll take the interval that finishes earliest.&rdquo;</li>
+    <li><b>Prove it.</b> &ldquo;Exchange argument: swapping any optimal solution's first pick for mine can't make it worse, because mine ends no later.&rdquo; &larr; <b>this is the answer</b></li>
+    <li><b>Name the counterexample class.</b> &ldquo;If intervals had weights this would break and I'd need DP.&rdquo;</li>
+    <li><b>State the sort key and why.</b></li>
+    <li><b>Say the carried state</b> &mdash; and note that it's O(1), which is the greedy pay-off.</li>
+    <li><b>Give the cheap early exits</b> before the main loop.</li>
+  </ol>
+</div>
+
+<h3>Practice ladder</h3>
+<table>
+<tr><th style="width:10%">Session</th><th style="width:46%">Problems</th><th style="width:44%">What you're drilling</th></tr>
+<tr><td><b>1</b></td><td>55 &rarr; 45</td><td>Frontier tracking; the implicit-BFS reframe</td></tr>
+<tr><td><b>2</b></td><td>53 &rarr; 122 &rarr; 134</td><td>Running balance and reset arguments</td></tr>
+<tr><td><b>3</b></td><td>763 &rarr; 678</td><td>Last-occurrence windows; carrying a range</td></tr>
+<tr><td><b>4</b></td><td>435 &rarr; 452 &rarr; 846</td><td>Sort-then-scan and the exchange argument</td></tr>
+<tr><td><b>5</b></td><td>406 &rarr; 1005</td><td>Non-obvious sort keys</td></tr>
+<tr><td><b>6</b></td><td>322 vs 55</td><td>The boundary: where greedy stops and DP starts</td></tr>
+</table>
+
+<div class="box win">
+  <div class="lbl">You own this pattern when you can</div>
+  <ul style="margin-bottom:0">
+    <li>State an exchange or staying-ahead argument for any greedy you propose.</li>
+    <li>Produce the <code>[1,3,4]</code> coin counterexample from memory when asked why greedy isn't universal.</li>
+    <li>Pick the sort key and justify it in one sentence.</li>
+    <li>Say &ldquo;I can't prove this &mdash; I'd use DP&rdquo; when that's the honest answer.</li>
+    <li>Recognise greedy as a <em>subroutine</em> inside binary search on the answer.</li>
+  </ul>
+</div>
+
+<p class="foot">DSA Pattern Playbook Vol. XIII &middot; Greedy &middot; LC 45, 53, 55, 121, 122, 134, 406, 410, 435, 452, 621, 678, 763, 846, 1005, 1011, 1296</p>
+</section>
+
+</body>
+</html>

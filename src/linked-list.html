@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Linked List — Four Primitives, Everything Else Is Composition</title>
+<link rel="stylesheet" href="playbook.css">
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover">
+  <div class="kicker">DSA Pattern Playbook &middot; Volume XII</div>
+  <h1>Linked List</h1>
+  <div class="rule"></div>
+  <div class="sub">Four primitives &mdash; reverse, find the middle, merge, detect a cycle. Every hard linked-list problem is two or three of them bolted together.</div>
+
+  <div class="toc">
+    <div class="row"><div class="n">01</div><div class="t">The Template</div><div class="d">The dummy head, the four primitives you must be able to type without thinking, and Floyd's two-phase cycle algorithm.</div></div>
+    <div class="row"><div class="n">02</div><div class="t">The Knobs</div><div class="d">Six switches: dummy head, prev pointer, pointer gap, one pass or two, rebuild or rewire, recursive or iterative.</div></div>
+    <div class="row"><div class="n">03</div><div class="t">The Questions</div><div class="d">The primitives, the compositions, cycle problems, and the two design questions.</div></div>
+    <div class="row"><div class="n">04</div><div class="t">Reference</div><div class="d">Complexity, top bugs, a narration script, a practice ladder.</div></div>
+  </div>
+
+  <div class="meta">Java &nbsp;&middot;&nbsp; Draw the pointers on paper before writing. Every bug in this volume is a pointer you moved in the wrong order.</div>
+</section>
+
+<!-- ============================ 1. TEMPLATE ============================ -->
+<section class="page-break">
+<h2><span class="num">01</span>The Template</h2>
+
+<p class="lead">Linked lists have no indices, so every operation is about <b>holding the right three pointers at the right moment</b>. There is no clever insight to find &mdash; the whole skill is mechanical precision, which is exactly why interviewers use them.</p>
+
+<h3>The dummy head &mdash; use it by default</h3>
+<pre>ListNode dummy = <span class="k">new</span> ListNode(<span class="s">0</span>);
+dummy.next = head;
+<span class="c">// ... do work with a pointer walking from dummy ...</span>
+<span class="k">return</span> dummy.next;                <span class="c">// the real head, whatever it ended up being</span></pre>
+<p style="font-size:8.8pt"><b>Why:</b> deleting or inserting at the front is otherwise a special case, because there is no node before the head. A dummy gives every real node a predecessor, so one code path handles all positions. <b>If the head can change, use a dummy</b> &mdash; that covers LC 19, 21, 82, 83, 203, 2 and 23.</p>
+
+<h3>Primitive 1 &mdash; reverse</h3>
+<pre>ListNode reverse(ListNode head) {
+    ListNode prev = <span class="k">null</span>, cur = head;
+    <span class="k">while</span> (cur != <span class="k">null</span>) {
+        ListNode next = cur.next;      <span class="c">// 1. SAVE the rest of the list</span>
+        cur.next = prev;               <span class="c">// 2. flip this link</span>
+        prev = cur;                    <span class="c">// 3. advance prev</span>
+        cur = next;                    <span class="c">// 4. advance cur</span>
+    }
+    <span class="k">return</span> prev;                       <span class="c">// prev is the NEW head; cur is null</span>
+}</pre>
+<p style="font-size:8.8pt"><b>The four lines are strictly ordered.</b> Save <code>next</code> first or you lose the rest of the list forever. Return <code>prev</code>, not <code>cur</code> &mdash; <code>cur</code> is null when the loop ends. <b>Type this until it is muscle memory;</b> it is a subroutine in half of this volume.</p>
+
+<h3>Primitive 2 &mdash; find the middle (fast / slow)</h3>
+<pre>ListNode slow = head, fast = head;
+<span class="k">while</span> (fast != <span class="k">null</span> &amp;&amp; fast.next != <span class="k">null</span>) {
+    slow = slow.next;
+    fast = fast.next.next;
+}
+<span class="c">// even length: slow lands on the SECOND middle (nodes 1..4 -&gt; slow = 3)</span>
+<span class="c">// start fast at head.next instead to land on the FIRST middle -- pick deliberately</span></pre>
+
+<h3>Primitive 3 &mdash; merge two sorted lists</h3>
+<pre>ListNode merge(ListNode a, ListNode b) {
+    ListNode dummy = <span class="k">new</span> ListNode(<span class="s">0</span>), tail = dummy;
+    <span class="k">while</span> (a != <span class="k">null</span> &amp;&amp; b != <span class="k">null</span>) {
+        <span class="k">if</span> (a.val &lt;= b.val) { tail.next = a; a = a.next; }
+        <span class="k">else</span>                { tail.next = b; b = b.next; }
+        tail = tail.next;
+    }
+    tail.next = (a != <span class="k">null</span>) ? a : b;        <span class="c">// attach the remainder wholesale</span>
+    <span class="k">return</span> dummy.next;
+}</pre>
+<p style="font-size:8.8pt">The last line is the trick worth noticing: you don't loop over the leftovers, you just point at them. And <code>&lt;=</code> rather than <code>&lt;</code> keeps the merge <em>stable</em>.</p>
+
+<h3>Primitive 4 &mdash; Floyd's cycle detection, both phases</h3>
+<pre><span class="c">// PHASE 1: do they meet? (LC 141)</span>
+ListNode slow = head, fast = head;
+<span class="k">while</span> (fast != <span class="k">null</span> &amp;&amp; fast.next != <span class="k">null</span>) {
+    slow = slow.next;  fast = fast.next.next;
+    <span class="k">if</span> (slow == fast) <span class="k">break</span>;                <span class="c">// cycle confirmed</span>
+}
+<span class="k">if</span> (fast == <span class="k">null</span> || fast.next == <span class="k">null</span>) <span class="k">return</span> <span class="k">null</span>;   <span class="c">// no cycle</span>
+
+<span class="c">// PHASE 2: where does it start? (LC 142)</span>
+<span class="hl">slow = head;</span>                                  <span class="c">// reset ONE pointer to the head</span>
+<span class="k">while</span> (slow != fast) { slow = slow.next; fast = fast.next; }   <span class="c">// same speed now</span>
+<span class="k">return</span> slow;                                   <span class="c">// == the cycle entrance</span></pre>
+<div class="box key">
+  <div class="lbl">Why phase 2 works &mdash; have this ready, they will ask</div>
+  <p style="margin-bottom:0">Let <code>F</code> be the distance from the head to the cycle start and <code>C</code> the cycle length. When they meet, slow has travelled <code>F + a</code> and fast <code>2(F + a)</code>, and the difference is a whole number of laps: <code>F + a = kC</code>. So the meeting point is <code>a</code> into the cycle, and <code>F</code> more steps from there lands exactly on the entrance &mdash; which is also <code>F</code> steps from the head. <b>Hence: move one pointer back to the head and step both at the same speed until they meet.</b></p>
+</div>
+
+<h3>Composition &mdash; the actual pattern</h3>
+<pre>LC 143 Reorder List   = find middle + reverse the second half + merge alternately
+LC 234 Palindrome     = find middle + reverse the second half + compare
+LC 148 Sort List      = find middle + split + recurse + merge      (merge sort)
+LC 92  Reverse Between= walk to position + reverse a segment + reattach both ends
+LC 25  Reverse k-Group= reverse, k nodes at a time, reattaching each block</pre>
+<p style="font-size:8.8pt"><b>Say the decomposition out loud before coding:</b> &ldquo;this is find-middle, then reverse, then merge &mdash; three functions I already have.&rdquo; That turns a scary problem into three easy ones and shows structure rather than improvisation.</p>
+</section>
+
+<!-- ============================ 2. KNOBS ============================ -->
+<section class="page-break">
+<h2><span class="num">02</span>The Knobs</h2>
+
+<table>
+<tr><th style="width:5%">#</th><th style="width:19%">Knob</th><th style="width:29%">Question it answers</th><th style="width:47%">What it controls</th></tr>
+<tr><td><b>1</b></td><td><b>Dummy head</b></td><td>Can the head node change?</td><td>Yes &rarr; use one, and return <code>dummy.next</code>. Removes every front-of-list special case</td></tr>
+<tr><td><b>2</b></td><td><b>Prev pointer</b></td><td>Do I need to unlink a node?</td><td>Deletion needs the <em>predecessor</em>. Either carry <code>prev</code>, or stop one node early</td></tr>
+<tr><td><b>3</b></td><td><b>Pointer gap</b></td><td>Do I need a fixed offset?</td><td>Advance <code>fast</code> by <code>k</code> first, then move both &mdash; <code>slow</code> ends <code>k</code> from the end (LC 19)</td></tr>
+<tr><td><b>4</b></td><td><b>Speed ratio</b></td><td>Middle, or cycle?</td><td>2&times; speed &rarr; middle and cycle detection. Both come from the same loop</td></tr>
+<tr><td><b>5</b></td><td><b>Rewire or rebuild</b></td><td>May I allocate?</td><td>Rewiring is O(1) space and usually expected. Building a new list is easier but says you avoided the pointer work</td></tr>
+<tr><td><b>6</b></td><td><b>Recursive or iterative</b></td><td>How deep can it go?</td><td>Recursion is elegant but O(n) stack &mdash; on 10&#8309; nodes it overflows. <b>Offer iterative</b> and say why</td></tr>
+</table>
+
+<div class="box warn">
+  <div class="lbl">The order of pointer moves is the whole game</div>
+  <p style="margin-bottom:0">Every linked-list bug is the same bug: <b>you overwrote a pointer before saving what it pointed to.</b> The discipline is: <em>save the pointers you'll need, then rewire, then advance</em> &mdash; in that order, every time. When a problem gets complicated, name your pointers after their <em>roles</em> (<code>prevTail</code>, <code>segStart</code>, <code>nextSegment</code>) rather than <code>p1</code>, <code>p2</code>, <code>p3</code>. Half the difficulty of LC 25 disappears with good names.</p>
+</div>
+
+<h3>Fast/slow, all four uses in one place</h3>
+<table>
+<tr><th style="width:26%">Goal</th><th style="width:40%">Setup</th><th style="width:34%">Problems</th></tr>
+<tr><td>Middle node</td><td>both at head, fast moves 2&times;</td><td>876, 143, 234, 148</td></tr>
+<tr><td>Cycle exists</td><td>same loop, test <code>slow == fast</code></td><td>141, 202 (on digits)</td></tr>
+<tr><td>Cycle start</td><td>then reset slow to head, both 1&times;</td><td>142, 287</td></tr>
+<tr><td>k-th from the end</td><td>fast advances k first, then both 1&times;</td><td>19</td></tr>
+</table>
+</section>
+
+<!-- ============================ 3. QUESTIONS ============================ -->
+<section class="page-break">
+<h2><span class="num">03</span>The Questions</h2>
+
+<h3>3.1 &nbsp;The primitives</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 206 / 21 / 876</span> &middot; Reverse &middot; Merge Two Sorted &middot; Middle of the List</span><span class="tag">EASY &middot; Amazon, Meta, Microsoft, Apple</span></div>
+  <div class="body">
+    <p class="g" style="margin-bottom:0">All three templates are in &sect;1. <b>Type each ten times.</b> They are subroutines in most of the rest of this volume, and fumbling them costs disproportionate credibility. <b>LC 206 follow-up:</b> the recursive version &mdash; <code>ListNode p = reverse(head.next); head.next.next = head; head.next = null; return p;</code> &mdash; is elegant but O(n) stack. Mention both and say which you'd ship and why.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 19</span> &middot; Remove Nth Node From End</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft &middot; one pass, O(1)</span></div>
+  <div class="body">
+    <div class="knobs"><b>knob 3</b> gap of n &nbsp;|&nbsp; <b>knob 1</b> dummy head &mdash; the head itself may be removed</div>
+<pre>ListNode removeNthFromEnd(ListNode head, <span class="k">int</span> n) {
+    ListNode dummy = <span class="k">new</span> ListNode(<span class="s">0</span>);
+    dummy.next = head;
+    ListNode fast = dummy, slow = dummy;
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; n; i++) fast = fast.next;      <span class="c">// open the gap</span>
+    <span class="k">while</span> (fast.next != <span class="k">null</span>) { fast = fast.next; slow = slow.next; }
+    slow.next = slow.next.next;                          <span class="c">// slow is the PREDECESSOR</span>
+    <span class="k">return</span> dummy.next;
+}</pre>
+    <p class="g"><b>Gotcha:</b> both pointers start at <code>dummy</code>, not at <code>head</code>, so that <code>slow</code> ends on the node <em>before</em> the target &mdash; you cannot delete a node you're standing on. <b>Gotcha:</b> removing the only node, or the head, works for free thanks to the dummy. That is exactly the case an interviewer will test.</p>
+  </div>
+</div>
+
+<h3>3.2 &nbsp;Compositions</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 143</span> &middot; Reorder List</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft &middot; three primitives</span></div>
+  <div class="body">
+    <div class="knobs"><b>find middle</b> &rarr; <b>reverse the tail</b> &rarr; <b>merge alternately</b></div>
+<pre><span class="k">void</span> reorderList(ListNode head) {
+    <span class="k">if</span> (head == <span class="k">null</span> || head.next == <span class="k">null</span>) <span class="k">return</span>;
+    <span class="c">// 1. middle</span>
+    ListNode slow = head, fast = head;
+    <span class="k">while</span> (fast.next != <span class="k">null</span> &amp;&amp; fast.next.next != <span class="k">null</span>) {
+        slow = slow.next;  fast = fast.next.next;
+    }
+    <span class="c">// 2. reverse the second half and CUT the link between the halves</span>
+    ListNode second = slow.next;
+    <span class="hl">slow.next = <span class="k">null</span>;</span>
+    ListNode prev = <span class="k">null</span>;
+    <span class="k">while</span> (second != <span class="k">null</span>) {
+        ListNode nx = second.next;  second.next = prev;  prev = second;  second = nx;
+    }
+    <span class="c">// 3. weave the two halves together</span>
+    ListNode a = head, b = prev;
+    <span class="k">while</span> (b != <span class="k">null</span>) {
+        ListNode an = a.next, bn = b.next;
+        a.next = b;  b.next = an;
+        a = an;  b = bn;
+    }
+}</pre>
+    <p class="g"><b>Gotcha &mdash; <code>slow.next = null</code>.</b> Without cutting, the reversed second half still points back into the first and you build a cycle; the weave then never terminates. <b>Gotcha:</b> the weave loop is driven by <code>b</code>, because the first half is the same length or one longer. <b>Say the three-step plan before writing</b> &mdash; this problem is long enough that structure is what keeps you out of trouble.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 2</span> &middot; Add Two Numbers</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Bloomberg, Adobe &middot; O(max(m,n))</span></div>
+  <div class="body">
+    <div class="knobs"><b>digits stored least-significant first</b> &mdash; so you add in list order &nbsp;|&nbsp; carry out past the end</div>
+<pre>ListNode addTwoNumbers(ListNode a, ListNode b) {
+    ListNode dummy = <span class="k">new</span> ListNode(<span class="s">0</span>), tail = dummy;
+    <span class="k">int</span> carry = <span class="s">0</span>;
+    <span class="hl"><span class="k">while</span> (a != <span class="k">null</span> || b != <span class="k">null</span> || carry != <span class="s">0</span>) {</span>     <span class="c">// carry keeps the loop alive</span>
+        <span class="k">int</span> sum = carry;
+        <span class="k">if</span> (a != <span class="k">null</span>) { sum += a.val; a = a.next; }
+        <span class="k">if</span> (b != <span class="k">null</span>) { sum += b.val; b = b.next; }
+        carry = sum / <span class="s">10</span>;
+        tail.next = <span class="k">new</span> ListNode(sum % <span class="s">10</span>);
+        tail = tail.next;
+    }
+    <span class="k">return</span> dummy.next;
+}</pre>
+    <p class="g"><b>Gotcha:</b> <code>|| carry != 0</code> in the loop condition &mdash; <code>[5] + [5]</code> must produce <code>[0,1]</code>, and dropping the final carry is the standard failure. <b>Follow-up (LC 445):</b> digits stored most-significant first &rarr; you can't add left to right, so either reverse both lists (and reverse the answer) or push onto two stacks and build the result backwards. Offer the stack version; it avoids mutating the inputs.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 25 / 92 / 234</span> &middot; Reverse k-Group &middot; Reverse Between &middot; Palindrome List</span><span class="tag">MEDIUM&ndash;HARD &middot; Amazon, Meta, Microsoft</span></div>
+  <div class="body">
+<pre><span class="c">// 234 Palindrome: find middle -&gt; reverse second half -&gt; walk both, compare.</span>
+<span class="c">//   O(1) space. Politeness point: restore the list afterwards if asked.</span>
+
+<span class="c">// 92 Reverse Between [left, right]: dummy head, walk to the node BEFORE left,</span>
+<span class="c">//   then head-insert the following nodes one at a time:</span>
+<span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; right - left; i++) {
+    ListNode moved = cur.next;          <span class="c">// cur stays put; pull each next node</span>
+    cur.next = moved.next;              <span class="c">// unlink it</span>
+    moved.next = prev.next;             <span class="c">// splice it right after prev</span>
+    prev.next = moved;
+}
+
+<span class="c">// 25 Reverse k-Group: count k ahead FIRST; if fewer than k remain, leave them.</span>
+<span class="c">//   Then reverse the block and reattach: prevTail.next = newHead, blockHead.next = rest.</span></pre>
+    <p class="g"><b>Gotcha (25):</b> you must check that <code>k</code> nodes actually remain <em>before</em> reversing &mdash; reversing then discovering the block was short is unrecoverable. <b>Gotcha (92):</b> the head-insertion trick keeps <code>cur</code> fixed as the tail of the reversed segment, so the reattachment is automatic; the naive &ldquo;reverse then splice&rdquo; needs four saved pointers and is far more error-prone. <b>These are pure precision problems</b> &mdash; draw the four pointers on paper first, always.</p>
+  </div>
+</div>
+
+<h3>3.3 &nbsp;Cycles</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 141 / 142</span> &middot; Linked List Cycle I &amp; II</span><span class="tag">EASY / MEDIUM &middot; Amazon, Microsoft, Bloomberg &middot; O(1) space</span></div>
+  <div class="body">
+    <p class="g" style="margin-bottom:0">Both phases in &sect;1, with the proof. <b>Always mention the HashSet solution first</b> (O(n) space, trivially correct), then offer Floyd's for O(1) &mdash; that ordering shows you optimised deliberately rather than pattern-matched. <b>Gotcha:</b> the loop guard must be <code>fast != null &amp;&amp; fast.next != null</code>; checking only <code>fast != null</code> throws on an even-length acyclic list.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 287</span> &middot; Find the Duplicate Number</span><span class="tag">MEDIUM &middot; Amazon, Google, Microsoft &middot; the disguised cycle</span></div>
+  <div class="body">
+    <div class="knobs"><b>the array is a linked list</b> &mdash; <code>i &rarr; a[i]</code> is a &ldquo;next&rdquo; pointer, and the duplicate is the cycle entrance</div>
+<pre><span class="c">// n+1 values in 1..n means two indices point to the same place -&gt; a cycle exists,</span>
+<span class="c">// and its ENTRANCE is the duplicated value. Floyd, verbatim.</span>
+<span class="k">int</span> findDuplicate(<span class="k">int</span>[] a) {
+    <span class="k">int</span> slow = a[<span class="s">0</span>], fast = a[a[<span class="s">0</span>]];
+    <span class="k">while</span> (slow != fast) { slow = a[slow]; fast = a[a[fast]]; }
+    slow = <span class="s">0</span>;
+    <span class="k">while</span> (slow != fast) { slow = a[slow]; fast = a[fast]; }
+    <span class="k">return</span> slow;
+}</pre>
+    <p class="g"><b>Why this problem is hard:</b> the constraints forbid the easy answers &mdash; you may not modify the array (so no sorting, no index-as-hash negation) and must use O(1) space (so no HashSet). That combination is a deliberate signal pointing at Floyd. <b>Say the mapping explicitly:</b> &ldquo;treat index <code>i</code> as a node with an edge to <code>a[i]</code>; values in <code>1..n</code> guarantee we never leave the array, and the pigeonhole principle guarantees a cycle.&rdquo; <b>Also worth naming:</b> the binary-search-on-value answer, counting how many elements are <code>&le; mid</code> &mdash; O(n log n) but easier to derive under pressure.</p>
+  </div>
+</div>
+
+<h3>3.4 &nbsp;Design and copying</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 146</span> &middot; LRU Cache</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft, Uber, Google &middot; O(1) both ops</span></div>
+  <div class="body">
+    <div class="knobs"><b>HashMap + doubly linked list</b> &mdash; the map gives O(1) lookup, the list gives O(1) reordering</div>
+<pre><span class="c">// Node has prev AND next. Two sentinel nodes remove every null check:</span>
+<span class="c">//    head &lt;-&gt; (most recent) ... (least recent) &lt;-&gt; tail</span>
+<span class="k">class</span> LRUCache {
+    <span class="k">private</span> <span class="k">final</span> Map&lt;Integer, Node&gt; map = <span class="k">new</span> HashMap&lt;&gt;();
+    <span class="k">private</span> <span class="k">final</span> Node head = <span class="k">new</span> Node(), tail = <span class="k">new</span> Node();   <span class="c">// sentinels</span>
+    <span class="k">private</span> <span class="k">final</span> <span class="k">int</span> capacity;
+
+    LRUCache(<span class="k">int</span> capacity) {
+        <span class="k">this</span>.capacity = capacity;
+        head.next = tail;  tail.prev = head;
+    }
+    <span class="k">int</span> get(<span class="k">int</span> key) {
+        Node n = map.get(key);
+        <span class="k">if</span> (n == <span class="k">null</span>) <span class="k">return</span> -<span class="s">1</span>;
+        remove(n);  addFirst(n);                  <span class="c">// touch = move to front</span>
+        <span class="k">return</span> n.val;
+    }
+    <span class="k">void</span> put(<span class="k">int</span> key, <span class="k">int</span> val) {
+        Node n = map.get(key);
+        <span class="k">if</span> (n != <span class="k">null</span>) { n.val = val; remove(n); addFirst(n); <span class="k">return</span>; }
+        <span class="k">if</span> (map.size() == capacity) {
+            Node lru = tail.prev;                 <span class="c">// evict from the BACK</span>
+            remove(lru);  map.remove(lru.key);    <span class="c">// node must store its own key!</span>
+        }
+        Node fresh = <span class="k">new</span> Node(key, val);
+        addFirst(fresh);  map.put(key, fresh);
+    }
+}</pre>
+    <p class="g"><b>Three things that decide this problem:</b> (1) the list must be <b>doubly</b> linked, or unlinking a node found via the map is O(n); (2) each node stores its own <b>key</b>, or you can't remove it from the map on eviction; (3) the two <b>sentinels</b> mean <code>remove</code> and <code>addFirst</code> are four unconditional pointer assignments with no null checks. <b>Follow-up:</b> LFU (LC 460) &mdash; a map from frequency to its own LRU list, plus a running minimum frequency. And: &ldquo;make it thread-safe&rdquo; &rarr; a lock around both operations, or <code>ConcurrentHashMap</code> plus striped locking, noting that the list itself is the contention point.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 138</span> &middot; Copy List with Random Pointer</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft, Bloomberg &middot; O(1) space possible</span></div>
+  <div class="body">
+    <div class="knobs"><b>two answers</b> &mdash; a <code>Map&lt;old,new&gt;</code> (easy, O(n) space) or interleaving (clever, O(1))</div>
+<pre><span class="c">// APPROACH 1 - HashMap, two passes. Say this first; it is perfectly acceptable.</span>
+<span class="c">//   pass 1: clone every node, map old -&gt; new</span>
+<span class="c">//   pass 2: copy.next = map.get(old.next); copy.random = map.get(old.random)</span>
+
+<span class="c">// APPROACH 2 - INTERLEAVE, O(1) extra space. Three passes:</span>
+<span class="c">//   1. weave a copy after each original:  A -&gt; A' -&gt; B -&gt; B' -&gt; C -&gt; C'</span>
+<span class="c">//   2. set randoms:  A'.random = A.random.next   // the copy sits right after it</span>
+<span class="c">//   3. unweave, restoring the original list and extracting the copy</span></pre>
+    <p class="g"><b>The insight in approach 2:</b> placing each copy immediately after its original makes the map unnecessary &mdash; &ldquo;the copy of X&rdquo; is always <code>X.next</code>. <b>Gotcha:</b> null-check <code>A.random</code> before <code>.next</code>, and <b>fully restore the original list</b> in pass 3; leaving it woven is a real bug an interviewer will check for. <b>Present approach 1 first</b>, then offer 2 as the space optimisation.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 23 / 160 / 148</span> &middot; Merge k Lists &middot; Intersection &middot; Sort List</span><span class="tag">MEDIUM&ndash;HARD &middot; Amazon, Meta, Google, Uber</span></div>
+  <div class="body">
+<pre><span class="c">// 23 Merge k Sorted Lists: min-heap O(N log k), or divide-and-conquer pairwise</span>
+<span class="c">//    merging (also O(N log k), O(1) space). Full treatment in Vol X.</span>
+
+<span class="c">// 160 Intersection of Two Lists: walk both; on reaching the end, jump to the</span>
+<span class="c">//    OTHER list's head. Both pointers travel m+n and meet at the intersection</span>
+<span class="c">//    (or at null together). Two lines, no length calculation:</span>
+<span class="k">while</span> (p != q) { p = (p == <span class="k">null</span>) ? headB : p.next; q = (q == <span class="k">null</span>) ? headA : q.next; }
+
+<span class="c">// 148 Sort List: merge sort on the list -- find middle, split, recurse, merge.</span>
+<span class="c">//    O(n log n) time, O(log n) stack. Quicksort is a bad fit: no random access.</span></pre>
+    <p class="g"><b>Gotcha (160):</b> switch to the other head on <code>null</code> itself, not on <code>null.next</code> &mdash; that's what makes the no-intersection case terminate with both at <code>null</code>. <b>Gotcha (148):</b> cut the list at the middle before recursing, or you recurse forever. <b>Say for 148:</b> &ldquo;merge sort, because it needs only sequential access and merging lists is O(1) space &mdash; unlike arrays, where merge sort's buffer is the drawback.&rdquo; That inversion is a nice observation to land.</p>
+  </div>
+</div>
+</section>
+
+<!-- ============================ 4. REFERENCE ============================ -->
+<section class="page-break">
+<h2><span class="num">04</span>Reference</h2>
+
+<h3>Complexity</h3>
+<table>
+<tr><th style="width:36%">Operation</th><th style="width:22%">Time</th><th style="width:18%">Space</th><th style="width:24%">Problems</th></tr>
+<tr><td>Reverse / merge / middle</td><td>O(n)</td><td>O(1)</td><td>206, 21, 876</td></tr>
+<tr><td>Floyd cycle detection</td><td>O(n)</td><td>O(1)</td><td>141, 142, 287</td></tr>
+<tr><td>Composition (mid + reverse + merge)</td><td>O(n)</td><td>O(1)</td><td>143, 234</td></tr>
+<tr><td>Merge sort a list</td><td>O(n log n)</td><td>O(log n) stack</td><td>148</td></tr>
+<tr><td>Merge k lists (heap)</td><td>O(N log k)</td><td>O(k)</td><td>23</td></tr>
+<tr><td>LRU get / put</td><td>O(1)</td><td>O(capacity)</td><td>146</td></tr>
+<tr><td>Copy with random (interleave)</td><td>O(n)</td><td>O(1)</td><td>138</td></tr>
+<tr><td>Recursive reverse</td><td>O(n)</td><td><b>O(n) stack</b></td><td>206 &mdash; overflows on big lists</td></tr>
+</table>
+
+<h3>Top bugs, in the order they bite</h3>
+<table>
+<tr><th style="width:38%">Bug</th><th style="width:62%">Symptom &amp; fix</th></tr>
+<tr><td>Overwriting <code>next</code> before saving it</td><td>The rest of the list is lost. Save, rewire, advance &mdash; in that order</td></tr>
+<tr><td>Returning <code>cur</code> instead of <code>prev</code> from reverse</td><td>Returns null. <code>prev</code> is the new head</td></tr>
+<tr><td>No dummy head when the head can change</td><td>Special-casing the front, or a null-pointer bug (LC 19, 21, 2)</td></tr>
+<tr><td>Standing on the node you want to delete</td><td>You need the predecessor. Stop one early, or carry <code>prev</code></td></tr>
+<tr><td>Not cutting the list before reversing a half</td><td>Creates a cycle; the weave never terminates (LC 143)</td></tr>
+<tr><td>Loop guard <code>fast != null</code> only</td><td>NPE on <code>fast.next.next</code> for even-length lists</td></tr>
+<tr><td>Dropping the final carry (LC 2)</td><td><code>[5]+[5]</code> returns <code>[0]</code>. Add <code>|| carry != 0</code></td></tr>
+<tr><td>Not storing the key inside the LRU node</td><td>Can't evict it from the map. Node needs both key and value</td></tr>
+<tr><td>Singly linked list in LRU</td><td>Unlinking becomes O(n). It must be doubly linked</td></tr>
+<tr><td>Leaving LC 138's list interleaved</td><td>The input is corrupted. Restore it in the third pass</td></tr>
+<tr><td>Reversing before checking k nodes remain (LC 25)</td><td>A short final block gets reversed and can't be undone</td></tr>
+<tr><td>Recursive solutions on 10&#8309; nodes</td><td><code>StackOverflowError</code>. Offer the iterative version</td></tr>
+</table>
+
+<div class="box key">
+  <div class="lbl">A 60-second opening for any linked-list problem</div>
+  <ol style="margin-bottom:0">
+    <li><b>Draw four nodes on paper</b> and mark where each pointer starts. Do this before speaking.</li>
+    <li><b>Decompose.</b> &ldquo;This is find-middle, then reverse, then merge &mdash; three pieces I'll write separately.&rdquo;</li>
+    <li><b>Decide on the dummy.</b> &ldquo;The head can be removed, so I'll use a dummy and return <code>dummy.next</code>.&rdquo;</li>
+    <li><b>Name pointers by role</b>, not <code>p1</code>/<code>p2</code>.</li>
+    <li><b>State the space target.</b> &ldquo;I'll rewire in place for O(1) rather than building a new list.&rdquo;</li>
+    <li><b>Test the small cases aloud</b>: empty, one node, two nodes, and operating on the head.</li>
+  </ol>
+</div>
+
+<h3>Practice ladder</h3>
+<table>
+<tr><th style="width:10%">Session</th><th style="width:46%">Problems</th><th style="width:44%">What you're drilling</th></tr>
+<tr><td><b>1</b></td><td>206 &rarr; 21 &rarr; 876 &rarr; 141</td><td>The four primitives, until they're automatic</td></tr>
+<tr><td><b>2</b></td><td>19 &rarr; 2 &rarr; 160</td><td>Dummy heads, gaps, carry handling</td></tr>
+<tr><td><b>3</b></td><td>142 &rarr; 287</td><td>Floyd phase 2 and its proof; the disguised cycle</td></tr>
+<tr><td><b>4</b></td><td>234 &rarr; 143 &rarr; 148</td><td>Composition of primitives</td></tr>
+<tr><td><b>5</b></td><td>92 &rarr; 25</td><td>Segment reversal and reattachment &mdash; pure precision</td></tr>
+<tr><td><b>6</b></td><td>146 &rarr; 138 &rarr; 23</td><td>Design questions and the space optimisations</td></tr>
+</table>
+
+<div class="box win">
+  <div class="lbl">You own this pattern when you can</div>
+  <ul style="margin-bottom:0">
+    <li>Write reverse, merge, find-middle and Floyd from memory in under a minute each.</li>
+    <li>Prove why resetting slow to the head finds the cycle entrance.</li>
+    <li>Decompose LC 143 and LC 234 into named primitives before writing any code.</li>
+    <li>Explain why LRU needs a doubly linked list and why each node stores its key.</li>
+    <li>Say when you'd choose iterative over recursive, and why it matters at scale.</li>
+  </ul>
+</div>
+
+<p class="foot">DSA Pattern Playbook Vol. XII &middot; Linked List &middot; LC 2, 19, 21, 23, 25, 92, 138, 141, 142, 143, 146, 148, 160, 206, 234, 287, 445, 460, 876</p>
+</section>
+
+</body>
+</html>

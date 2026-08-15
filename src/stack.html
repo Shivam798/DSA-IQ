@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stack — Nesting, and the Monotonic Trick</title>
+<link rel="stylesheet" href="playbook.css">
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover">
+  <div class="kicker">DSA Pattern Playbook &middot; Volume IX</div>
+  <h1>Stack</h1>
+  <div class="rule"></div>
+  <div class="sub">Two ideas. A stack remembers what is still unfinished &mdash; and if you keep it sorted, it answers &ldquo;what is the next bigger thing?&rdquo; for the whole array in one pass.</div>
+
+  <div class="toc">
+    <div class="row"><div class="n">01</div><div class="t">The Template</div><div class="d">The nesting stack, then the monotonic stack &mdash; one skeleton and the four questions it answers.</div></div>
+    <div class="row"><div class="n">02</div><div class="t">The Knobs</div><div class="d">Six switches: what you push, which direction the stack is sorted, iteration order, strictness, sentinels, and when the work happens.</div></div>
+    <div class="row"><div class="n">03</div><div class="t">The Questions</div><div class="d">Matching and nesting, expression evaluation, next-greater problems, and histograms.</div></div>
+    <div class="row"><div class="n">04</div><div class="t">Reference</div><div class="d">The four-variant table, complexity, top bugs, a narration script, a practice ladder.</div></div>
+  </div>
+
+  <div class="meta">Java &nbsp;&middot;&nbsp; Use <code>ArrayDeque</code>, never the legacy <code>Stack</code> class &mdash; it is synchronised and iterates bottom-up.</div>
+</section>
+
+<!-- ============================ 1. TEMPLATE ============================ -->
+<section class="page-break">
+<h2><span class="num">01</span>The Template</h2>
+
+<p class="lead">A stack is the right tool whenever the most recent unfinished thing is the one you must resolve first. That covers two very different families: <b>nesting</b> (brackets, expressions, paths) and <b>monotonic</b> (next greater / smaller element).</p>
+
+<h3>Family 1 &mdash; the nesting stack</h3>
+<pre><span class="k">boolean</span> isValid(String s) {
+    Deque&lt;Character&gt; st = <span class="k">new</span> ArrayDeque&lt;&gt;();
+    <span class="k">for</span> (<span class="k">char</span> c : s.toCharArray()) {
+        <span class="k">if</span> (c == <span class="s">'('</span>) st.push(<span class="s">')'</span>);              <span class="c">// push what we EXPECT to see</span>
+        <span class="k">else</span> <span class="k">if</span> (c == <span class="s">'['</span>) st.push(<span class="s">']'</span>);
+        <span class="k">else</span> <span class="k">if</span> (c == <span class="s">'{'</span>) st.push(<span class="s">'}'</span>);
+        <span class="k">else</span> <span class="k">if</span> (st.isEmpty() || st.pop() != c) <span class="k">return</span> <span class="k">false</span>;
+    }
+    <span class="k">return</span> st.isEmpty();                        <span class="c">// nothing left unclosed</span>
+}</pre>
+<p style="font-size:8.8pt"><b>Pushing the expected closer</b> instead of the opener removes the mapping table entirely. Note the two failure modes: a mismatch, and a non-empty stack at the end. Candidates routinely forget the second.</p>
+
+<h3>Family 2 &mdash; the monotonic stack</h3>
+<p>This is the one worth real practice. It answers, for <b>every</b> element in a single O(n) pass, &ldquo;what is the first element to my right that is bigger than me?&rdquo;</p>
+
+<pre><span class="k">int</span>[] nextGreater(<span class="k">int</span>[] a) {
+    <span class="k">int</span>[] res = <span class="k">new</span> <span class="k">int</span>[a.length];
+    Arrays.fill(res, -<span class="s">1</span>);
+    Deque&lt;Integer&gt; st = <span class="k">new</span> ArrayDeque&lt;&gt;();      <span class="c">// holds INDICES, values decreasing</span>
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; a.length; i++) {
+        <span class="hl"><span class="k">while</span> (!st.isEmpty() &amp;&amp; a[st.peek()] &lt; a[i]) {</span>
+            res[st.pop()] = a[i];                  <span class="c">// i is THAT element's answer</span>
+        }
+        st.push(i);
+    }
+    <span class="k">return</span> res;   <span class="c">// anything still on the stack has no greater element -&gt; -1</span>
+}</pre>
+
+<div class="box key">
+  <div class="lbl">Read the stack as &ldquo;still waiting for an answer&rdquo;</div>
+  <p>Every index on the stack is an element whose next-greater has not been found yet. When <code>a[i]</code> arrives, it is the answer for <b>every</b> waiting element smaller than it &mdash; so you pop them all and resolve them at once. Anything left at the end never found one.</p>
+  <p style="margin-bottom:0"><b>Why it's O(n) despite the nested <code>while</code>:</b> each index is pushed exactly once and popped at most once, so the total pop count is bounded by <code>n</code>. Give this amortised argument out loud &mdash; interviewers ask specifically because the code <em>looks</em> quadratic.</p>
+</div>
+
+<h3>The four variants &mdash; two switches, four problems</h3>
+<p>Everything in this family is the same loop; only the comparison and the iteration direction change.</p>
+<table>
+<tr><th style="width:24%">You want</th><th style="width:22%">Iterate</th><th style="width:28%">Pop while</th><th style="width:26%">Stack is</th></tr>
+<tr><td><b>Next greater</b> to the right</td><td>left &rarr; right</td><td><code>a[st.peek()] &lt; a[i]</code></td><td>decreasing</td></tr>
+<tr><td><b>Next smaller</b> to the right</td><td>left &rarr; right</td><td><code>a[st.peek()] &gt; a[i]</code></td><td>increasing</td></tr>
+<tr><td><b>Previous greater</b> to the left</td><td>right &rarr; left</td><td><code>a[st.peek()] &lt; a[i]</code></td><td>decreasing</td></tr>
+<tr><td><b>Previous smaller</b> to the left</td><td>right &rarr; left</td><td><code>a[st.peek()] &gt; a[i]</code></td><td>increasing</td></tr>
+</table>
+<p style="font-size:8.8pt"><b>The mnemonic:</b> flip <code>&lt;</code>/<code>&gt;</code> to swap greater/smaller; flip the loop direction to swap next/previous. Derive the one you need rather than memorising four templates. <b>Equivalently</b>, a left-to-right pass that <em>pops</em> element <code>j</code> because of <code>i</code> tells you two things at once: <code>i</code> is <code>j</code>'s next-greater, and whatever is now on top is <code>j</code>'s previous-greater. Both boundaries fall out of one pass &mdash; that's what makes LC 84 work.</p>
+</section>
+
+<!-- ============================ 2. KNOBS ============================ -->
+<section class="page-break">
+<h2><span class="num">02</span>The Knobs</h2>
+
+<table>
+<tr><th style="width:5%">#</th><th style="width:19%">Knob</th><th style="width:29%">Question it answers</th><th style="width:47%">What it controls</th></tr>
+<tr><td><b>1</b></td><td><b>What you push</b></td><td>Do I need to know <em>where</em> it was?</td><td>Values &rarr; fine for nesting &middot; <b>indices</b> &rarr; needed whenever you compute a width or distance &middot; pairs / small objects &rarr; when you need both (LC 155, 394)</td></tr>
+<tr><td><b>2</b></td><td><b>Monotonic direction</b></td><td>Greater or smaller?</td><td>Decreasing stack finds next <em>greater</em>; increasing finds next <em>smaller</em>. Pick by what the answer needs</td></tr>
+<tr><td><b>3</b></td><td><b>Iteration order</b></td><td>Next, or previous?</td><td>Forward &rarr; &ldquo;next&rdquo;. Backward &rarr; &ldquo;previous&rdquo;</td></tr>
+<tr><td><b>4</b></td><td><b>Strict or not</b></td><td>How are ties handled?</td><td><code>&lt;</code> vs <code>&le;</code> when popping. With duplicates this decides whether equal elements block each other &mdash; usually harmless in LC 84, decisive in LC 496/503</td></tr>
+<tr><td><b>5</b></td><td><b>Sentinels</b></td><td>Who flushes the leftovers?</td><td>Append a virtual <code>0</code> (LC 84) or seed the stack with <code>-1</code> (LC 32) so the final elements resolve without a second loop</td></tr>
+<tr><td><b>6</b></td><td><b>Work on push or pop?</b></td><td>When is a result finalised?</td><td>Monotonic: <b>on pop</b> &mdash; the popped element is the one being answered, not the incoming one. Getting this inverted is the classic bug</td></tr>
+</table>
+
+<div class="box win">
+  <div class="lbl">Knob 5 &mdash; the sentinel trick, worth using every time</div>
+  <p style="margin-bottom:0">Monotonic-stack solutions always end with elements still on the stack, needing a cleanup loop that duplicates the body. Instead, <b>process one extra virtual element</b> that is guaranteed to pop everything: a <code>0</code> height in Largest Rectangle, or <code>+&infin;</code> for a next-smaller pass. One loop, no duplicated logic, fewer bugs.</p>
+</div>
+
+<h3>Recognising a monotonic-stack problem</h3>
+<pre>"next greater / warmer / higher element"                       &rarr; textbook, LC 496, 739, 503
+"how many days until ..."                                      &rarr; next-greater, answer = index gap
+"largest rectangle / maximal area under a skyline"             &rarr; next-smaller on BOTH sides
+"how much water is trapped"                                    &rarr; monotonic decreasing (or two pointers, Vol VI)
+"remove k digits to make the smallest number"                  &rarr; increasing stack, greedy pops
+"span of consecutive smaller values before today"              &rarr; previous-greater, LC 901</pre>
+</section>
+
+<!-- ============================ 3. QUESTIONS ============================ -->
+<section class="page-break">
+<h2><span class="num">03</span>The Questions</h2>
+
+<h3>3.1 &nbsp;Nesting and matching</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 20</span> &middot; Valid Parentheses</span><span class="tag">EASY &middot; Amazon, Google, Meta, Microsoft &middot; O(n)</span></div>
+  <div class="body">
+    <p class="g" style="margin-bottom:0">Template in &sect;1. <b>Two failure modes:</b> a mismatched closer, <em>and</em> a non-empty stack at the end. <b>Also guard the empty pop</b> &mdash; <code>")"</code> alone must not throw. <b>Follow-up:</b> LC 32 <em>Longest Valid Parentheses</em>: push indices, seed the stack with <code>-1</code> as a base, and on each <code>')'</code> pop then measure <code>i - stack.peek()</code>. That <code>-1</code> sentinel is knob 5.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 155</span> &middot; Min Stack</span><span class="tag">MEDIUM &middot; Amazon, Bloomberg, Google &middot; O(1) all ops</span></div>
+  <div class="body">
+    <div class="knobs"><b>knob 1</b> &mdash; push a pair, or keep a parallel stack of running minima</div>
+<pre><span class="c">// Simplest correct answer: store the running min ALONGSIDE each value.</span>
+<span class="k">class</span> MinStack {
+    <span class="k">private</span> <span class="k">final</span> Deque&lt;<span class="k">int</span>[]&gt; st = <span class="k">new</span> ArrayDeque&lt;&gt;();   <span class="c">// {value, minSoFar}</span>
+    <span class="k">void</span> push(<span class="k">int</span> x) {
+        <span class="k">int</span> min = st.isEmpty() ? x : Math.min(x, st.peek()[<span class="s">1</span>]);
+        st.push(<span class="k">new</span> <span class="k">int</span>[]{x, min});
+    }
+    <span class="k">void</span> pop()      { st.pop(); }
+    <span class="k">int</span>  top()      { <span class="k">return</span> st.peek()[<span class="s">0</span>]; }
+    <span class="k">int</span>  getMin()   { <span class="k">return</span> st.peek()[<span class="s">1</span>]; }
+}</pre>
+    <p class="g"><b>Why the min must be stored per element:</b> after a <code>pop</code>, the minimum may need to <em>increase</em>, and a single <code>min</code> variable cannot be un-updated. <b>The follow-up:</b> &ldquo;reduce the space&rdquo; &rarr; a second stack that only pushes when <code>x &le; currentMin</code> (use <code>&le;</code>, not <code>&lt;</code>, or duplicate minima pop too early). Mention the space trade-off; both answers are accepted.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 150 / 227 / 71</span> &middot; Reverse Polish &middot; Basic Calculator II &middot; Simplify Path</span><span class="tag">MEDIUM &middot; Amazon, LinkedIn, Google, Meta</span></div>
+  <div class="body">
+<pre><span class="c">// 150 RPN: push operands; on an operator pop TWO and push the result.</span>
+<span class="k">int</span> b = st.pop(), a = st.pop();          <span class="c">// ORDER MATTERS: a is the first popped-second</span>
+<span class="k">switch</span> (token) {
+    <span class="k">case</span> <span class="s">"+"</span> -&gt; st.push(a + b);
+    <span class="k">case</span> <span class="s">"-"</span> -&gt; st.push(a - b);           <span class="c">// a - b, NOT b - a</span>
+    <span class="k">case</span> <span class="s">"*"</span> -&gt; st.push(a * b);
+    <span class="k">case</span> <span class="s">"/"</span> -&gt; st.push(a / b);
+}
+
+<span class="c">// 227 Calculator II: handle precedence with a stack of TERMS.</span>
+<span class="c">//   '+' -&gt; push(num)   '-' -&gt; push(-num)</span>
+<span class="c">//   '*' -&gt; push(pop() * num)   '/' -&gt; push(pop() / num)   // resolve immediately</span>
+<span class="c">//   answer = sum of the stack. Track the PREVIOUS operator, not the current one.</span>
+
+<span class="c">// 71 Simplify Path: split on '/', then ".." -&gt; pop (if non-empty), "." and "" -&gt; skip,</span>
+<span class="c">//   anything else -&gt; push. Join with '/'. Result is "/" when the stack is empty.</span></pre>
+    <p class="g"><b>Gotcha (150):</b> operand order for <code>-</code> and <code>/</code> &mdash; the second pop is the left operand. <b>Gotcha (227):</b> the trick is deferring: you only know what to do with a number once you see the operator <em>before</em> it, so carry <code>prevOp</code> and act when the next operator (or the end of string) arrives. <b>Gotcha (71):</b> <code>".."</code> at the root is a no-op, not an error.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 394</span> &middot; Decode String</span><span class="tag">MEDIUM &middot; Amazon, Google, Bloomberg &middot; O(output length)</span></div>
+  <div class="body">
+    <div class="knobs"><b>two stacks</b> &mdash; one for repeat counts, one for the partial string outside each bracket</div>
+<pre>String decodeString(String s) {
+    Deque&lt;Integer&gt; counts = <span class="k">new</span> ArrayDeque&lt;&gt;();
+    Deque&lt;StringBuilder&gt; parts = <span class="k">new</span> ArrayDeque&lt;&gt;();
+    StringBuilder cur = <span class="k">new</span> StringBuilder();
+    <span class="k">int</span> num = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">char</span> c : s.toCharArray()) {
+        <span class="k">if</span> (Character.isDigit(c)) num = num * <span class="s">10</span> + (c - <span class="s">'0'</span>);   <span class="c">// MULTI-digit!</span>
+        <span class="k">else</span> <span class="k">if</span> (c == <span class="s">'['</span>) {
+            counts.push(num);  num = <span class="s">0</span>;
+            parts.push(cur);   cur = <span class="k">new</span> StringBuilder();      <span class="c">// park the outer text</span>
+        } <span class="k">else</span> <span class="k">if</span> (c == <span class="s">']'</span>) {
+            StringBuilder outer = parts.pop();
+            <span class="k">int</span> k = counts.pop();
+            <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; k; i++) outer.append(cur);       <span class="c">// repeat and reattach</span>
+            cur = outer;
+        } <span class="k">else</span> cur.append(c);
+    }
+    <span class="k">return</span> cur.toString();
+}</pre>
+    <p class="g"><b>Gotcha:</b> <code>num = num * 10 + digit</code> &mdash; counts can be multi-digit (<code>"100[a]"</code>), and reading one character as the count is the standard failure. <b>The model to say:</b> &ldquo;each <code>[</code> opens a new scope; I park the enclosing text on a stack and restore it on <code>]</code>.&rdquo; That framing also gives you the recursive solution for free if they ask.</p>
+  </div>
+</div>
+
+<h3 class="page-break">3.2 &nbsp;Monotonic stack</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 739</span> &middot; Daily Temperatures</span><span class="tag">MEDIUM &middot; Amazon, Google, Uber &middot; O(n) / O(n)</span></div>
+  <div class="body">
+    <div class="knobs"><b>next greater</b>, answer is the <em>index gap</em> &nbsp;|&nbsp; <b>knob 1</b> push indices, not temperatures</div>
+<pre><span class="k">int</span>[] dailyTemperatures(<span class="k">int</span>[] t) {
+    <span class="k">int</span>[] res = <span class="k">new</span> <span class="k">int</span>[t.length];
+    Deque&lt;Integer&gt; st = <span class="k">new</span> ArrayDeque&lt;&gt;();
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; t.length; i++) {
+        <span class="k">while</span> (!st.isEmpty() &amp;&amp; t[st.peek()] &lt; t[i]) {
+            <span class="k">int</span> j = st.pop();
+            res[j] = i - j;                        <span class="c">// days waited</span>
+        }
+        st.push(i);
+    }
+    <span class="k">return</span> res;                                    <span class="c">// leftovers stay 0</span>
+}</pre>
+    <p class="g"><b>The reason indices, not values:</b> the answer is a distance, and a value can't tell you where it came from. <b>Leftovers are already correct</b> because Java zero-fills the array &mdash; say that rather than writing a cleanup loop. <b>Give the amortised argument:</b> each index is pushed once and popped once, so O(n).</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 496 / 503 / 901</span> &middot; Next Greater I &middot; Next Greater II (circular) &middot; Stock Span</span><span class="tag">EASY&ndash;MEDIUM &middot; Amazon, Google, Bloomberg</span></div>
+  <div class="body">
+<pre><span class="c">// 496: run nextGreater on nums2, store results in a Map&lt;value, answer&gt;, look up nums1.</span>
+
+<span class="c">// 503 CIRCULAR: iterate 2n times, indexing with i % n. Only PUSH during the first</span>
+<span class="c">//   pass -- the second pass exists solely to resolve leftovers, not to add new ones.</span>
+<span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; <span class="s">2</span> * n; i++) {
+    <span class="k">while</span> (!st.isEmpty() &amp;&amp; a[st.peek()] &lt; a[i % n]) res[st.pop()] = a[i % n];
+    <span class="hl"><span class="k">if</span> (i &lt; n) st.push(i);</span>
+}
+
+<span class="c">// 901 Stock Span: PREVIOUS greater. Pop smaller-or-equal spans and absorb their</span>
+<span class="c">//   widths -- span = 1 + sum of popped spans. Push {price, span}.</span></pre>
+    <p class="g"><b>Gotcha (503):</b> the <code>i &lt; n</code> guard. Pushing during the second pass duplicates entries and corrupts the results. <b>Gotcha (901):</b> absorbing the popped spans is what makes it O(1) amortised instead of re-scanning &mdash; it's the same &ldquo;merge the interval you just swallowed&rdquo; idea as LC 84.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 84</span> &middot; Largest Rectangle in Histogram</span><span class="tag">HARD &middot; Amazon, Google, Meta &middot; O(n) / O(n)</span></div>
+  <div class="body">
+    <div class="knobs"><b>increasing stack</b> &rarr; next smaller on both sides &nbsp;|&nbsp; <b>knob 5</b> a virtual 0 flushes the tail</div>
+<pre><span class="k">int</span> largestRectangleArea(<span class="k">int</span>[] h) {
+    Deque&lt;Integer&gt; st = <span class="k">new</span> ArrayDeque&lt;&gt;();      <span class="c">// indices, heights increasing</span>
+    <span class="k">int</span> best = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt;= h.length; i++) {
+        <span class="k">int</span> cur = (i == h.length) ? <span class="s">0</span> : h[i];       <span class="c">// virtual 0 at the end</span>
+        <span class="k">while</span> (!st.isEmpty() &amp;&amp; h[st.peek()] &gt;= cur) {
+            <span class="k">int</span> height = h[st.pop()];
+            <span class="hl"><span class="k">int</span> left = st.isEmpty() ? -<span class="s">1</span> : st.peek();</span>   <span class="c">// previous smaller</span>
+            <span class="k">int</span> width = i - left - <span class="s">1</span>;                 <span class="c">// (left, i) exclusive both ends</span>
+            best = Math.max(best, height * width);
+        }
+        st.push(i);
+    }
+    <span class="k">return</span> best;
+}</pre>
+    <p class="g"><b>The idea in one sentence:</b> &ldquo;for each bar, the largest rectangle <em>with that bar as its height</em> extends until the first strictly smaller bar on each side &mdash; and one increasing stack gives me both boundaries at once.&rdquo; <b>Two gotchas:</b> the width is <code>i - left - 1</code>, where <code>left</code> is the new stack top <em>after</em> the pop (the previous smaller bar); and <code>left = -1</code> when the stack empties, meaning the rectangle reaches the very start. <b>Sibling:</b> LC 85 <em>Maximal Rectangle</em> runs this once per row over a running histogram of consecutive 1s &mdash; O(mn), and a great follow-up to volunteer.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 853</span> &middot; Car Fleet</span><span class="tag">MEDIUM &middot; Google, Amazon &middot; O(n log n)</span></div>
+  <div class="body">
+    <div class="knobs"><b>sort by position descending</b>, then a monotonic pass over arrival <em>times</em></div>
+<pre><span class="c">// A car merges into the fleet ahead if it would arrive no later than that fleet.</span>
+<span class="c">// Process cars from CLOSEST-TO-TARGET backwards; a new fleet forms only when a</span>
+<span class="c">// car's arrival time strictly exceeds the current leading fleet's time.</span>
+<span class="k">int</span> carFleet(<span class="k">int</span> target, <span class="k">int</span>[] pos, <span class="k">int</span>[] speed) {
+    <span class="k">int</span>[][] cars = <span class="k">new</span> <span class="k">int</span>[pos.length][<span class="s">2</span>];
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; pos.length; i++) cars[i] = <span class="k">new</span> <span class="k">int</span>[]{pos[i], speed[i]};
+    Arrays.sort(cars, (x, y) -&gt; y[<span class="s">0</span>] - x[<span class="s">0</span>]);      <span class="c">// nearest the target first</span>
+    <span class="k">int</span> fleets = <span class="s">0</span>;
+    <span class="k">double</span> slowest = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">int</span>[] c : cars) {
+        <span class="k">double</span> time = (<span class="k">double</span>) (target - c[<span class="s">0</span>]) / c[<span class="s">1</span>];
+        <span class="k">if</span> (time &gt; slowest) { fleets++; slowest = time; }   <span class="c">// forms its own fleet</span>
+    }
+    <span class="k">return</span> fleets;
+}</pre>
+    <p class="g"><b>Gotcha:</b> a car that catches up does <em>not</em> speed the fleet up &mdash; the fleet always travels at the slowest car in it, which is the one in front. So you only ever compare against the current maximum time. <b>You don't strictly need a stack</b> (a running max suffices) &mdash; say that; recognising when the stack collapses to one variable is a good signal. <b>Use <code>double</code></b>, and sort by position descending, not ascending.</p>
+  </div>
+</div>
+</section>
+
+<!-- ============================ 4. REFERENCE ============================ -->
+<section class="page-break">
+<h2><span class="num">04</span>Reference</h2>
+
+<h3>Complexity</h3>
+<table>
+<tr><th style="width:38%">Shape</th><th style="width:22%">Time</th><th style="width:16%">Space</th><th style="width:24%">Problems</th></tr>
+<tr><td>Nesting / matching</td><td>O(n)</td><td>O(n)</td><td>20, 32, 71, 394</td></tr>
+<tr><td>Expression evaluation</td><td>O(n)</td><td>O(n)</td><td>150, 227, 224</td></tr>
+<tr><td>Monotonic stack</td><td>O(n) amortised</td><td>O(n)</td><td>739, 496, 503, 84, 901</td></tr>
+<tr><td>Monotonic + sort</td><td>O(n log n)</td><td>O(n)</td><td>853</td></tr>
+<tr><td>Histogram per row</td><td>O(mn)</td><td>O(n)</td><td>85</td></tr>
+<tr><td>Min stack (all ops)</td><td>O(1)</td><td>O(n)</td><td>155</td></tr>
+</table>
+
+<h3>Top bugs, in the order they bite</h3>
+<table>
+<tr><th style="width:38%">Bug</th><th style="width:62%">Symptom &amp; fix</th></tr>
+<tr><td>Pushing values when you need indices</td><td>Can't compute widths or distances (739, 84)</td></tr>
+<tr><td>Resolving the incoming element instead of the popped one</td><td>Knob 6 inverted. The <em>popped</em> index is the one being answered</td></tr>
+<tr><td>Forgetting the leftovers</td><td>Elements with no next-greater. Use a sentinel, or rely on the zero-fill</td></tr>
+<tr><td>Width as <code>i - st.peek()</code> in LC 84</td><td>Off by one. It is <code>i - left - 1</code>, with <code>left = -1</code> on an empty stack</td></tr>
+<tr><td>Pushing during the second pass of LC 503</td><td>Duplicate entries corrupt the results. Guard with <code>i &lt; n</code></td></tr>
+<tr><td>Single-digit parsing in LC 394</td><td><code>"100[a]"</code> breaks. Accumulate <code>num*10 + d</code></td></tr>
+<tr><td>Operand order for <code>-</code> and <code>/</code> in RPN</td><td>Second pop is the left operand</td></tr>
+<tr><td>Popping an empty stack</td><td><code>")"</code> or <code>".."</code> at the root. Always check <code>isEmpty()</code> first</td></tr>
+<tr><td>Not checking the stack is empty at the end (LC 20)</td><td><code>"((("</code> wrongly reported valid</td></tr>
+<tr><td><code>&lt;</code> vs <code>&le;</code> in the min-stack's second stack</td><td>Duplicate minima pop too early. Push on <code>&le;</code></td></tr>
+<tr><td>Using <code>java.util.Stack</code></td><td>Synchronised and iterates bottom-up. Use <code>ArrayDeque</code></td></tr>
+</table>
+
+<div class="box key">
+  <div class="lbl">A 60-second opening for any stack problem</div>
+  <ol style="margin-bottom:0">
+    <li><b>Name the family.</b> &ldquo;This is nesting&rdquo; or &ldquo;this is a next-greater question&rdquo;.</li>
+    <li><b>Say what the stack holds and what it means.</b> &ldquo;Indices of bars still waiting for a smaller bar to their right.&rdquo;</li>
+    <li><b>Say the invariant.</b> &ldquo;Heights on the stack are strictly increasing from bottom to top.&rdquo;</li>
+    <li><b>Say when work happens.</b> &ldquo;When I pop, I finalise that element's answer.&rdquo;</li>
+    <li><b>Give the amortised argument.</b> &ldquo;Each index is pushed and popped once, so O(n) despite the inner <code>while</code>.&rdquo;</li>
+    <li><b>Handle the tail</b> with a sentinel rather than a duplicated cleanup loop.</li>
+  </ol>
+</div>
+
+<h3>Practice ladder</h3>
+<table>
+<tr><th style="width:10%">Session</th><th style="width:46%">Problems</th><th style="width:44%">What you're drilling</th></tr>
+<tr><td><b>1</b></td><td>20 &rarr; 155 &rarr; 150</td><td>The nesting stack; per-element auxiliary state</td></tr>
+<tr><td><b>2</b></td><td>394 &rarr; 71 &rarr; 227</td><td>Scoped parsing and deferred operators</td></tr>
+<tr><td><b>3</b></td><td>739 &rarr; 496 &rarr; 503</td><td>The monotonic skeleton and its circular variant</td></tr>
+<tr><td><b>4</b></td><td>901 &rarr; 853</td><td>Absorbing spans; when the stack collapses to a variable</td></tr>
+<tr><td><b>5</b></td><td>84 &rarr; 85 &rarr; 42</td><td>Two-sided boundaries; the same problem three ways</td></tr>
+<tr><td><b>6</b></td><td>32</td><td>Index sentinels and measuring valid spans</td></tr>
+</table>
+
+<div class="box win">
+  <div class="lbl">You own this pattern when you can</div>
+  <ul style="margin-bottom:0">
+    <li>Derive any of the four next/previous greater/smaller variants from the one skeleton.</li>
+    <li>State what the stack means &mdash; &ldquo;still unresolved&rdquo; &mdash; before writing the loop.</li>
+    <li>Give the amortised O(n) argument without being asked.</li>
+    <li>Explain LC 84's width formula, including why <code>left</code> is read after the pop.</li>
+    <li>Solve LC 42 with both a monotonic stack and two pointers, and say which you'd ship.</li>
+  </ul>
+</div>
+
+<p class="foot">DSA Pattern Playbook Vol. IX &middot; Stack &middot; LC 20, 32, 42, 71, 84, 85, 150, 155, 224, 227, 394, 496, 503, 739, 853, 901</p>
+</section>
+
+</body>
+</html>

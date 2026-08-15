@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sliding Window — Expand, Shrink, Record</title>
+<link rel="stylesheet" href="playbook.css">
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover">
+  <div class="kicker">DSA Pattern Playbook &middot; Volume VII</div>
+  <h1>Sliding Window</h1>
+  <div class="rule"></div>
+  <div class="sub">One loop. Expand on the right, shrink on the left, record somewhere. Where you put the record line is the entire difference between the easy and the hard problems.</div>
+
+  <div class="toc">
+    <div class="row"><div class="n">01</div><div class="t">The Template</div><div class="d">The universal expand&ndash;shrink&ndash;record skeleton, the fixed-size variant, and the monotonic deque for window extremes.</div></div>
+    <div class="row"><div class="n">02</div><div class="t">The Knobs</div><div class="d">Six switches &mdash; and the one that decides everything: whether you record inside or after the shrink loop.</div></div>
+    <div class="row"><div class="n">03</div><div class="t">The Questions</div><div class="d">Longest-window, shortest-window, fixed-window and deque problems, each with its validity condition spelled out.</div></div>
+    <div class="row"><div class="n">04</div><div class="t">Reference</div><div class="d">Complexity, top bugs, a narration script, a practice ladder.</div></div>
+  </div>
+
+  <div class="meta">Java &nbsp;&middot;&nbsp; Requires non-negative / monotone quantities. If the array has negatives, you want prefix sums &mdash; Vol V.</div>
+</section>
+
+<!-- ============================ 1. TEMPLATE ============================ -->
+<section class="page-break">
+<h2><span class="num">01</span>The Template</h2>
+
+<p class="lead">A sliding window turns an O(n&sup2;) &ldquo;check every subarray&rdquo; into O(n) by never moving <code>l</code> backwards. Both pointers only ever go forward, so each element is added once and removed at most once &mdash; that is why the nested-looking loop is linear.</p>
+
+<pre><span class="k">int</span> l = <span class="s">0</span>;
+<span class="k">for</span> (<span class="k">int</span> r = <span class="s">0</span>; r &lt; n; r++) {
+    add(a[r]);                              <span class="c">// 1. EXPAND - always</span>
+
+    <span class="k">while</span> (windowIsInvalid()) {              <span class="c">// 2. SHRINK - until valid again</span>
+        remove(a[l]);
+        l++;
+    }
+
+    best = Math.max(best, r - l + <span class="s">1</span>);      <span class="c">// 3. RECORD - see KNOB 4</span>
+}</pre>
+
+<div class="box key">
+  <div class="lbl">Three questions and you have the solution</div>
+  <p style="margin-bottom:0"><b>1.</b> What do I track inside the window? (a count map, a sum, a distinct count) &nbsp; <b>2.</b> What makes the window <em>invalid</em>? (that's the <code>while</code> condition) &nbsp; <b>3.</b> Am I looking for the <em>longest</em> valid window or the <em>shortest</em> one? &mdash; the third answer decides where the record line goes, and it is the only structural choice in this whole pattern.</p>
+</div>
+
+<h3>The one thing to get right: longest vs shortest</h3>
+<div class="split">
+<div>
+<h4>LONGEST valid window</h4>
+<pre class="tight"><span class="k">for</span> (r = <span class="s">0</span>; r &lt; n; r++) {
+    add(a[r]);
+    <span class="k">while</span> (<span class="hl">invalid()</span>) { remove(a[l]); l++; }
+    <span class="hl">best = max(best, r - l + <span class="s">1</span>);</span>   <span class="c">// AFTER</span>
+}</pre>
+<p style="font-size:8.4pt;margin-bottom:0">Shrink only while the window is <b>broken</b>. When the loop exits the window is valid, so record <em>after</em> it. LC 3, 424, 159, 1004.</p>
+</div>
+<div>
+<h4>SHORTEST valid window</h4>
+<pre class="tight"><span class="k">for</span> (r = <span class="s">0</span>; r &lt; n; r++) {
+    add(a[r]);
+    <span class="k">while</span> (<span class="hl">valid()</span>) {
+        <span class="hl">best = min(best, r - l + <span class="s">1</span>);</span> <span class="c">// INSIDE</span>
+        remove(a[l]); l++;
+    }
+}</pre>
+<p style="font-size:8.4pt;margin-bottom:0">Shrink <b>while it still works</b>, recording each time, to find the tightest fit. Note the condition is <em>inverted</em>. LC 76, 209.</p>
+</div>
+</div>
+<p style="font-size:8.8pt"><b>Getting this backwards is the defining bug of this pattern.</b> Before writing the <code>while</code>, say out loud: &ldquo;I want the longest, so I shrink only when broken and record after&rdquo; &mdash; or the shortest version. Everything else is bookkeeping.</p>
+
+<h3>Fixed-size window</h3>
+<p>When the size is given, there is no <code>while</code> at all &mdash; you evict exactly one element per step.</p>
+<pre><span class="k">for</span> (<span class="k">int</span> r = <span class="s">0</span>; r &lt; n; r++) {
+    add(a[r]);
+    <span class="k">if</span> (r &gt;= k) remove(a[r - k]);            <span class="c">// window is now exactly k wide</span>
+    <span class="k">if</span> (r &gt;= k - <span class="s">1</span>) record();                <span class="c">// only once it is full</span>
+}</pre>
+<p style="font-size:8.8pt"><b>The two off-by-ones:</b> evict at <code>r &gt;= k</code> (the element leaving is <code>r - k</code>), record at <code>r &gt;= k - 1</code> (index <code>k-1</code> is the first full window). Write both conditions down before the body.</p>
+
+<h3>Monotonic deque &mdash; window maximum in O(1) amortised</h3>
+<p>When you need the max or min <em>of the current window</em>, a heap is O(log k) and can't evict from the middle. A deque of <b>indices</b>, kept decreasing by value, gives O(1).</p>
+<pre>Deque&lt;Integer&gt; dq = <span class="k">new</span> ArrayDeque&lt;&gt;();        <span class="c">// holds INDICES, values decreasing</span>
+<span class="k">for</span> (<span class="k">int</span> r = <span class="s">0</span>; r &lt; n; r++) {
+    <span class="k">while</span> (!dq.isEmpty() &amp;&amp; a[dq.peekLast()] &lt;= a[r]) dq.pollLast();
+    dq.addLast(r);                                <span class="c">// smaller earlier values are useless</span>
+    <span class="k">if</span> (dq.peekFirst() &lt;= r - k) dq.pollFirst();  <span class="c">// front slid out of the window</span>
+    <span class="k">if</span> (r &gt;= k - <span class="s">1</span>) res[r - k + <span class="s">1</span>] = a[dq.peekFirst()];   <span class="c">// front = window max</span>
+}</pre>
+<div class="box win">
+  <div class="lbl">Why the deque works</div>
+  <p style="margin-bottom:0">If <code>a[j] &le; a[r]</code> and <code>j &lt; r</code>, then <code>a[j]</code> can <b>never</b> be the maximum of any future window &mdash; any window containing <code>j</code> also contains <code>r</code>, which is at least as large and survives longer. So it is safe to discard it forever. Each index is pushed and popped at most once &rarr; O(n) total. <b>This is the same &ldquo;provably useless, discard it&rdquo; argument as Vol VI</b>, applied to a queue.</p>
+</div>
+</section>
+
+<!-- ============================ 2. KNOBS ============================ -->
+<section class="page-break">
+<h2><span class="num">02</span>The Knobs</h2>
+
+<table>
+<tr><th style="width:5%">#</th><th style="width:19%">Knob</th><th style="width:29%">Question it answers</th><th style="width:47%">What it controls</th></tr>
+<tr><td><b>1</b></td><td><b>Fixed or variable</b></td><td>Is the window size given?</td><td>Given &rarr; no <code>while</code>, evict one per step &middot; not given &rarr; the shrink loop</td></tr>
+<tr><td><b>2</b></td><td><b>Validity condition</b></td><td>What makes the window bad?</td><td>The <code>while</code> test. &ldquo;a repeated character&rdquo; &middot; &ldquo;more than k distinct&rdquo; &middot; &ldquo;sum &ge; target&rdquo; &middot; &ldquo;window &minus; maxFreq &gt; k&rdquo;</td></tr>
+<tr><td><b>3</b></td><td><b>Window state</b></td><td>What do I need to know about it?</td><td><code>int</code> sum &middot; <code>int[26]</code> or map of counts &middot; a distinct counter &middot; a <code>have/need</code> match counter</td></tr>
+<tr><td><b>4</b></td><td><b>Record position</b></td><td>Longest or shortest?</td><td><b>Longest</b> &rarr; shrink while invalid, record after. <b>Shortest</b> &rarr; shrink while valid, record inside</td></tr>
+<tr><td><b>5</b></td><td><b>Shrink by one or jump</b></td><td>Can I skip <code>l</code> straight past?</td><td>With a last-seen index map you can set <code>l = max(l, seen + 1)</code> in one move instead of stepping</td></tr>
+<tr><td><b>6</b></td><td><b>Need the window's extreme</b></td><td>Do I need max/min inside the window?</td><td>Yes &rarr; monotonic deque. A plain scan makes it O(n&middot;k)</td></tr>
+</table>
+
+<div class="box trap">
+  <div class="lbl">When a sliding window is the wrong tool</div>
+  <p style="margin-bottom:0">A window only works when <b>growing it moves the tracked quantity monotonically</b>, so shrinking is guaranteed to help. That holds for non-negative sums, character counts and distinct counts. It <b>fails</b> the moment the array can contain <b>negative numbers</b> &mdash; adding an element may <em>decrease</em> the sum, so an invalid window can become valid by growing, and shrinking is unsound. That's why LC 209 (positives, window) and LC 560 (negatives allowed, prefix sums &mdash; Vol V) look identical but need different tools. <b>Always check the sign constraint before reaching for a window.</b></p>
+</div>
+
+<h3>Knob 3 &mdash; the <code>have</code>/<code>need</code> counter</h3>
+<p>For &ldquo;window must contain all of <code>t</code>&rdquo; problems, tracking counts is not enough; you need a cheap O(1) validity test. The trick is a counter of <em>satisfied characters</em>.</p>
+<pre><span class="k">int</span>[] need = <span class="k">new</span> <span class="k">int</span>[<span class="s">128</span>];
+<span class="k">for</span> (<span class="k">char</span> c : t.toCharArray()) need[c]++;
+<span class="k">int</span> required = t.length();                   <span class="c">// total chars still missing</span>
+
+<span class="c">// expand:  if (need[c]-- &gt; 0) required--;   // this char was actually needed</span>
+<span class="c">// shrink:  if (need[c]++ &gt;= 0) required++;  // giving back a needed char</span>
+<span class="c">// valid == (required == 0)                  // O(1), no map comparison</span></pre>
+<p style="font-size:8.8pt">Note the post-increment placement: <code>need[c]--</code> is compared <em>before</em> decrementing, so surplus characters (already negative) don't wrongly reduce <code>required</code>. Comparing two frequency maps each step would be O(26) or O(k) per move &mdash; this is O(1).</p>
+</section>
+
+<!-- ============================ 3. QUESTIONS ============================ -->
+<section class="page-break">
+<h2><span class="num">03</span>The Questions</h2>
+
+<h3>3.1 &nbsp;Longest window &mdash; shrink while invalid, record after</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 3</span> &middot; Longest Substring Without Repeating Characters</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta, Bloomberg &middot; O(n) / O(1)</span></div>
+  <div class="body">
+    <div class="knobs"><b>invalid</b> the new char is already in the window &nbsp;|&nbsp; <b>state</b> last-seen index &nbsp;|&nbsp; <b>knob 5</b> jump, don't step</div>
+<pre><span class="k">int</span> lengthOfLongestSubstring(String s) {
+    <span class="k">int</span>[] last = <span class="k">new</span> <span class="k">int</span>[<span class="s">128</span>];
+    Arrays.fill(last, -<span class="s">1</span>);
+    <span class="k">int</span> l = <span class="s">0</span>, best = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">int</span> r = <span class="s">0</span>; r &lt; s.length(); r++) {
+        <span class="k">char</span> c = s.charAt(r);
+        <span class="hl">l = Math.max(l, last[c] + <span class="s">1</span>);</span>          <span class="c">// jump past the previous occurrence</span>
+        last[c] = r;
+        best = Math.max(best, r - l + <span class="s">1</span>);
+    }
+    <span class="k">return</span> best;
+}</pre>
+    <p class="g"><b>Gotcha &mdash; the <code>Math.max</code>:</b> without it, a stale occurrence from <em>before</em> the current window drags <code>l</code> backwards, which breaks the whole pattern. Try <code>"abba"</code>: at the final <code>'a'</code>, <code>last['a'] = 0</code> would send <code>l</code> back to 1 after it had already reached 2. <b><code>l</code> must never decrease.</b> The step-by-step shrink version is equally valid and easier to defend &mdash; write that one if you're unsure.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 424</span> &middot; Longest Repeating Character Replacement</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; O(n) / O(1)</span></div>
+  <div class="body">
+    <div class="knobs"><b>invalid</b> <code>windowSize - maxFreq &gt; k</code> &nbsp;|&nbsp; <b>state</b> <code>int[26]</code> counts + running <code>maxFreq</code></div>
+<pre><span class="k">int</span> characterReplacement(String s, <span class="k">int</span> k) {
+    <span class="k">int</span>[] cnt = <span class="k">new</span> <span class="k">int</span>[<span class="s">26</span>];
+    <span class="k">int</span> l = <span class="s">0</span>, maxFreq = <span class="s">0</span>, best = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">int</span> r = <span class="s">0</span>; r &lt; s.length(); r++) {
+        maxFreq = Math.max(maxFreq, ++cnt[s.charAt(r) - <span class="s">'A'</span>]);
+        <span class="k">while</span> (<span class="hl">(r - l + <span class="s">1</span>) - maxFreq &gt; k</span>) {         <span class="c">// too many chars to replace</span>
+            cnt[s.charAt(l) - <span class="s">'A'</span>]--;
+            l++;
+        }
+        best = Math.max(best, r - l + <span class="s">1</span>);
+    }
+    <span class="k">return</span> best;
+}</pre>
+    <p class="g"><b>The condition is the problem:</b> keep the most frequent character and replace everything else, so the replacements needed are <code>windowSize - maxFreq</code>. <b>The famous subtlety:</b> <code>maxFreq</code> is never decreased when shrinking, which looks like a bug. It isn't &mdash; a stale (too large) <code>maxFreq</code> can only make the window look <em>more</em> valid, so the window never shrinks below the best already found, and <code>best</code> stays correct. Recomputing it exactly is also fine and costs O(26). <b>Be ready to defend this;</b> it is the follow-up question every time.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 340 / 159 / 1004</span> &middot; At Most K Distinct &middot; At Most Two Distinct &middot; Max Consecutive Ones III</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta</span></div>
+  <div class="body">
+<pre><span class="c">// 340 / 159: state = Map&lt;char,count&gt;. invalid: map.size() &gt; k.</span>
+<span class="c">//   Shrink: decrement, and REMOVE THE KEY at zero -- otherwise size() lies.</span>
+
+<span class="c">// 1004 Max Consecutive Ones III: "flip at most k zeros" == "longest window</span>
+<span class="c">//   containing at most k zeros". State = a single zeroCount int.</span>
+<span class="k">int</span> l = <span class="s">0</span>, zeros = <span class="s">0</span>, best = <span class="s">0</span>;
+<span class="k">for</span> (<span class="k">int</span> r = <span class="s">0</span>; r &lt; a.length; r++) {
+    <span class="k">if</span> (a[r] == <span class="s">0</span>) zeros++;
+    <span class="k">while</span> (zeros &gt; k) { <span class="k">if</span> (a[l] == <span class="s">0</span>) zeros--; l++; }
+    best = Math.max(best, r - l + <span class="s">1</span>);
+}</pre>
+    <p class="g"><b>Gotcha (340):</b> <code>map.remove(c)</code> when the count hits zero &mdash; leaving a zero-valued key inflates <code>size()</code> and the window never shrinks. <b>The reframe (1004)</b> is the skill: &ldquo;flip at most k&rdquo; is the same as &ldquo;at most k of the bad thing in the window&rdquo;. Once you see that, it's the plainest window in the set. <b>Sibling:</b> LC 424 is this idea with the &ldquo;bad thing&rdquo; being <em>non-majority</em> characters.</p>
+  </div>
+</div>
+
+<h3>3.2 &nbsp;Shortest window &mdash; shrink while valid, record inside</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 209</span> &middot; Minimum Size Subarray Sum</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; O(n) / O(1)</span></div>
+  <div class="body">
+    <div class="knobs"><b>valid</b> <code>sum &ge; target</code> &nbsp;|&nbsp; <b>knob 4</b> record <em>inside</em> the shrink loop &nbsp;|&nbsp; needs positive values</div>
+<pre><span class="k">int</span> minSubArrayLen(<span class="k">int</span> target, <span class="k">int</span>[] a) {
+    <span class="k">int</span> l = <span class="s">0</span>, sum = <span class="s">0</span>, best = Integer.MAX_VALUE;
+    <span class="k">for</span> (<span class="k">int</span> r = <span class="s">0</span>; r &lt; a.length; r++) {
+        sum += a[r];
+        <span class="k">while</span> (<span class="hl">sum &gt;= target</span>) {                  <span class="c">// while it STILL WORKS</span>
+            <span class="hl">best = Math.min(best, r - l + <span class="s">1</span>);</span>     <span class="c">// record BEFORE shrinking</span>
+            sum -= a[l];
+            l++;
+        }
+    }
+    <span class="k">return</span> best == Integer.MAX_VALUE ? <span class="s">0</span> : best;
+}</pre>
+    <p class="g"><b>Gotcha:</b> return 0, not <code>MAX_VALUE</code>, when nothing qualifies. <b>Why positives matter:</b> with negatives, shrinking might make the sum grow, so the greedy shrink is unsound &mdash; that case needs prefix sums (Vol V &sect;3.2). State the constraint you're relying on. <b>Follow-up:</b> the O(n log n) prefix-sum + binary-search solution; know that it exists.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 76</span> &middot; Minimum Window Substring</span><span class="tag">HARD &middot; Amazon, Meta, Uber, Microsoft &middot; the hardest window</span></div>
+  <div class="body">
+    <div class="knobs"><b>valid</b> <code>required == 0</code> &nbsp;|&nbsp; <b>state</b> the have/need counter from &sect;2 &nbsp;|&nbsp; <b>record</b> inside</div>
+<pre>String minWindow(String s, String t) {
+    <span class="k">if</span> (s.length() &lt; t.length()) <span class="k">return</span> <span class="s">""</span>;
+    <span class="k">int</span>[] need = <span class="k">new</span> <span class="k">int</span>[<span class="s">128</span>];
+    <span class="k">for</span> (<span class="k">char</span> c : t.toCharArray()) need[c]++;
+    <span class="k">int</span> required = t.length();
+    <span class="k">int</span> l = <span class="s">0</span>, bestLen = Integer.MAX_VALUE, bestStart = <span class="s">0</span>;
+
+    <span class="k">for</span> (<span class="k">int</span> r = <span class="s">0</span>; r &lt; s.length(); r++) {
+        <span class="k">if</span> (need[s.charAt(r)]-- &gt; <span class="s">0</span>) required--;      <span class="c">// consumed a NEEDED char</span>
+        <span class="k">while</span> (<span class="hl">required == <span class="s">0</span></span>) {                      <span class="c">// window contains all of t</span>
+            <span class="k">if</span> (r - l + <span class="s">1</span> &lt; bestLen) { bestLen = r - l + <span class="s">1</span>; bestStart = l; }
+            <span class="k">if</span> (need[s.charAt(l)]++ == <span class="s">0</span>) required++;  <span class="c">// gave back a needed char</span>
+            l++;
+        }
+    }
+    <span class="k">return</span> bestLen == Integer.MAX_VALUE ? <span class="s">""</span> : s.substring(bestStart, bestStart + bestLen);
+}</pre>
+    <p class="g"><b>Three gotchas:</b> (1) <code>t</code> may contain <b>duplicate characters</b>, so it's counts, not a set &mdash; <code>t = "AABC"</code> needs two A's. (2) The pre/post-increment placement: <code>need[c]-- &gt; 0</code> tests <em>before</em> decrementing, so surplus characters (already at or below zero) don't wrongly satisfy anything. (3) Store <code>bestStart</code>, not a substring, and slice once at the end &mdash; slicing inside the loop is O(n&sup2;). <b>Say the pattern name:</b> &ldquo;shortest valid window, so I shrink while valid and record before each shrink.&rdquo;</p>
+  </div>
+</div>
+
+<h3>3.3 &nbsp;Fixed window</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 567 / 438</span> &middot; Permutation in String &middot; Find All Anagrams</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Meta &middot; O(n) / O(1)</span></div>
+  <div class="body">
+    <div class="knobs"><b>fixed size</b> = <code>t.length()</code> &nbsp;|&nbsp; <b>valid</b> the frequency vectors match &nbsp;|&nbsp; track a <code>matches</code> counter</div>
+<pre><span class="k">boolean</span> checkInclusion(String t, String s) {
+    <span class="k">if</span> (t.length() &gt; s.length()) <span class="k">return</span> <span class="k">false</span>;
+    <span class="k">int</span>[] need = <span class="k">new</span> <span class="k">int</span>[<span class="s">26</span>], win = <span class="k">new</span> <span class="k">int</span>[<span class="s">26</span>];
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; t.length(); i++) {
+        need[t.charAt(i) - <span class="s">'a'</span>]++;
+        win[s.charAt(i) - <span class="s">'a'</span>]++;                    <span class="c">// prime the first window</span>
+    }
+    <span class="k">int</span> matches = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; <span class="s">26</span>; i++) <span class="k">if</span> (need[i] == win[i]) matches++;
+
+    <span class="k">for</span> (<span class="k">int</span> r = t.length(); r &lt; s.length(); r++) {
+        <span class="k">if</span> (matches == <span class="s">26</span>) <span class="k">return</span> <span class="k">true</span>;
+        <span class="k">int</span> in = s.charAt(r) - <span class="s">'a'</span>, out = s.charAt(r - t.length()) - <span class="s">'a'</span>;
+        <span class="c">// adjust `matches` only for the two letters that actually changed</span>
+        <span class="k">if</span> (++win[in]  == need[in])  matches++; <span class="k">else</span> <span class="k">if</span> (win[in]  == need[in] + <span class="s">1</span>) matches--;
+        <span class="k">if</span> (--win[out] == need[out]) matches++; <span class="k">else</span> <span class="k">if</span> (win[out] == need[out] - <span class="s">1</span>) matches--;
+    }
+    <span class="k">return</span> matches == <span class="s">26</span>;
+}</pre>
+    <p class="g"><b>Gotcha:</b> comparing the two arrays each step is O(26) per move &mdash; acceptable, but the <code>matches</code> counter makes each move genuinely O(1), and only two letters can change per slide. <b>LC 438</b> is identical but collects every start index instead of returning early. <b>Say:</b> &ldquo;an anagram is a multiset, so a fixed-size window plus a frequency vector is exactly the right model.&rdquo;</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 239</span> &middot; Sliding Window Maximum</span><span class="tag">HARD &middot; Amazon, Google, Uber &middot; O(n) / O(k)</span></div>
+  <div class="body">
+    <div class="knobs"><b>knob 6</b> monotonic deque of indices &mdash; skeleton and proof in &sect;1</div>
+<pre><span class="k">int</span>[] maxSlidingWindow(<span class="k">int</span>[] a, <span class="k">int</span> k) {
+    <span class="k">int</span>[] res = <span class="k">new</span> <span class="k">int</span>[a.length - k + <span class="s">1</span>];
+    Deque&lt;Integer&gt; dq = <span class="k">new</span> ArrayDeque&lt;&gt;();
+    <span class="k">for</span> (<span class="k">int</span> r = <span class="s">0</span>; r &lt; a.length; r++) {
+        <span class="k">while</span> (!dq.isEmpty() &amp;&amp; a[dq.peekLast()] &lt;= a[r]) dq.pollLast();
+        dq.addLast(r);
+        <span class="k">if</span> (dq.peekFirst() &lt;= r - k) dq.pollFirst();
+        <span class="k">if</span> (r &gt;= k - <span class="s">1</span>) res[r - k + <span class="s">1</span>] = a[dq.peekFirst()];
+    }
+    <span class="k">return</span> res;
+}</pre>
+    <p class="g"><b>Gotcha:</b> store <b>indices, not values</b> &mdash; you cannot tell whether a value has slid out of the window without knowing where it was. <b>The ladder to present:</b> brute force O(n&middot;k) &rarr; max-heap O(n log k) (but you can't evict from a heap's middle, so you need lazy deletion) &rarr; deque O(n). <b>Amortised argument:</b> each index enters and leaves the deque once, so the inner <code>while</code> is O(1) amortised despite looking nested.</p>
+  </div>
+</div>
+</section>
+
+<!-- ============================ 4. REFERENCE ============================ -->
+<section class="page-break">
+<h2><span class="num">04</span>Reference</h2>
+
+<h3>Which problem is which</h3>
+<table>
+<tr><th style="width:22%">Problem</th><th style="width:14%">Type</th><th style="width:34%">Invalid / valid condition</th><th style="width:30%">Window state</th></tr>
+<tr><td>LC 3</td><td>Longest</td><td>invalid: char repeats in window</td><td>last-seen index per char</td></tr>
+<tr><td>LC 424</td><td>Longest</td><td>invalid: <code>size - maxFreq &gt; k</code></td><td><code>int[26]</code> + running maxFreq</td></tr>
+<tr><td>LC 340 / 159</td><td>Longest</td><td>invalid: <code>distinct &gt; k</code></td><td>count map, remove keys at zero</td></tr>
+<tr><td>LC 1004</td><td>Longest</td><td>invalid: <code>zeros &gt; k</code></td><td>a single zero counter</td></tr>
+<tr><td>LC 209</td><td>Shortest</td><td>valid: <code>sum &ge; target</code></td><td>running sum (positives only)</td></tr>
+<tr><td>LC 76</td><td>Shortest</td><td>valid: <code>required == 0</code></td><td><code>need[]</code> + <code>required</code> counter</td></tr>
+<tr><td>LC 567 / 438</td><td>Fixed</td><td>valid: frequency vectors equal</td><td>two <code>int[26]</code> + matches counter</td></tr>
+<tr><td>LC 239</td><td>Fixed</td><td>&mdash; (report the max each step)</td><td>monotonic deque of indices</td></tr>
+</table>
+
+<h3>Complexity</h3>
+<table>
+<tr><th style="width:36%">Shape</th><th style="width:22%">Time</th><th style="width:18%">Space</th><th style="width:24%">Note</th></tr>
+<tr><td>Variable window</td><td>O(n)</td><td>O(alphabet)</td><td>Each element added once, removed once</td></tr>
+<tr><td>Fixed window</td><td>O(n)</td><td>O(alphabet)</td><td>One in, one out per step</td></tr>
+<tr><td>Window + monotonic deque</td><td>O(n)</td><td>O(k)</td><td>Amortised: each index in/out once</td></tr>
+<tr><td>Window + heap (LC 239 alt)</td><td>O(n log k)</td><td>O(k)</td><td>Needs lazy deletion</td></tr>
+<tr><td>Brute force every subarray</td><td>O(n&sup2;) or O(n&sup2;&middot;k)</td><td>O(1)</td><td>The rung you state first</td></tr>
+</table>
+
+<h3>Top bugs, in the order they bite</h3>
+<table>
+<tr><th style="width:38%">Bug</th><th style="width:62%">Symptom &amp; fix</th></tr>
+<tr><td>Record line on the wrong side of the shrink</td><td>The defining bug. Longest &rarr; after; shortest &rarr; inside</td></tr>
+<tr><td>Shrink condition not inverted for shortest</td><td>Longest shrinks while <em>invalid</em>; shortest while <em>valid</em></td></tr>
+<tr><td><code>l</code> moving backwards (LC 3)</td><td>Missing <code>Math.max(l, last[c] + 1)</code>; breaks on <code>"abba"</code></td></tr>
+<tr><td>Not removing zero-count keys from the map</td><td><code>size()</code> overstates distinct count; window never shrinks (LC 340)</td></tr>
+<tr><td>Sliding window on an array with negatives</td><td>Unsound. Use prefix sums (Vol V)</td></tr>
+<tr><td>Returning <code>MAX_VALUE</code> instead of 0 / <code>""</code></td><td>LC 209 and LC 76 when no window qualifies</td></tr>
+<tr><td>Substringing inside the loop (LC 76)</td><td>O(n&sup2;). Store the start index, slice once at the end</td></tr>
+<tr><td>Storing values not indices in the deque</td><td>Can't tell when the front leaves the window (LC 239)</td></tr>
+<tr><td>Off-by-one in the fixed window</td><td>Evict at <code>r &gt;= k</code>, record at <code>r &gt;= k - 1</code></td></tr>
+<tr><td>Treating <code>t</code> as a set in LC 76</td><td>Fails when <code>t</code> has duplicates, e.g. <code>"AABC"</code></td></tr>
+</table>
+
+<div class="box key">
+  <div class="lbl">A 60-second opening for any sliding-window problem</div>
+  <ol style="margin-bottom:0">
+    <li><b>State the brute force.</b> &ldquo;Check every subarray, O(n&sup2;).&rdquo;</li>
+    <li><b>Justify the window.</b> &ldquo;Values are non-negative, so growing the window only increases the sum &mdash; shrinking is safe. A window works here.&rdquo;</li>
+    <li><b>Name the state.</b> &ldquo;I'll track a count array of the window.&rdquo;</li>
+    <li><b>Name the validity condition</b> exactly, as a boolean expression.</li>
+    <li><b>Say longest or shortest</b> &mdash; and therefore where the record line goes.</li>
+    <li><b>Give the amortised argument.</b> &ldquo;<code>l</code> and <code>r</code> only move forward, so it's O(n) despite the nested <code>while</code>.&rdquo;</li>
+  </ol>
+</div>
+
+<h3>Practice ladder</h3>
+<table>
+<tr><th style="width:10%">Session</th><th style="width:46%">Problems</th><th style="width:44%">What you're drilling</th></tr>
+<tr><td><b>1</b></td><td>1004 &rarr; 3 &rarr; 340</td><td>Longest-window shape; state choices</td></tr>
+<tr><td><b>2</b></td><td>209 &rarr; 76</td><td>Shortest-window shape; the have/need counter</td></tr>
+<tr><td><b>3</b></td><td>424</td><td>The <code>maxFreq</code> subtlety, until you can defend it</td></tr>
+<tr><td><b>4</b></td><td>567 &rarr; 438</td><td>Fixed windows and the matches counter</td></tr>
+<tr><td><b>5</b></td><td>239 &rarr; 42 (Vol VI)</td><td>Monotonic structures and amortised analysis</td></tr>
+<tr><td><b>6</b></td><td>560 (Vol V) vs 209</td><td>Knowing when a window is <em>not</em> the right tool</td></tr>
+</table>
+
+<div class="box win">
+  <div class="lbl">You own this pattern when you can</div>
+  <ul style="margin-bottom:0">
+    <li>Say &ldquo;longest &rarr; record after, shortest &rarr; record inside&rdquo; before writing a single line.</li>
+    <li>Write the validity condition as an explicit boolean expression, out loud, first.</li>
+    <li>Explain why LC 560 needs prefix sums but LC 209 doesn't.</li>
+    <li>Defend the stale <code>maxFreq</code> in LC 424 without hesitating.</li>
+    <li>Give the amortised O(n) argument for both the window and the monotonic deque.</li>
+  </ul>
+</div>
+
+<p class="foot">DSA Pattern Playbook Vol. VII &middot; Sliding Window &middot; LC 3, 76, 159, 209, 239, 340, 424, 438, 567, 1004</p>
+</section>
+
+</body>
+</html>

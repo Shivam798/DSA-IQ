@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Graphs — Five Skeletons, One Decision</title>
+<link rel="stylesheet" href="playbook.css">
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover">
+  <div class="kicker">DSA Pattern Playbook &middot; Volume III</div>
+  <h1>Graphs</h1>
+  <div class="rule"></div>
+  <div class="sub">Almost every graph question is one of five skeletons. The interview is won in the thirty seconds where you pick the right one and say why.</div>
+
+  <div class="toc">
+    <div class="row"><div class="n">01</div><div class="t">The Template</div><div class="d">DFS, BFS, topological sort, union-find and Dijkstra &mdash; plus the weighted ladder: BFS &rarr; Dijkstra &rarr; Bellman-Ford, and when each stops working.</div></div>
+    <div class="row"><div class="n">02</div><div class="t">The Knobs</div><div class="d">Six switches: representation, where you mark visited, what you're computing, weights, direction of search, and extra state.</div></div>
+    <div class="row"><div class="n">03</div><div class="t">The Questions</div><div class="d">Grids, traversal, topological order, union-find, weighted shortest path, MST and Eulerian paths.</div></div>
+    <div class="row"><div class="n">04</div><div class="t">Reference</div><div class="d">Algorithm picker, complexity table, top bugs, a narration script, a practice ladder.</div></div>
+  </div>
+
+  <div class="meta">Java &nbsp;&middot;&nbsp; Covers the sheet's Graphs and Advanced Graphs sections in one place &mdash; they are the same pattern.</div>
+</section>
+
+<!-- ============================ 1. TEMPLATE ============================ -->
+<section class="page-break">
+<h2><span class="num">01</span>The Template</h2>
+
+<p class="lead">A graph question is three decisions: <b>what are the nodes</b>, <b>what are the edges</b>, and <b>which skeleton walks them</b>. The first two are usually the hidden part &mdash; a grid, a word list and a course-prerequisite list are all graphs once you say what a node is.</p>
+
+<div class="box key">
+  <div class="lbl">Pick the skeleton before you write anything</div>
+<pre class="tight" style="border-left-color:var(--accent);background:#fff;margin-bottom:0">Just need to reach / count / fill?              &rarr; DFS   (simplest, recursive)
+Need the SHORTEST path and edges are unweighted? &rarr; BFS   (never DFS - see below)
+Ordering with prerequisites / cycle detection?   &rarr; TOPO SORT (Kahn or DFS colours)
+Connectivity, merging, "are these two joined"?   &rarr; UNION-FIND
+Shortest path with non-negative weights?         &rarr; DIJKSTRA
+...with negative weights, or a hop limit?        &rarr; BELLMAN-FORD
+Cheapest way to connect everything?              &rarr; MST (Prim / Kruskal)</pre>
+</div>
+
+<h3>Skeleton 1 &mdash; DFS</h3>
+<p>Reachability, counting components, flood fill. Recursive unless the graph can be 10&#8309; deep.</p>
+<pre><span class="c">// GRID flavour: the grid IS the adjacency list, neighbours are the 4 offsets</span>
+<span class="k">static</span> <span class="k">final</span> <span class="k">int</span>[][] DIRS = {{<span class="s">1</span>,<span class="s">0</span>},{-<span class="s">1</span>,<span class="s">0</span>},{<span class="s">0</span>,<span class="s">1</span>},{<span class="s">0</span>,-<span class="s">1</span>}};
+
+<span class="k">void</span> dfs(<span class="k">char</span>[][] g, <span class="k">int</span> r, <span class="k">int</span> c) {
+    <span class="k">if</span> (r &lt; <span class="s">0</span> || r &gt;= g.length || c &lt; <span class="s">0</span> || c &gt;= g[<span class="s">0</span>].length) <span class="k">return</span>;  <span class="c">// bounds</span>
+    <span class="k">if</span> (g[r][c] != <span class="s">'1'</span>) <span class="k">return</span>;                    <span class="c">// wall, or already visited</span>
+    g[r][c] = <span class="s">'0'</span>;                                 <span class="c">// MARK VISITED - before recursing</span>
+    <span class="k">for</span> (<span class="k">int</span>[] d : DIRS) dfs(g, r + d[<span class="s">0</span>], c + d[<span class="s">1</span>]);
+}
+
+<span class="c">// ADJACENCY-LIST flavour</span>
+<span class="k">void</span> dfs(List&lt;List&lt;Integer&gt;&gt; adj, <span class="k">int</span> u, <span class="k">boolean</span>[] seen) {
+    seen[u] = <span class="k">true</span>;
+    <span class="k">for</span> (<span class="k">int</span> v : adj.get(u)) <span class="k">if</span> (!seen[v]) dfs(adj, v, seen);
+}</pre>
+
+<h3>Skeleton 2 &mdash; BFS</h3>
+<p>Shortest path in an <b>unweighted</b> graph, and anything that spreads in rounds. The <code>size</code> snapshot is what turns a queue into levels.</p>
+<pre><span class="k">int</span> bfs(List&lt;List&lt;Integer&gt;&gt; adj, <span class="k">int</span> src, <span class="k">int</span> target) {
+    Deque&lt;Integer&gt; q = <span class="k">new</span> ArrayDeque&lt;&gt;();
+    <span class="k">boolean</span>[] seen = <span class="k">new</span> <span class="k">boolean</span>[adj.size()];
+    q.add(src);  <span class="hl">seen[src] = <span class="k">true</span>;</span>                     <span class="c">// mark ON PUSH, not on pop</span>
+    <span class="k">int</span> steps = <span class="s">0</span>;
+    <span class="k">while</span> (!q.isEmpty()) {
+        <span class="k">int</span> size = q.size();                          <span class="c">// &lt;- freeze the level boundary</span>
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; size; i++) {
+            <span class="k">int</span> u = q.poll();
+            <span class="k">if</span> (u == target) <span class="k">return</span> steps;
+            <span class="k">for</span> (<span class="k">int</span> v : adj.get(u))
+                <span class="k">if</span> (!seen[v]) { seen[v] = <span class="k">true</span>; q.add(v); }
+        }
+        steps++;                                     <span class="c">// one level = one edge of distance</span>
+    }
+    <span class="k">return</span> -<span class="s">1</span>;
+}</pre>
+
+<div class="box trap">
+  <div class="lbl">Two BFS rules that are not optional</div>
+  <p><b>1. Mark visited when you ENQUEUE, never when you dequeue.</b> If you mark on dequeue, a node reachable from several nodes in the same level gets pushed many times &mdash; the queue blows up and, on big grids, times out. This is the single most common graph bug.</p>
+  <p style="margin-bottom:0"><b>2. BFS gives shortest paths, DFS does not.</b> DFS finds <em>a</em> path; the first one it stumbles on is arbitrarily long. If the question says <em>fewest steps / minimum moves / shortest transformation</em> and the edges are unweighted, BFS is the only correct answer.</p>
+</div>
+
+<h3 class="page-break">Skeleton 3 &mdash; Topological sort (two ways)</h3>
+<p>Any &ldquo;X before Y&rdquo; problem. Kahn's is BFS on in-degrees and detects cycles for free; the DFS version gives the reverse post-order.</p>
+<pre><span class="c">// KAHN'S (prefer this: cycle detection is a byproduct)</span>
+<span class="k">int</span>[] topoOrder(<span class="k">int</span> n, <span class="k">int</span>[][] edges) {          <span class="c">// edges[i] = {from, to}</span>
+    List&lt;List&lt;Integer&gt;&gt; adj = <span class="k">new</span> ArrayList&lt;&gt;();
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; n; i++) adj.add(<span class="k">new</span> ArrayList&lt;&gt;());
+    <span class="k">int</span>[] indeg = <span class="k">new</span> <span class="k">int</span>[n];
+    <span class="k">for</span> (<span class="k">int</span>[] e : edges) { adj.get(e[<span class="s">0</span>]).add(e[<span class="s">1</span>]); indeg[e[<span class="s">1</span>]]++; }
+
+    Deque&lt;Integer&gt; q = <span class="k">new</span> ArrayDeque&lt;&gt;();
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; n; i++) <span class="k">if</span> (indeg[i] == <span class="s">0</span>) q.add(i);  <span class="c">// no prerequisites</span>
+
+    <span class="k">int</span>[] order = <span class="k">new</span> <span class="k">int</span>[n];
+    <span class="k">int</span> k = <span class="s">0</span>;
+    <span class="k">while</span> (!q.isEmpty()) {
+        <span class="k">int</span> u = q.poll();
+        order[k++] = u;
+        <span class="k">for</span> (<span class="k">int</span> v : adj.get(u))
+            <span class="k">if</span> (--indeg[v] == <span class="s">0</span>) q.add(v);           <span class="c">// last prerequisite cleared</span>
+    }
+    <span class="k">return</span> k == n ? order : <span class="k">new</span> <span class="k">int</span>[<span class="s">0</span>];             <span class="c">// k &lt; n  =&gt;  a cycle exists</span>
+}</pre>
+<p style="font-size:8.8pt"><b>The cycle test is <code>k == n</code>.</b> If some nodes never reached in-degree zero they are stuck in a cycle waiting on each other. That one line answers LC 207 (&ldquo;can you finish?&rdquo;) and LC 210 (&ldquo;in what order?&rdquo;) with the same code.</p>
+
+<h3>Skeleton 4 &mdash; Union-Find (disjoint set union)</h3>
+<p>Connectivity questions where edges arrive one at a time. Near-O(1) per operation with both optimisations; write both, they are three lines.</p>
+<pre><span class="k">class</span> DSU {
+    <span class="k">int</span>[] parent, rank;  <span class="k">int</span> components;
+    DSU(<span class="k">int</span> n) {
+        parent = <span class="k">new</span> <span class="k">int</span>[n];  rank = <span class="k">new</span> <span class="k">int</span>[n];  components = n;
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; n; i++) parent[i] = i;
+    }
+    <span class="k">int</span> find(<span class="k">int</span> x) {
+        <span class="k">if</span> (parent[x] != x) parent[x] = find(parent[x]);   <span class="c">// PATH COMPRESSION</span>
+        <span class="k">return</span> parent[x];
+    }
+    <span class="k">boolean</span> union(<span class="k">int</span> a, <span class="k">int</span> b) {
+        <span class="k">int</span> ra = find(a), rb = find(b);
+        <span class="k">if</span> (ra == rb) <span class="k">return</span> <span class="k">false</span>;                       <span class="c">// already joined -&gt; this edge</span>
+        <span class="k">if</span> (rank[ra] &lt; rank[rb]) { <span class="k">int</span> t = ra; ra = rb; rb = t; }  <span class="c">// closes a cycle</span>
+        parent[rb] = ra;                                  <span class="c">// UNION BY RANK</span>
+        <span class="k">if</span> (rank[ra] == rank[rb]) rank[ra]++;
+        components--;
+        <span class="k">return</span> <span class="k">true</span>;
+    }
+}</pre>
+<p style="font-size:8.8pt"><b><code>union</code> returning <code>false</code> means &ldquo;these were already connected&rdquo;</b>, i.e. this edge creates a cycle. That return value alone solves Redundant Connection and Graph Valid Tree, and <code>components</code> solves Number of Connected Components &mdash; without any traversal.</p>
+
+<h3>Skeleton 5 &mdash; Dijkstra, and the weighted ladder</h3>
+<div class="step">
+  <div class="sh"><span class="sn">RUNG 1</span> Unweighted &rarr; BFS <span class="cx">O(V + E)</span></div>
+  <p style="font-size:8.8pt;margin-bottom:0">Every edge costs 1, so the first time you reach a node is via a shortest path. A plain queue is enough.</p>
+</div>
+<div class="step">
+  <div class="sh"><span class="sn">RUNG 2</span> Non-negative weights &rarr; Dijkstra <span class="cx">O(E log V)</span></div>
+  <p style="font-size:8.8pt">Edges now cost different amounts, so &ldquo;first reached&rdquo; is no longer &ldquo;cheapest&rdquo;. Replace the queue with a min-heap keyed on distance &mdash; that is <em>literally the only change</em>.</p>
+<pre><span class="k">int</span>[] dijkstra(List&lt;<span class="k">int</span>[]&gt;[] adj, <span class="k">int</span> n, <span class="k">int</span> src) {   <span class="c">// adj[u] = list of {v, weight}</span>
+    <span class="k">int</span>[] dist = <span class="k">new</span> <span class="k">int</span>[n];
+    Arrays.fill(dist, Integer.MAX_VALUE);
+    dist[src] = <span class="s">0</span>;
+    PriorityQueue&lt;<span class="k">int</span>[]&gt; pq = <span class="k">new</span> PriorityQueue&lt;&gt;((a, b) -&gt; a[<span class="s">1</span>] - b[<span class="s">1</span>]);
+    pq.add(<span class="k">new</span> <span class="k">int</span>[]{src, <span class="s">0</span>});
+    <span class="k">while</span> (!pq.isEmpty()) {
+        <span class="k">int</span>[] cur = pq.poll();
+        <span class="k">int</span> u = cur[<span class="s">0</span>], d = cur[<span class="s">1</span>];
+        <span class="k">if</span> (d &gt; dist[u]) <span class="k">continue</span>;                    <span class="c">// stale entry - skip (lazy delete)</span>
+        <span class="k">for</span> (<span class="k">int</span>[] e : adj[u]) {
+            <span class="k">int</span> nd = d + e[<span class="s">1</span>];
+            <span class="k">if</span> (nd &lt; dist[e[<span class="s">0</span>]]) { dist[e[<span class="s">0</span>]] = nd; pq.add(<span class="k">new</span> <span class="k">int</span>[]{e[<span class="s">0</span>], nd}); }
+        }
+    }
+    <span class="k">return</span> dist;
+}</pre>
+  <p style="font-size:8.6pt;margin-bottom:0"><b>The <code>d &gt; dist[u]</code> line matters.</b> Java's <code>PriorityQueue</code> has no decrease-key, so you push duplicates and discard the stale ones on the way out. Omitting it is correct but re-expands nodes and can degrade badly.</p>
+</div>
+<div class="step final">
+  <div class="sh"><span class="sn">RUNG 3</span> Negative weights, or a hop limit &rarr; Bellman-Ford <span class="cx">O(V&middot;E)</span></div>
+  <p style="font-size:8.8pt;margin-bottom:0">Dijkstra's correctness rests on &ldquo;once popped, a node is final&rdquo; &mdash; a negative edge can invalidate that later, so it breaks. Bellman-Ford just relaxes every edge V&minus;1 times. Crucially, <b>after <code>k</code> rounds it holds the best path using at most <code>k</code> edges</b>, which is exactly what a &ldquo;within K stops&rdquo; constraint wants.</p>
+</div>
+</section>
+
+<!-- ============================ 2. KNOBS ============================ -->
+<section class="page-break">
+<h2><span class="num">02</span>The Knobs</h2>
+<p class="lead">Given a skeleton, six switches produce every problem in the family.</p>
+
+<table>
+<tr><th style="width:5%">#</th><th style="width:19%">Knob</th><th style="width:30%">Question it answers</th><th style="width:46%">What it controls</th></tr>
+<tr><td><b>1</b></td><td><b>Representation</b></td><td>What is a node, what is an edge?</td><td>Grid &rarr; neighbours are 4 (or 8) offsets &middot; edge list &rarr; build an adjacency list first &middot; implicit graph (words, states) &rarr; generate neighbours on the fly</td></tr>
+<tr><td><b>2</b></td><td><b>Visited</b></td><td>When do I mark, and can it be unmarked?</td><td>BFS &rarr; <b>mark on enqueue</b> &middot; DFS reachability &rarr; mark and never unmark &middot; <b>backtracking</b> (all paths) &rarr; unmark on the way out (Vol I)</td></tr>
+<tr><td><b>3</b></td><td><b>The output</b></td><td>Reach, count, order, or distance?</td><td>reachability &rarr; DFS &middot; count components &rarr; DFS loop or DSU &middot; ordering &rarr; topo &middot; distance &rarr; BFS/Dijkstra</td></tr>
+<tr><td><b>4</b></td><td><b>Weights</b></td><td>Do edges cost different amounts?</td><td>none &rarr; BFS &middot; non-negative &rarr; Dijkstra &middot; negative or hop-limited &rarr; Bellman-Ford &middot; only 0/1 &rarr; 0-1 BFS with a deque</td></tr>
+<tr><td><b>5</b></td><td><b>Direction</b></td><td>Search from the source, or from the goal?</td><td>&ldquo;which cells can escape to the border&rdquo; is far easier reversed &mdash; start <em>at</em> the border and walk inwards (LC 417, 130)</td></tr>
+<tr><td><b>6</b></td><td><b>Extra state</b></td><td>Is the node alone enough to identify a state?</td><td>No &rarr; the state is a tuple: <code>(node, stopsUsed)</code>, <code>(node, keysHeld)</code>, <code>(node, parity)</code>. You are searching a <b>layered graph</b>; <code>visited</code> must key on the whole tuple.</td></tr>
+</table>
+
+<div class="box win">
+  <div class="lbl">Knob 5, the trick that turns a hard problem easy</div>
+  <p style="margin-bottom:0"><b>Pacific Atlantic Water Flow</b> asks which cells can flow to <em>both</em> oceans. Forward-searching every cell is O((mn)&sup2;). Reversed &mdash; start at the ocean borders and walk <em>uphill</em> &mdash; two traversals mark everything that can reach each ocean, and the answer is the intersection. O(mn). <b>Whenever the question is &ldquo;which starts can reach a goal set&rdquo;, invert it to &ldquo;which nodes are reachable backwards from the goals&rdquo;.</b></p>
+</div>
+
+<div class="box key">
+  <div class="lbl">Knob 6, the layered-graph idea</div>
+  <p>When a constraint travels with you &mdash; stops remaining, keys collected, moves parity &mdash; the plain node is not a state. <b>Cheapest Flights Within K Stops</b> is the canonical case: city <code>C</code> reached with 2 stops and city <code>C</code> reached with 4 stops are different states, because one may still be extendable and the other not.</p>
+  <p style="margin-bottom:0">Two correct responses: (a) run <b>Bellman-Ford for exactly K+1 rounds</b>, which bounds edges used by construction, or (b) run BFS/Dijkstra over <code>(node, stops)</code> pairs. Saying <em>&ldquo;plain Dijkstra is wrong here because the cheapest way to reach a city may use too many stops&rdquo;</em> is the observation being tested.</p>
+</div>
+
+<h3>Building the adjacency list &mdash; do this without thinking</h3>
+<pre><span class="c">// From an edge list. Directed: add one way. Undirected: add BOTH ways.</span>
+List&lt;List&lt;Integer&gt;&gt; adj = <span class="k">new</span> ArrayList&lt;&gt;();
+<span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; n; i++) adj.add(<span class="k">new</span> ArrayList&lt;&gt;());
+<span class="k">for</span> (<span class="k">int</span>[] e : edges) {
+    adj.get(e[<span class="s">0</span>]).add(e[<span class="s">1</span>]);
+    adj.get(e[<span class="s">1</span>]).add(e[<span class="s">0</span>]);        <span class="c">// &lt;- delete this line iff the graph is DIRECTED</span>
+}</pre>
+<p style="font-size:8.8pt"><b>Getting directedness wrong is a silent killer.</b> Course prerequisites are directed; friendships and roads are undirected. Say which one you're building before you write the loop.</p>
+</section>
+
+<!-- ============================ 3. QUESTIONS ============================ -->
+<section class="page-break">
+<h2><span class="num">03</span>The Questions</h2>
+
+<h3>3.1 &nbsp;Grids &mdash; the graph is implicit</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 200</span> &middot; Number of Islands</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google, Microsoft, Uber &middot; O(mn)</span></div>
+  <div class="body">
+    <div class="knobs"><b>skeleton</b> DFS flood fill &nbsp;|&nbsp; <b>visited</b> sink the land in place &nbsp;|&nbsp; <b>output</b> component count</div>
+<pre><span class="k">int</span> numIslands(<span class="k">char</span>[][] g) {
+    <span class="k">int</span> count = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">int</span> r = <span class="s">0</span>; r &lt; g.length; r++)
+        <span class="k">for</span> (<span class="k">int</span> c = <span class="s">0</span>; c &lt; g[<span class="s">0</span>].length; c++)
+            <span class="k">if</span> (g[r][c] == <span class="s">'1'</span>) { count++; sink(g, r, c); }   <span class="c">// one new component</span>
+    <span class="k">return</span> count;
+}
+<span class="k">void</span> sink(<span class="k">char</span>[][] g, <span class="k">int</span> r, <span class="k">int</span> c) {
+    <span class="k">if</span> (r &lt; <span class="s">0</span> || r &gt;= g.length || c &lt; <span class="s">0</span> || c &gt;= g[<span class="s">0</span>].length || g[r][c] != <span class="s">'1'</span>) <span class="k">return</span>;
+    g[r][c] = <span class="s">'0'</span>;
+    sink(g, r+<span class="s">1</span>, c); sink(g, r-<span class="s">1</span>, c); sink(g, r, c+<span class="s">1</span>); sink(g, r, c-<span class="s">1</span>);
+}</pre>
+    <p class="g"><b>Gotcha:</b> mutating the input is O(1) space but destroys the caller's grid &mdash; say so and offer a <code>boolean[][]</code> if that matters. <b>Follow-up they always ask:</b> &ldquo;what if the grid doesn't fit in memory?&rdquo; &rarr; union-find over row pairs streamed in, or BFS to bound the recursion depth. <b>Sibling:</b> LC 695 <em>Max Area of Island</em> is this with <code>sink</code> returning <code>1 + the four calls</code>.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 994</span> &middot; Rotting Oranges</span><span class="tag">MEDIUM &middot; Amazon, Google, Microsoft &middot; multi-source BFS</span></div>
+  <div class="body">
+    <div class="knobs"><b>skeleton</b> BFS &nbsp;|&nbsp; <b>multi-source</b> &mdash; seed the queue with <em>every</em> rotten orange &nbsp;|&nbsp; <b>output</b> level count</div>
+<pre><span class="k">int</span> orangesRotting(<span class="k">int</span>[][] g) {
+    Deque&lt;<span class="k">int</span>[]&gt; q = <span class="k">new</span> ArrayDeque&lt;&gt;();
+    <span class="k">int</span> fresh = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">int</span> r = <span class="s">0</span>; r &lt; g.length; r++)
+        <span class="k">for</span> (<span class="k">int</span> c = <span class="s">0</span>; c &lt; g[<span class="s">0</span>].length; c++)
+            <span class="k">if</span> (g[r][c] == <span class="s">2</span>) q.add(<span class="k">new</span> <span class="k">int</span>[]{r, c}); <span class="k">else</span> <span class="k">if</span> (g[r][c] == <span class="s">1</span>) fresh++;
+
+    <span class="k">int</span> minutes = <span class="s">0</span>;
+    <span class="k">while</span> (!q.isEmpty() &amp;&amp; fresh &gt; <span class="s">0</span>) {
+        <span class="k">int</span> size = q.size();
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; size; i++) {
+            <span class="k">int</span>[] cur = q.poll();
+            <span class="k">for</span> (<span class="k">int</span>[] d : DIRS) {
+                <span class="k">int</span> nr = cur[<span class="s">0</span>] + d[<span class="s">0</span>], nc = cur[<span class="s">1</span>] + d[<span class="s">1</span>];
+                <span class="k">if</span> (nr &lt; <span class="s">0</span> || nr &gt;= g.length || nc &lt; <span class="s">0</span> || nc &gt;= g[<span class="s">0</span>].length) <span class="k">continue</span>;
+                <span class="k">if</span> (g[nr][nc] != <span class="s">1</span>) <span class="k">continue</span>;
+                g[nr][nc] = <span class="s">2</span>;  fresh--;  q.add(<span class="k">new</span> <span class="k">int</span>[]{nr, nc});
+            }
+        }
+        minutes++;
+    }
+    <span class="k">return</span> fresh == <span class="s">0</span> ? minutes : -<span class="s">1</span>;
+}</pre>
+    <p class="g"><b>Gotcha:</b> the <code>fresh &gt; 0</code> guard. Without it you run one extra empty level and return <code>minutes + 1</code>. <b>Multi-source BFS is the pattern to name:</b> seeding the queue with all sources computes the distance to the <em>nearest</em> source for every cell in one pass. Same trick powers LC 542 <em>01 Matrix</em> and LC 286 <em>Walls and Gates</em>.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 417 / 130</span> &middot; Pacific Atlantic Water Flow &middot; Surrounded Regions</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta &middot; knob 5</span></div>
+  <div class="body">
+    <div class="knobs"><b>skeleton</b> DFS &nbsp;|&nbsp; <b>direction REVERSED</b> &mdash; start at the border, walk inwards</div>
+<pre><span class="c">// LC 417: two DFS sweeps from the ocean edges, walking UPHILL (g[next] &gt;= g[cur]).</span>
+<span class="c">//   pac[][] from the top row + left column;  atl[][] from the bottom row + right column.</span>
+<span class="c">//   answer = every cell where pac[r][c] &amp;&amp; atl[r][c].</span>
+
+<span class="c">// LC 130: a region survives only if it TOUCHES the border. So:</span>
+<span class="c">//   1. DFS from every border 'O', marking those regions '#'  (safe)</span>
+<span class="c">//   2. sweep the grid: remaining 'O' -&gt; 'X'   (captured)</span>
+<span class="c">//   3. sweep again: '#' -&gt; 'O'                (restore the safe ones)</span></pre>
+    <p class="g"><b>Gotcha:</b> both problems look like &ldquo;for each interior cell, can it escape?&rdquo; and both collapse the moment you search from the border instead. <b>Say:</b> &ldquo;forward search repeats work per start cell; reversing makes it two linear sweeps.&rdquo;</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 1091 / 542 / 733</span> &middot; Shortest Path in Binary Matrix &middot; 01 Matrix &middot; Flood Fill</span><span class="tag">EASY&ndash;MEDIUM &middot; Amazon, Google, Meta</span></div>
+  <div class="body">
+<pre><span class="c">// 1091: BFS with EIGHT directions; answer counts CELLS not steps, so start at 1.</span>
+<span class="c">//       Reject immediately if grid[0][0] == 1 or the target cell is blocked.</span>
+<span class="c">// 542:  multi-source BFS seeded with every 0; dist to the nearest zero. Do NOT</span>
+<span class="c">//       BFS from each 1 separately -- that is O((mn)^2).</span>
+<span class="c">// 733:  plain DFS flood fill. Guard newColor == oldColor or you loop forever.</span></pre>
+    <p class="g"><b>Gotcha (733):</b> the infinite-loop guard is the entire test. <b>Gotcha (542):</b> the naive per-cell BFS passes the samples and TLEs on the real tests &mdash; recognising multi-source is the point.</p>
+  </div>
+</div>
+
+<h3>3.2 &nbsp;Traversal on an explicit graph</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 133</span> &middot; Clone Graph</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google, Uber &middot; O(V + E)</span></div>
+  <div class="body">
+    <div class="knobs"><b>skeleton</b> DFS &nbsp;|&nbsp; <b>visited</b> is a <code>Map&lt;old, new&gt;</code> &mdash; it doubles as the memo</div>
+<pre>Map&lt;Node, Node&gt; seen = <span class="k">new</span> HashMap&lt;&gt;();
+
+Node cloneGraph(Node node) {
+    <span class="k">if</span> (node == <span class="k">null</span>) <span class="k">return</span> <span class="k">null</span>;
+    <span class="k">if</span> (seen.containsKey(node)) <span class="k">return</span> seen.get(node);   <span class="c">// already cloned -&gt; reuse</span>
+    Node copy = <span class="k">new</span> Node(node.val);
+    <span class="hl">seen.put(node, copy);</span>                                <span class="c">// BEFORE recursing - cycles!</span>
+    <span class="k">for</span> (Node nb : node.neighbors) copy.neighbors.add(cloneGraph(nb));
+    <span class="k">return</span> copy;
+}</pre>
+    <p class="g"><b>Gotcha:</b> <code>seen.put</code> must happen <em>before</em> the recursive calls. The graph is cyclic, so a neighbour will point back at this node while you're still building it; register the shell first, fill it after. Putting it after the loop is an infinite recursion.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 127</span> &middot; Word Ladder</span><span class="tag">HARD &middot; Amazon, Meta, Google, Uber &middot; O(N&middot;L&middot;26)</span></div>
+  <div class="body">
+    <div class="knobs"><b>skeleton</b> BFS (shortest &rarr; never DFS) &nbsp;|&nbsp; <b>graph is implicit</b> &mdash; generate neighbours by mutating letters</div>
+<pre><span class="k">int</span> ladderLength(String begin, String end, List&lt;String&gt; wordList) {
+    Set&lt;String&gt; dict = <span class="k">new</span> HashSet&lt;&gt;(wordList);
+    <span class="k">if</span> (!dict.contains(end)) <span class="k">return</span> <span class="s">0</span>;
+    Deque&lt;String&gt; q = <span class="k">new</span> ArrayDeque&lt;&gt;();
+    q.add(begin);  dict.remove(begin);
+    <span class="k">int</span> steps = <span class="s">1</span>;
+    <span class="k">while</span> (!q.isEmpty()) {
+        <span class="k">for</span> (<span class="k">int</span> i = q.size(); i &gt; <span class="s">0</span>; i--) {
+            <span class="k">char</span>[] w = q.poll().toCharArray();
+            <span class="k">for</span> (<span class="k">int</span> p = <span class="s">0</span>; p &lt; w.length; p++) {
+                <span class="k">char</span> old = w[p];
+                <span class="k">for</span> (<span class="k">char</span> ch = <span class="s">'a'</span>; ch &lt;= <span class="s">'z'</span>; ch++) {
+                    w[p] = ch;
+                    String next = <span class="k">new</span> String(w);
+                    <span class="k">if</span> (next.equals(end)) <span class="k">return</span> steps + <span class="s">1</span>;
+                    <span class="k">if</span> (dict.remove(next)) q.add(next);   <span class="c">// remove == mark visited</span>
+                }
+                w[p] = old;                               <span class="c">// restore before next position</span>
+            }
+        }
+        steps++;
+    }
+    <span class="k">return</span> <span class="s">0</span>;
+}</pre>
+    <p class="g"><b>Gotcha:</b> generate neighbours by trying 26 letters per position (O(L&middot;26)), <em>not</em> by comparing against every word in the list (O(N&middot;L)) &mdash; the latter TLEs when the dictionary is large. <code>dict.remove(next)</code> is the visited mark: it returns <code>true</code> only the first time. <b>Follow-up:</b> bidirectional BFS from both ends roughly square-roots the frontier.</p>
+  </div>
+</div>
+
+<h3 class="page-break">3.3 &nbsp;Topological sort &mdash; anything with prerequisites</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 207 / 210</span> &middot; Course Schedule I &amp; II</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google, Uber, Microsoft &middot; O(V + E)</span></div>
+  <div class="body">
+    <div class="knobs"><b>skeleton</b> Kahn's &nbsp;|&nbsp; <b>directed</b> edge prereq &rarr; course &nbsp;|&nbsp; <b>output</b> boolean (207) or the order (210)</div>
+    <p style="font-size:8.8pt">Identical code. <b>207</b> returns <code>k == n</code>; <b>210</b> returns the <code>order</code> array (or empty on a cycle). Use the skeleton from &sect;1 verbatim.</p>
+    <p class="g"><b>Gotcha:</b> <code>prerequisites[i] = [a, b]</code> means &ldquo;to take <code>a</code> you must first take <code>b</code>&rdquo;, so the edge runs <b><code>b &rarr; a</code></b>. Reversing it produces a valid-looking answer in the wrong order and passes some tests. Read the direction out loud before building the list. <b>The DFS alternative</b> uses three colours (unvisited / in-stack / done); a node found in-stack is a back edge, hence a cycle. Know both &mdash; interviewers sometimes ask for the recursive one.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 269</span> &middot; Alien Dictionary</span><span class="tag">HARD &middot; Amazon, Meta, Google, Airbnb &middot; the modelling problem</span></div>
+  <div class="body">
+    <div class="knobs"><b>skeleton</b> topo sort &nbsp;|&nbsp; <b>the work is building the graph</b>, not sorting it</div>
+<pre><span class="c">// Compare each ADJACENT pair of words. The FIRST differing character gives</span>
+<span class="c">// exactly one edge; everything after it tells you nothing.</span>
+<span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i + <span class="s">1</span> &lt; words.length; i++) {
+    String a = words[i], b = words[i + <span class="s">1</span>];
+    <span class="k">int</span> len = Math.min(a.length(), b.length()), j = <span class="s">0</span>;
+    <span class="k">while</span> (j &lt; len &amp;&amp; a.charAt(j) == b.charAt(j)) j++;
+    <span class="k">if</span> (j &lt; len) { adj[a.charAt(j)].add(b.charAt(j)); indeg[b.charAt(j)]++; }
+    <span class="hl"><span class="k">else</span> <span class="k">if</span> (a.length() &gt; b.length()) <span class="k">return</span> <span class="s">""</span>;</span>   <span class="c">// "abc" before "ab" is invalid</span>
+}
+<span class="c">// then Kahn's over the letters that actually appear. k &lt; letters -&gt; cycle -&gt; "".</span></pre>
+    <p class="g"><b>Three ways to fail this problem, all in the graph build:</b> (1) comparing non-adjacent word pairs &mdash; only consecutive pairs are constraints; (2) taking more than one edge per pair &mdash; only the first difference is ordered; (3) missing the prefix case, where <code>["abc","ab"]</code> is invalid input rather than an ordering. Also: the node set is only the letters that appear, and letters with no constraints must still be in the output.</p>
+  </div>
+</div>
+
+<h3>3.4 &nbsp;Union-Find &mdash; connectivity without traversal</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 323 / 547 / 261</span> &middot; Connected Components &middot; Provinces &middot; Graph Valid Tree</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta, Uber</span></div>
+  <div class="body">
+    <div class="knobs"><b>skeleton</b> DSU from &sect;1 &nbsp;|&nbsp; the answer is <code>components</code>, or what <code>union</code> returns</div>
+<pre><span class="c">// LC 323 Number of Connected Components:</span>
+DSU dsu = <span class="k">new</span> DSU(n);
+<span class="k">for</span> (<span class="k">int</span>[] e : edges) dsu.union(e[<span class="s">0</span>], e[<span class="s">1</span>]);
+<span class="k">return</span> dsu.components;
+
+<span class="c">// LC 547 Number of Provinces: same, but the input is an adjacency MATRIX</span>
+<span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; n; i++)
+    <span class="k">for</span> (<span class="k">int</span> j = i + <span class="s">1</span>; j &lt; n; j++) <span class="k">if</span> (isConnected[i][j] == <span class="s">1</span>) dsu.union(i, j);
+
+<span class="c">// LC 261 Graph Valid Tree: a tree is "connected AND acyclic"</span>
+<span class="k">if</span> (edges.length != n - <span class="s">1</span>) <span class="k">return</span> <span class="k">false</span>;        <span class="c">// n-1 edges is necessary...</span>
+<span class="k">for</span> (<span class="k">int</span>[] e : edges) <span class="k">if</span> (!dsu.union(e[<span class="s">0</span>], e[<span class="s">1</span>])) <span class="k">return</span> <span class="k">false</span>;  <span class="c">// ...cycle found</span>
+<span class="k">return</span> <span class="k">true</span>;                                     <span class="c">// n-1 edges + acyclic =&gt; connected</span></pre>
+    <p class="g"><b>Gotcha (261):</b> the <code>n - 1</code> edge-count check is doing real work. With exactly <code>n-1</code> edges and no cycle, connectivity is implied &mdash; you don't need a second pass. State that implication; it's the insight being probed.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 684</span> &middot; Redundant Connection</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; O(n &middot; &alpha;)</span></div>
+  <div class="body">
+<pre><span class="c">// Return the first edge whose endpoints were ALREADY connected.</span>
+<span class="k">for</span> (<span class="k">int</span>[] e : edges) <span class="k">if</span> (!dsu.union(e[<span class="s">0</span>], e[<span class="s">1</span>])) <span class="k">return</span> e;</pre>
+    <p class="g">Two lines, given the DSU. <b>Say:</b> &ldquo;<code>union</code> returning false <em>is</em> cycle detection &mdash; the edge that closes the cycle is the redundant one, and the problem asks for the last such edge in input order, which is the first one union rejects.&rdquo;</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 721 / 399</span> &middot; Accounts Merge &middot; Evaluate Division</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google &middot; very frequently asked</span></div>
+  <div class="body">
+    <div class="knobs"><b>not on the sheet, but asked constantly</b> &mdash; union-find where the nodes are strings</div>
+<pre><span class="c">// LC 721 Accounts Merge: union every email in an account with the FIRST email</span>
+<span class="c">//   of that account, keep a Map&lt;email, ownerName&gt;, then group emails by find().</span>
+<span class="c">//   Sort each group. The classic trap: two accounts merge only via a shared</span>
+<span class="c">//   EMAIL - the same person name is not evidence of the same person.</span>
+
+<span class="c">// LC 399 Evaluate Division: a WEIGHTED graph. a/b = 2 is an edge a-&gt;b of weight 2</span>
+<span class="c">//   and b-&gt;a of weight 1/2. A query is "multiply the weights along any path".</span>
+<span class="c">//   DFS with a running product is the expected answer; weighted union-find is the</span>
+<span class="c">//   slicker one. Unknown variable, or no path -&gt; -1.0</span></pre>
+    <p class="g"><b>Why these matter:</b> both are &ldquo;disguised graph&rdquo; problems where recognising the graph <em>is</em> the interview. LC 399 is also the cleanest example of edges carrying a multiplicative rather than additive cost.</p>
+  </div>
+</div>
+
+<h3>3.5 &nbsp;Weighted shortest path and MST</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 743</span> &middot; Network Delay Time</span><span class="tag">MEDIUM &middot; Amazon, Google, Uber &middot; textbook Dijkstra</span></div>
+  <div class="body">
+    <div class="knobs"><b>skeleton</b> Dijkstra from &sect;1 &nbsp;|&nbsp; <b>output</b> = <code>max(dist)</code>, or &minus;1 if any node is unreachable</div>
+    <p class="g" style="margin-bottom:0"><b>Gotcha:</b> the answer is the <em>maximum</em> of all shortest distances (the last node to hear the signal), not the sum and not the minimum. Then check every node was reached. Use the &sect;1 code verbatim &mdash; this problem exists to test whether you can write Dijkstra cleanly under time pressure, so practise typing it until it is muscle memory.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 787</span> &middot; Cheapest Flights Within K Stops</span><span class="tag">MEDIUM &middot; Amazon, Google, Uber &middot; knob 6</span></div>
+  <div class="body">
+    <div class="knobs"><b>skeleton</b> Bellman-Ford, exactly <code>K+1</code> rounds &nbsp;|&nbsp; plain Dijkstra is <b>wrong</b> here</div>
+<pre><span class="k">int</span> findCheapestPrice(<span class="k">int</span> n, <span class="k">int</span>[][] flights, <span class="k">int</span> src, <span class="k">int</span> dst, <span class="k">int</span> k) {
+    <span class="k">int</span>[] dist = <span class="k">new</span> <span class="k">int</span>[n];
+    Arrays.fill(dist, Integer.MAX_VALUE);
+    dist[src] = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">int</span> round = <span class="s">0</span>; round &lt;= k; round++) {          <span class="c">// k stops = k+1 edges</span>
+        <span class="hl"><span class="k">int</span>[] next = dist.clone();</span>                       <span class="c">// &lt;- the whole problem</span>
+        <span class="k">for</span> (<span class="k">int</span>[] f : flights) {
+            <span class="k">if</span> (dist[f[<span class="s">0</span>]] == Integer.MAX_VALUE) <span class="k">continue</span>;
+            next[f[<span class="s">1</span>]] = Math.min(next[f[<span class="s">1</span>]], dist[f[<span class="s">0</span>]] + f[<span class="s">2</span>]);
+        }
+        dist = next;
+    }
+    <span class="k">return</span> dist[dst] == Integer.MAX_VALUE ? -<span class="s">1</span> : dist[dst];
+}</pre>
+    <p class="g"><b>Gotcha &mdash; the <code>clone()</code>:</b> without it, a path found earlier <em>in this same round</em> can be extended again, using more than <code>k+1</code> edges. Relaxing from a frozen snapshot is what makes &ldquo;after round <code>r</code>, <code>dist</code> uses at most <code>r</code> edges&rdquo; true. <b>Say:</b> &ldquo;Dijkstra optimises cost while ignoring the hop budget, so it can commit to a cheap-but-too-long path and never recover &mdash; the state here is <code>(city, stopsUsed)</code>, and Bellman-Ford's rounds encode that second dimension for free.&rdquo;</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 1584</span> &middot; Min Cost to Connect All Points</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; Prim's MST, O(n&sup2;)</span></div>
+  <div class="body">
+    <div class="knobs"><b>skeleton</b> MST &mdash; the graph is <b>complete</b>, so build edges lazily</div>
+<pre><span class="c">// Prim's: grow one tree, always adding the cheapest edge leaving it.</span>
+<span class="c">// With n &lt;= 1000 the graph is dense (n^2 edges), so the O(n^2) array version</span>
+<span class="c">// beats the heap version - say that, it is the interesting observation.</span>
+<span class="k">int</span> minCostConnectPoints(<span class="k">int</span>[][] pts) {
+    <span class="k">int</span> n = pts.length, total = <span class="s">0</span>, cur = <span class="s">0</span>;
+    <span class="k">int</span>[] minDist = <span class="k">new</span> <span class="k">int</span>[n];
+    Arrays.fill(minDist, Integer.MAX_VALUE);
+    <span class="k">boolean</span>[] inTree = <span class="k">new</span> <span class="k">boolean</span>[n];
+    <span class="k">for</span> (<span class="k">int</span> added = <span class="s">0</span>; added &lt; n - <span class="s">1</span>; added++) {
+        inTree[cur] = <span class="k">true</span>;
+        <span class="k">int</span> best = -<span class="s">1</span>;
+        <span class="k">for</span> (<span class="k">int</span> j = <span class="s">0</span>; j &lt; n; j++) {
+            <span class="k">if</span> (inTree[j]) <span class="k">continue</span>;
+            <span class="k">int</span> d = Math.abs(pts[cur][<span class="s">0</span>] - pts[j][<span class="s">0</span>]) + Math.abs(pts[cur][<span class="s">1</span>] - pts[j][<span class="s">1</span>]);
+            minDist[j] = Math.min(minDist[j], d);         <span class="c">// distance to the TREE</span>
+            <span class="k">if</span> (best == -<span class="s">1</span> || minDist[j] &lt; minDist[best]) best = j;
+        }
+        total += minDist[best];  cur = best;
+    }
+    <span class="k">return</span> total;
+}</pre>
+    <p class="g"><b>Gotcha:</b> <code>minDist[j]</code> is the distance from <code>j</code> to the <em>whole tree</em>, not to <code>cur</code> &mdash; that's why it's a running <code>min</code>. <b>Kruskal is the alternative:</b> generate all n&sup2; edges, sort, union-find, stop after n&minus;1 accepted. Mention both and pick Prim's for dense graphs.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 778</span> &middot; Swim in Rising Water</span><span class="tag">HARD &middot; Amazon, Google &middot; minimax path</span></div>
+  <div class="body">
+    <div class="knobs"><b>skeleton</b> Dijkstra with <code>max</code> instead of <code>+</code> &nbsp;|&nbsp; alternative: binary search + DFS</div>
+<pre><span class="c">// You want the path whose HIGHEST cell is as low as possible ("minimax path").</span>
+<span class="c">// Dijkstra still works if you relax with max() rather than a running sum:</span>
+<span class="c">//     cost(path) = max(cell heights on it)</span>
+<span class="c">//     newCost    = Math.max(currentCost, grid[nr][nc])</span>
+<span class="c">// Pop cells in increasing cost; the first time you pop (n-1, n-1) is the answer.</span>
+<span class="c">// ALTERNATIVE: binary search t in [0, n*n-1], DFS asking "reachable using only</span>
+<span class="c">// cells &lt;= t?" -- O(n^2 log n). Equivalent; say both, implement the heap one.</span></pre>
+    <p class="g"><b>Gotcha:</b> the generalisation worth naming &mdash; <b>Dijkstra works for any path cost that is monotonic under extension</b>, not just addition. <code>max</code> qualifies, so the same skeleton solves it. That observation also covers LC 1631 <em>Path With Minimum Effort</em>.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 332</span> &middot; Reconstruct Itinerary</span><span class="tag">HARD &middot; Amazon, Google, Uber &middot; Hierholzer</span></div>
+  <div class="body">
+    <div class="knobs"><b>skeleton</b> Eulerian path &mdash; use <b>every edge</b> exactly once (not every node)</div>
+<pre><span class="c">// Hierholzer: DFS greedily to the lexicographically smallest unused edge; when a</span>
+<span class="c">// node has no edges left, PREPEND it to the answer. The route builds backwards.</span>
+Map&lt;String, PriorityQueue&lt;String&gt;&gt; adj;   <span class="c">// min-heap = lexicographic order</span>
+LinkedList&lt;String&gt; route = <span class="k">new</span> LinkedList&lt;&gt;();
+
+<span class="k">void</span> visit(String u) {
+    PriorityQueue&lt;String&gt; nbrs = adj.get(u);
+    <span class="k">while</span> (nbrs != <span class="k">null</span> &amp;&amp; !nbrs.isEmpty()) visit(nbrs.poll());  <span class="c">// consume the edge</span>
+    <span class="hl">route.addFirst(u);</span>                                 <span class="c">// post-order = prepend</span>
+}</pre>
+    <p class="g"><b>Gotcha:</b> plain greedy DFS fails &mdash; you can walk into a dead end that still leaves edges unused elsewhere. Hierholzer works because the dead end is appended <em>first</em>, so it lands at the <em>end</em> of the route where it belongs. <b>Say:</b> &ldquo;this is an Eulerian path, not a shortest path; the post-order prepend is what makes the greedy choice safe.&rdquo;</p>
+  </div>
+</div>
+</section>
+
+<!-- ============================ 4. REFERENCE ============================ -->
+<section class="page-break">
+<h2><span class="num">04</span>Reference</h2>
+
+<h3>Algorithm picker</h3>
+<table>
+<tr><th style="width:34%">The question says&hellip;</th><th style="width:24%">Use</th><th style="width:42%">Because</th></tr>
+<tr><td>&ldquo;how many islands / regions / groups&rdquo;</td><td>DFS flood fill, or DSU</td><td>Counting connected components</td></tr>
+<tr><td>&ldquo;fewest steps / minimum moves&rdquo; (unweighted)</td><td>BFS</td><td>Level <code>k</code> = exactly <code>k</code> edges from the source</td></tr>
+<tr><td>&ldquo;spreads each minute / simultaneously&rdquo;</td><td>Multi-source BFS</td><td>Seed all sources; each level is one tick</td></tr>
+<tr><td>&ldquo;order such that X comes before Y&rdquo;</td><td>Topological sort</td><td>Kahn's; <code>k &lt; n</code> means a cycle</td></tr>
+<tr><td>&ldquo;can all courses be finished / is it a tree&rdquo;</td><td>Topo sort or DSU</td><td>Cycle detection</td></tr>
+<tr><td>&ldquo;are these two connected&rdquo;, edges streaming in</td><td>Union-Find</td><td>Near-O(1) merge and query, no rebuild</td></tr>
+<tr><td>&ldquo;cheapest path&rdquo;, weights &ge; 0</td><td>Dijkstra</td><td>Greedy pop is safe with non-negative edges</td></tr>
+<tr><td>&ldquo;cheapest path with at most K stops&rdquo;</td><td>Bellman-Ford, K+1 rounds</td><td>Round <code>r</code> = best path using &le; <code>r</code> edges</td></tr>
+<tr><td>&ldquo;negative edge weights&rdquo;</td><td>Bellman-Ford</td><td>Dijkstra's finality assumption breaks</td></tr>
+<tr><td>&ldquo;connect everything as cheaply as possible&rdquo;</td><td>MST: Prim (dense) / Kruskal (sparse)</td><td>Minimum spanning tree</td></tr>
+<tr><td>&ldquo;minimise the largest value on the path&rdquo;</td><td>Dijkstra with <code>max</code>, or binary search + DFS</td><td>Minimax path cost is still monotonic</td></tr>
+<tr><td>&ldquo;use every edge exactly once&rdquo;</td><td>Hierholzer</td><td>Eulerian path, not shortest path</td></tr>
+<tr><td>&ldquo;list every path&rdquo;</td><td>Backtracking (Vol I)</td><td>Enumeration &mdash; unmark on the way out</td></tr>
+</table>
+
+<h3>Complexity</h3>
+<table>
+<tr><th style="width:30%">Algorithm</th><th style="width:24%">Time</th><th style="width:18%">Space</th><th style="width:28%">Note</th></tr>
+<tr><td>DFS / BFS</td><td>O(V + E)</td><td>O(V)</td><td>Grid: V = mn, E = 4mn</td></tr>
+<tr><td>Topological sort (Kahn)</td><td>O(V + E)</td><td>O(V + E)</td><td>Cycle detection included</td></tr>
+<tr><td>Union-Find</td><td>O(&alpha;(n)) &asymp; O(1) amortised</td><td>O(n)</td><td>Needs <em>both</em> compression and rank</td></tr>
+<tr><td>Dijkstra (binary heap)</td><td>O(E log V)</td><td>O(V + E)</td><td>Non-negative weights only</td></tr>
+<tr><td>Bellman-Ford</td><td>O(V &middot; E)</td><td>O(V)</td><td>Handles negatives; detects negative cycles</td></tr>
+<tr><td>Prim (array) / Prim (heap)</td><td>O(V&sup2;) / O(E log V)</td><td>O(V)</td><td>Array wins on dense graphs</td></tr>
+<tr><td>Kruskal</td><td>O(E log E)</td><td>O(V)</td><td>Sort edges + union-find</td></tr>
+<tr><td>Hierholzer</td><td>O(E log E)</td><td>O(E)</td><td>The log is the per-node min-heap</td></tr>
+</table>
+
+<h3>Top bugs, in the order they bite</h3>
+<table>
+<tr><th style="width:38%">Bug</th><th style="width:62%">Symptom &amp; fix</th></tr>
+<tr><td>Marking visited on dequeue, not enqueue</td><td>Duplicate queue entries, exponential blow-up, TLE on large grids</td></tr>
+<tr><td>DFS for a shortest-path question</td><td>Returns <em>a</em> path length, not the minimum. Unweighted shortest &rarr; always BFS</td></tr>
+<tr><td>Building an undirected list for a directed graph</td><td>Course Schedule reports a cycle that isn't there. Delete the reverse <code>add</code></td></tr>
+<tr><td>Edge direction reversed in prerequisites</td><td><code>[a,b]</code> means <code>b &rarr; a</code>. Reversed gives a plausible wrong order</td></tr>
+<tr><td>Registering the clone after recursing (LC 133)</td><td>Infinite recursion on a cycle. <code>map.put</code> before the neighbour loop</td></tr>
+<tr><td>No stale check in Dijkstra</td><td>Re-expanding popped nodes; correct but slow</td></tr>
+<tr><td>Dijkstra on a hop-limited problem</td><td>Wrong answer on LC 787. Use Bellman-Ford rounds, or state <code>(node, stops)</code></td></tr>
+<tr><td>Forgetting <code>dist.clone()</code> in Bellman-Ford rounds</td><td>Paths use more edges than the round allows</td></tr>
+<tr><td>Union-Find without path compression</td><td>O(n) finds; degenerates to a linked list</td></tr>
+<tr><td>Missing isolated nodes</td><td>Nodes with no edges still belong in component counts and topo output</td></tr>
+<tr><td>Recursive DFS on a 10&#8309;-cell grid</td><td><code>StackOverflowError</code>. Switch to an explicit stack or BFS</td></tr>
+</table>
+
+<div class="box key">
+  <div class="lbl">A 90-second opening that works for any graph problem</div>
+  <ol style="margin-bottom:0">
+    <li><b>Name the graph.</b> &ldquo;Nodes are cells / courses / words; edges are adjacency / prerequisites / one-letter changes. It's directed and unweighted.&rdquo;</li>
+    <li><b>Pick the skeleton and justify it.</b> &ldquo;It asks for the <em>fewest</em> steps and edges are unweighted, so BFS &mdash; DFS would find a path but not the shortest.&rdquo;</li>
+    <li><b>Say where visited goes.</b> &ldquo;I mark on enqueue so a node is never queued twice.&rdquo;</li>
+    <li><b>Check the state.</b> &ldquo;Is the node enough to identify a state, or do I carry stops/keys too?&rdquo;</li>
+    <li><b>State complexity as O(V + E)</b> and then say what V and E are <em>in this problem</em> &mdash; for a grid, O(mn).</li>
+    <li><b>Handle the disconnected case</b> out loud: unreachable nodes, isolated vertices, empty input.</li>
+  </ol>
+</div>
+
+<h3>Practice ladder</h3>
+<table>
+<tr><th style="width:10%">Session</th><th style="width:46%">Problems</th><th style="width:44%">What you're drilling</th></tr>
+<tr><td><b>1</b></td><td>200 &rarr; 695 &rarr; 733 &rarr; 130</td><td>DFS flood fill; mutating vs separate visited</td></tr>
+<tr><td><b>2</b></td><td>994 &rarr; 542 &rarr; 1091 &rarr; 417</td><td>BFS levels, multi-source, and reversing direction</td></tr>
+<tr><td><b>3</b></td><td>133 &rarr; 127</td><td>Explicit and implicit graphs; visited as a map</td></tr>
+<tr><td><b>4</b></td><td>207 &rarr; 210 &rarr; 269</td><td>Kahn's, cycle detection, and graph <em>construction</em></td></tr>
+<tr><td><b>5</b></td><td>323 &rarr; 547 &rarr; 684 &rarr; 261 &rarr; 721</td><td>Union-Find until you can type it from memory</td></tr>
+<tr><td><b>6</b></td><td>743 &rarr; 787 &rarr; 778</td><td>Dijkstra, then why it fails, then minimax relaxation</td></tr>
+<tr><td><b>7</b></td><td>1584 &rarr; 332 &rarr; 399</td><td>MST, Eulerian path, weighted disguised graphs</td></tr>
+</table>
+
+<div class="box win">
+  <div class="lbl">You own this pattern when you can</div>
+  <ul style="margin-bottom:0">
+    <li>Type DSU and Dijkstra from memory in under three minutes each, with both DSU optimisations.</li>
+    <li>Say instantly why BFS &mdash; not DFS &mdash; answers &ldquo;minimum number of moves&rdquo;.</li>
+    <li>Explain why plain Dijkstra is wrong for LC 787 without looking it up.</li>
+    <li>Spot a graph inside a problem that never says &ldquo;graph&rdquo; &mdash; words, equations, accounts, courses.</li>
+    <li>Reverse the search direction when the question is &ldquo;which starts can reach the goal set&rdquo;.</li>
+  </ul>
+</div>
+
+<p class="foot">DSA Pattern Playbook Vol. III &middot; Graphs &middot; LC 127, 130, 133, 200, 207, 210, 261, 269, 286, 323, 332, 399, 417, 542, 547, 684, 695, 721, 733, 743, 778, 787, 994, 1091, 1584, 1631</p>
+</section>
+
+</body>
+</html>

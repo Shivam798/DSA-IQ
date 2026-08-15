@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Heap — Top K, Streams, and Two Heaps</title>
+<link rel="stylesheet" href="playbook.css">
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover">
+  <div class="kicker">DSA Pattern Playbook &middot; Volume X</div>
+  <h1>Heap</h1>
+  <div class="rule"></div>
+  <div class="sub">A heap is for when you need the extreme element repeatedly, but never the full order. The counter-intuitive part &mdash; to keep the k <em>largest</em>, you use a <em>min</em>-heap &mdash; is most of the pattern.</div>
+
+  <div class="toc">
+    <div class="row"><div class="n">01</div><div class="t">The Template</div><div class="d">The bounded top-k heap, the Kth-largest ladder from sorting to quickselect, two heaps for a running median, and k-way merge.</div></div>
+    <div class="row"><div class="n">02</div><div class="t">The Knobs</div><div class="d">Six switches: polarity, bounded size, payload, comparator, lazy deletion, and whether you need a heap at all.</div></div>
+    <div class="row"><div class="n">03</div><div class="t">The Questions</div><div class="d">Top-k, streaming, k-way merge, and scheduling.</div></div>
+    <div class="row"><div class="n">04</div><div class="t">Reference</div><div class="d">Complexity, top bugs, a narration script, a practice ladder.</div></div>
+  </div>
+
+  <div class="meta">Java &nbsp;&middot;&nbsp; <code>PriorityQueue</code> is a <b>min</b>-heap by default. Everything below follows from that one fact.</div>
+</section>
+
+<!-- ============================ 1. TEMPLATE ============================ -->
+<section class="page-break">
+<h2><span class="num">01</span>The Template</h2>
+
+<p class="lead">Sorting gives you the full order in O(n log n). A heap gives you only the extreme, in O(log n) per operation &mdash; and that is almost always all you needed. <b>The moment a problem says &ldquo;k largest&rdquo;, &ldquo;closest&rdquo;, &ldquo;median so far&rdquo; or &ldquo;merge k things&rdquo;, a heap is the answer.</b></p>
+
+<h3>The bounded top-k heap &mdash; and why the polarity is inverted</h3>
+<pre><span class="c">// To keep the K LARGEST elements, use a MIN-heap of size k.</span>
+PriorityQueue&lt;Integer&gt; pq = <span class="k">new</span> PriorityQueue&lt;&gt;();      <span class="c">// min-heap</span>
+<span class="k">for</span> (<span class="k">int</span> x : a) {
+    pq.add(x);
+    <span class="hl"><span class="k">if</span> (pq.size() &gt; k) pq.poll();</span>                       <span class="c">// evict the SMALLEST</span>
+}
+<span class="k">return</span> pq.peek();                                     <span class="c">// the k-th largest</span></pre>
+
+<div class="box key">
+  <div class="lbl">Say this out loud &mdash; it is the whole insight</div>
+  <p style="margin-bottom:0">&ldquo;I want the k largest, so the element I most want to <b>throw away</b> is the smallest of the ones I'm holding. A min-heap puts exactly that on top, so eviction is O(log k). The heap's root is therefore the k-th largest, and the heap is the answer set.&rdquo; <b>The rule inverts every time:</b> k largest &rarr; min-heap &middot; k smallest &rarr; max-heap &middot; k closest &rarr; max-heap on distance.</p>
+</div>
+
+<h3>The ladder, worked: Kth Largest Element (LC 215)</h3>
+
+<div class="step">
+  <div class="sh"><span class="sn">RUNG 1</span> Sort and index <span class="cx">O(n log n) &middot; O(1)</span></div>
+  <p style="font-size:8.8pt;margin-bottom:0"><code>Arrays.sort(a); return a[n - k];</code> &mdash; always state it. Then: &ldquo;but I'm computing the full order when I only need one element.&rdquo;</p>
+</div>
+<div class="step">
+  <div class="sh"><span class="sn">RUNG 2</span> Min-heap of size k <span class="cx">O(n log k) &middot; O(k)</span></div>
+  <p style="font-size:8.8pt;margin-bottom:0">The template above. <b>The real win is space</b>: O(k) rather than O(n), which is what makes it the correct answer when the input is a <em>stream</em> that doesn't fit in memory. Say that &mdash; it's the follow-up.</p>
+</div>
+<div class="step final">
+  <div class="sh"><span class="sn">RUNG 3</span> Quickselect <span class="cx">O(n) average &middot; O(1) &middot; O(n&sup2;) worst</span></div>
+<pre><span class="k">int</span> quickSelect(<span class="k">int</span>[] a, <span class="k">int</span> k) {                  <span class="c">// k-th largest -&gt; index n-k when sorted</span>
+    <span class="k">int</span> lo = <span class="s">0</span>, hi = a.length - <span class="s">1</span>, target = a.length - k;
+    <span class="k">while</span> (<span class="k">true</span>) {
+        <span class="k">int</span> p = partition(a, lo, hi);             <span class="c">// Lomuto or Hoare</span>
+        <span class="k">if</span> (p == target) <span class="k">return</span> a[p];
+        <span class="k">if</span> (p &lt; target) lo = p + <span class="s">1</span>; <span class="k">else</span> hi = p - <span class="s">1</span>;   <span class="c">// recurse ONE side only</span>
+    }
+}</pre>
+  <p style="font-size:8.6pt;margin-bottom:0"><b>Why it's O(n):</b> quicksort recurses into both halves; quickselect only into the one containing the target, so the work is <code>n + n/2 + n/4 + &hellip; = 2n</code>. <b>Always mention the O(n&sup2;) worst case and the fix</b> &mdash; a random pivot &mdash; because the adversarial already-sorted input is the standard follow-up.</p>
+</div>
+
+<h3>Two heaps &mdash; a running median</h3>
+<p>Keep the smaller half in a max-heap and the larger half in a min-heap. The two roots sit either side of the median.</p>
+<pre>PriorityQueue&lt;Integer&gt; lo = <span class="k">new</span> PriorityQueue&lt;&gt;(Comparator.reverseOrder()); <span class="c">// max-heap</span>
+PriorityQueue&lt;Integer&gt; hi = <span class="k">new</span> PriorityQueue&lt;&gt;();                          <span class="c">// min-heap</span>
+
+<span class="k">void</span> addNum(<span class="k">int</span> x) {
+    lo.add(x);                          <span class="c">// 1. always push to lo</span>
+    hi.add(lo.poll());                  <span class="c">// 2. move lo's largest across (keeps order valid)</span>
+    <span class="k">if</span> (hi.size() &gt; lo.size()) lo.add(hi.poll());   <span class="c">// 3. rebalance; lo may hold one extra</span>
+}
+<span class="k">double</span> findMedian() {
+    <span class="k">return</span> lo.size() &gt; hi.size() ? lo.peek() : (lo.peek() + hi.peek()) / <span class="s">2.0</span>;
+}</pre>
+<div class="box win">
+  <div class="lbl">Why the three-step add is worth memorising</div>
+  <p style="margin-bottom:0">The naive version (&ldquo;compare against a root, then push to the right side, then rebalance&rdquo;) has several branches and is easy to get wrong under pressure. <b>Push-then-transfer-then-rebalance is branch-free and always correct</b>: step 2 guarantees the ordering invariant regardless of where <code>x</code> belongs, and step 3 restores the size invariant. Two <code>poll</code>s of overhead, zero edge cases.</p>
+</div>
+
+<h3>K-way merge</h3>
+<pre><span class="c">// Merge k sorted lists: the heap holds ONE candidate from each list.</span>
+PriorityQueue&lt;ListNode&gt; pq = <span class="k">new</span> PriorityQueue&lt;&gt;((x, y) -&gt; x.val - y.val);
+<span class="k">for</span> (ListNode head : lists) <span class="k">if</span> (head != <span class="k">null</span>) pq.add(head);   <span class="c">// null-guard!</span>
+ListNode dummy = <span class="k">new</span> ListNode(<span class="s">0</span>), tail = dummy;
+<span class="k">while</span> (!pq.isEmpty()) {
+    ListNode n = pq.poll();
+    tail.next = n;  tail = n;
+    <span class="k">if</span> (n.next != <span class="k">null</span>) pq.add(n.next);            <span class="c">// refill from the SAME list</span>
+}
+<span class="k">return</span> dummy.next;</pre>
+<p style="font-size:8.8pt">The heap size stays at <code>k</code>, never <code>n</code> &mdash; O(N log k), not O(N log N). That distinction is the point of the problem.</p>
+</section>
+
+<!-- ============================ 2. KNOBS ============================ -->
+<section class="page-break">
+<h2><span class="num">02</span>The Knobs</h2>
+
+<table>
+<tr><th style="width:5%">#</th><th style="width:19%">Knob</th><th style="width:29%">Question it answers</th><th style="width:47%">What it controls</th></tr>
+<tr><td><b>1</b></td><td><b>Polarity</b></td><td>What do I want to evict?</td><td><b>Inverted from what you keep.</b> k largest &rarr; min-heap &middot; k smallest &rarr; max-heap &middot; k closest &rarr; max-heap on distance</td></tr>
+<tr><td><b>2</b></td><td><b>Bounded size</b></td><td>Do I cap the heap at k?</td><td>Yes &rarr; O(n log k) time, O(k) space &mdash; and it works on a stream. No &rarr; O(n log n), the heap holds everything</td></tr>
+<tr><td><b>3</b></td><td><b>Payload</b></td><td>What goes in the heap?</td><td>A value &middot; an index &middot; a node &middot; a tuple <code>{value, listId, position}</code> when you must refill from a source</td></tr>
+<tr><td><b>4</b></td><td><b>Comparator</b></td><td>What does &ldquo;smallest&rdquo; mean here?</td><td><code>(a,b) -&gt; a - b</code> is unsafe on large values (overflow) &mdash; use <code>Integer.compare</code>. Multi-key: compare, then tie-break</td></tr>
+<tr><td><b>5</b></td><td><b>Lazy deletion</b></td><td>Can I remove from the middle?</td><td>No &mdash; <code>remove(Object)</code> is O(n). Instead push updated entries and discard stale ones on poll (same trick as Dijkstra, Vol III)</td></tr>
+<tr><td><b>6</b></td><td><b>Do I need a heap?</b></td><td>Is there something cheaper?</td><td>Bounded values &rarr; bucket sort, O(n) (LC 347) &middot; one-shot selection &rarr; quickselect, O(n) &middot; need the window's max &rarr; monotonic deque, O(n) (Vol VII)</td></tr>
+</table>
+
+<div class="box trap">
+  <div class="lbl">Knob 4 &mdash; two comparator bugs that cost real interviews</div>
+  <p><b>Overflow:</b> <code>(a, b) -&gt; a - b</code> silently inverts when the difference overflows <code>int</code>. Use <code>Integer.compare(a, b)</code> or <code>Comparator.comparingInt</code>. Same for <code>Long</code> and for distance comparisons that square coordinates.</p>
+  <p style="margin-bottom:0"><b>Reversal:</b> a max-heap is <code>new PriorityQueue&lt;&gt;(Comparator.reverseOrder())</code> or <code>(a,b) -&gt; b - a</code>. Writing the natural order and expecting a max-heap is the most common slip in this volume &mdash; Java's default is <b>min</b>.</p>
+</div>
+
+<div class="box key">
+  <div class="lbl">Knob 6 &mdash; when to talk yourself out of the heap</div>
+<pre class="tight" style="border-left-color:var(--accent);background:#fff;margin-bottom:0">"k-th largest, one query, array in memory"     &rarr; quickselect O(n) beats the heap
+"top k frequent, values bounded by n"          &rarr; bucket sort O(n) beats both (Vol V)
+"max of every sliding window"                  &rarr; monotonic deque O(n); a heap can't evict
+"k largest from a stream / huge file"          &rarr; THE HEAP. O(k) space is the whole point
+"merge k sorted sources"                       &rarr; THE HEAP, or divide-and-conquer merge</pre>
+</div>
+</section>
+
+<!-- ============================ 3. QUESTIONS ============================ -->
+<section class="page-break">
+<h2><span class="num">03</span>The Questions</h2>
+
+<h3>3.1 &nbsp;Top k</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 215</span> &middot; Kth Largest Element in an Array</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google, Microsoft &middot; full ladder in &sect;1</span></div>
+  <div class="body">
+    <p class="g" style="margin-bottom:0"><b>Present all three rungs and let them choose.</b> The discriminating question is &ldquo;what if the input is a stream you can't hold in memory?&rdquo; &mdash; then quickselect is impossible (it needs random access and mutates the array) and the size-k heap is the only option. <b>Have the random-pivot answer ready</b> for the O(n&sup2;) objection.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 973</span> &middot; K Closest Points to Origin</span><span class="tag">MEDIUM &middot; Amazon, Meta, Uber, Google &middot; O(n log k)</span></div>
+  <div class="body">
+    <div class="knobs"><b>polarity</b> keep the k <em>closest</em> &rarr; evict the farthest &rarr; <b>max-heap on distance</b></div>
+<pre><span class="k">int</span>[][] kClosest(<span class="k">int</span>[][] pts, <span class="k">int</span> k) {
+    PriorityQueue&lt;<span class="k">int</span>[]&gt; pq = <span class="k">new</span> PriorityQueue&lt;&gt;(
+        (a, b) -&gt; (b[<span class="s">0</span>]*b[<span class="s">0</span>] + b[<span class="s">1</span>]*b[<span class="s">1</span>]) - (a[<span class="s">0</span>]*a[<span class="s">0</span>] + a[<span class="s">1</span>]*a[<span class="s">1</span>]));  <span class="c">// max-heap</span>
+    <span class="k">for</span> (<span class="k">int</span>[] p : pts) {
+        pq.add(p);
+        <span class="k">if</span> (pq.size() &gt; k) pq.poll();               <span class="c">// drop the farthest</span>
+    }
+    <span class="k">return</span> pq.toArray(<span class="k">new</span> <span class="k">int</span>[<span class="s">0</span>][]);
+}</pre>
+    <p class="g"><b>Gotcha:</b> <b>never take the square root.</b> Comparing <code>x&sup2;+y&sup2;</code> gives the same ordering, avoids floating point entirely, and is faster. Say so explicitly &mdash; it's a small correctness-and-taste signal interviewers look for. <b>Gotcha:</b> coordinates up to 10&#8308; make <code>x&sup2;+y&sup2;</code> up to 2&times;10&#8312;, which fits <code>int</code>, but the <em>difference</em> of two such values is safe only because both are positive &mdash; with wider inputs use <code>Long.compare</code>.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 347 / 692</span> &middot; Top K Frequent Elements &middot; Top K Frequent Words</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google, Uber</span></div>
+  <div class="body">
+<pre><span class="c">// 347: count, then EITHER a size-k min-heap on frequency O(n log k),</span>
+<span class="c">//      OR bucket sort by frequency O(n) -- see Vol V &sect;3.3 for the full ladder.</span>
+
+<span class="c">// 692 adds a TIE-BREAK: equal frequency -&gt; lexicographically smaller first.</span>
+<span class="c">// In a size-k MIN-heap the comparator must be INVERTED for the tie-break too,</span>
+<span class="c">// because you are choosing what to EVICT:</span>
+PriorityQueue&lt;String&gt; pq = <span class="k">new</span> PriorityQueue&lt;&gt;((a, b) -&gt;
+    freq.get(a).equals(freq.get(b)) ? <span class="hl">b.compareTo(a)</span>        <span class="c">// evict the LATER word</span>
+                                    : freq.get(a) - freq.get(b));
+<span class="c">// ...then reverse the final list, since polling yields worst-to-best.</span></pre>
+    <p class="g"><b>Gotcha (692) &mdash; the tie-break inversion:</b> in a min-heap of size k the root is the <em>next to be discarded</em>, so among equal frequencies the root must be the lexicographically <em>largest</em>. Writing <code>a.compareTo(b)</code> here is the natural-looking, wrong answer. <b>And remember to reverse the output.</b> This double inversion is exactly why the k-largest-with-a-min-heap idea needs to be genuinely understood rather than memorised.</p>
+  </div>
+</div>
+
+<h3>3.2 &nbsp;Streaming</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 295</span> &middot; Find Median from Data Stream</span><span class="tag">HARD &middot; Amazon, Google, Microsoft, Uber &middot; O(log n) add, O(1) find</span></div>
+  <div class="body">
+    <div class="knobs"><b>two heaps</b> &mdash; template and the branch-free add in &sect;1</div>
+    <p class="g"><b>Two invariants to state before coding:</b> (1) <em>ordering</em> &mdash; every element in <code>lo</code> is &le; every element in <code>hi</code>; (2) <em>size</em> &mdash; <code>lo.size()</code> is either equal to or one more than <code>hi.size()</code>. The three-step add maintains both without branching.</p>
+    <p class="g" style="margin-bottom:0"><b>The follow-ups, both commonly asked:</b> &ldquo;what if 99% of numbers are in [0,100]?&rdquo; &rarr; a counting array of size 101 gives O(1) add and O(100) median. &ldquo;What if all numbers are in [0,100]?&rdquo; &rarr; same, and the heaps disappear entirely. Have those ready &mdash; they test whether you'd over-engineer.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 703 / 1046</span> &middot; Kth Largest in a Stream &middot; Last Stone Weight</span><span class="tag">EASY &middot; Amazon, Google &middot; the warm-ups</span></div>
+  <div class="body">
+<pre><span class="c">// 703: a size-k min-heap held across calls. add() pushes, trims to k, returns peek().</span>
+<span class="c">//      This is the &sect;1 template with the loop turned inside out -- exactly why the</span>
+<span class="c">//      bounded heap matters: state is O(k), not O(n).</span>
+
+<span class="c">// 1046: max-heap simulation. Poll two, push back the difference if non-zero.</span>
+<span class="k">while</span> (pq.size() &gt; <span class="s">1</span>) {
+    <span class="k">int</span> a = pq.poll(), b = pq.poll();
+    <span class="k">if</span> (a != b) pq.add(a - b);          <span class="c">// a &gt;= b since it is a max-heap</span>
+}
+<span class="k">return</span> pq.isEmpty() ? <span class="s">0</span> : pq.peek();</pre>
+    <p class="g"><b>Gotcha (703):</b> the constructor must seed the heap from the initial array and trim it &mdash; not just store it. <b>Gotcha (1046):</b> the empty-heap case at the end returns 0.</p>
+  </div>
+</div>
+
+<h3>3.3 &nbsp;Merging and scheduling</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 23</span> &middot; Merge k Sorted Lists</span><span class="tag">HARD &middot; Amazon, Meta, Google, Uber &middot; O(N log k)</span></div>
+  <div class="body">
+    <div class="knobs"><b>k-way merge</b> &mdash; template in &sect;1 &nbsp;|&nbsp; the alternative is divide-and-conquer pairwise merging</div>
+    <p class="g"><b>Two accepted answers, know both:</b> the heap (O(N log k) time, O(k) space) and <b>divide and conquer</b> &mdash; merge lists pairwise, halving the list count each round, also O(N log k) but O(1) extra space and often faster in practice because it avoids heap overhead. <b>The wrong answer</b> is merging one at a time into an accumulator: that's O(N&middot;k).</p>
+    <p class="g" style="margin-bottom:0"><b>Gotcha:</b> skip <code>null</code> heads when seeding, or <code>PriorityQueue</code> throws on a null comparison. <b>Sibling:</b> LC 21 (merge two lists) is the base case &mdash; Vol XII.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 621</span> &middot; Task Scheduler</span><span class="tag">MEDIUM &middot; Amazon, Meta, Uber, Google &middot; two valid answers</span></div>
+  <div class="body">
+    <div class="knobs"><b>greedy</b> &mdash; always run the most frequent available task &nbsp;|&nbsp; or skip the heap entirely with a formula</div>
+<pre><span class="c">// APPROACH 1 - simulation: max-heap of counts + a cooldown queue of {count, readyTime}.</span>
+<span class="c">//   Each tick: release anything whose cooldown expired, run the heap's top, and if it</span>
+<span class="c">//   still has work park it with readyTime = now + n + 1.</span>
+
+<span class="c">// APPROACH 2 - the formula, O(1) space after counting. THIS is the expected answer.</span>
+<span class="k">int</span> leastInterval(<span class="k">char</span>[] tasks, <span class="k">int</span> n) {
+    <span class="k">int</span>[] cnt = <span class="k">new</span> <span class="k">int</span>[<span class="s">26</span>];
+    <span class="k">for</span> (<span class="k">char</span> c : tasks) cnt[c - <span class="s">'A'</span>]++;
+    <span class="k">int</span> maxCount = <span class="s">0</span>, tiesAtMax = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">int</span> c : cnt) {
+        <span class="k">if</span> (c &gt; maxCount) { maxCount = c; tiesAtMax = <span class="s">1</span>; }
+        <span class="k">else</span> <span class="k">if</span> (c == maxCount) tiesAtMax++;
+    }
+    <span class="k">int</span> slots = (maxCount - <span class="s">1</span>) * (n + <span class="s">1</span>) + tiesAtMax;
+    <span class="k">return</span> Math.max(tasks.length, slots);         <span class="c">// idle time may not be needed</span>
+}</pre>
+    <p class="g"><b>The derivation to give:</b> lay out the most frequent task as a skeleton &mdash; <code>maxCount - 1</code> full blocks of width <code>n + 1</code>, plus a final row holding every task tied at the maximum. Other tasks fill the idle slots. <b>The <code>Math.max</code> is essential:</b> when there are many distinct tasks the gaps are already full and no idling occurs, so the answer is simply the number of tasks. Forgetting it is the standard bug.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 767 / 253</span> &middot; Reorganize String &middot; Meeting Rooms II</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google</span></div>
+  <div class="body">
+<pre><span class="c">// 767 Reorganize String: max-heap by frequency. Repeatedly take the TWO most</span>
+<span class="c">//   frequent remaining characters and append both, so the same one is never</span>
+<span class="c">//   adjacent. Impossible iff maxFreq &gt; (n + 1) / 2 -- check that first.</span>
+
+<span class="c">// 253 Meeting Rooms II: min-heap of END times. See Vol XI for the full treatment.</span>
+<span class="c">//   Sort by start; if the earliest-ending room is free by now, reuse it (poll),</span>
+<span class="c">//   otherwise open a new one. Answer = heap size at the end.</span></pre>
+    <p class="g"><b>The shared idea:</b> a heap lets a greedy algorithm always act on the most urgent item without re-sorting. <b>Gotcha (767):</b> check the impossibility condition up front &mdash; the greedy loop will otherwise produce a silently invalid string.</p>
+  </div>
+</div>
+</section>
+
+<!-- ============================ 4. REFERENCE ============================ -->
+<section class="page-break">
+<h2><span class="num">04</span>Reference</h2>
+
+<h3>Java PriorityQueue, the parts that matter</h3>
+<table>
+<tr><th style="width:34%">Operation</th><th style="width:18%">Cost</th><th style="width:48%">Note</th></tr>
+<tr><td><code>add</code> / <code>offer</code></td><td>O(log n)</td><td>Sift up</td></tr>
+<tr><td><code>poll</code></td><td>O(log n)</td><td>Removes and returns the root</td></tr>
+<tr><td><code>peek</code></td><td>O(1)</td><td>The root, no removal</td></tr>
+<tr><td><code>remove(Object)</code></td><td><b>O(n)</b></td><td>Linear scan &mdash; avoid it. Use lazy deletion</td></tr>
+<tr><td>Build from a collection</td><td>O(n)</td><td>Heapify beats n inserts, which is O(n log n)</td></tr>
+<tr><td>Iteration order</td><td>&mdash;</td><td><b>Not sorted.</b> Only the root is guaranteed. Poll repeatedly if you need order</td></tr>
+<tr><td>Max-heap</td><td>&mdash;</td><td><code>new PriorityQueue&lt;&gt;(Comparator.reverseOrder())</code></td></tr>
+</table>
+
+<h3>Complexity by shape</h3>
+<table>
+<tr><th style="width:34%">Shape</th><th style="width:24%">Time</th><th style="width:16%">Space</th><th style="width:26%">Problems</th></tr>
+<tr><td>Size-k bounded heap</td><td>O(n log k)</td><td>O(k)</td><td>215, 973, 347, 703, 692</td></tr>
+<tr><td>Quickselect</td><td>O(n) avg, O(n&sup2;) worst</td><td>O(1)</td><td>215, 973</td></tr>
+<tr><td>Bucket sort by frequency</td><td>O(n)</td><td>O(n)</td><td>347</td></tr>
+<tr><td>Two heaps</td><td>O(log n) add</td><td>O(n)</td><td>295, 480</td></tr>
+<tr><td>K-way merge</td><td>O(N log k)</td><td>O(k)</td><td>23, 373</td></tr>
+<tr><td>Greedy + heap</td><td>O(n log n)</td><td>O(n)</td><td>621, 767, 253</td></tr>
+<tr><td>Heapify a collection</td><td>O(n)</td><td>O(n)</td><td>1046</td></tr>
+</table>
+
+<h3>Top bugs, in the order they bite</h3>
+<table>
+<tr><th style="width:38%">Bug</th><th style="width:62%">Symptom &amp; fix</th></tr>
+<tr><td>Wrong polarity</td><td>Max-heap for k largest keeps the wrong k. <b>Invert:</b> evict what you don't want</td></tr>
+<tr><td>Forgetting Java's default is a min-heap</td><td>Silent wrong answers. <code>Comparator.reverseOrder()</code> for a max-heap</td></tr>
+<tr><td><code>(a, b) -&gt; a - b</code> with large values</td><td>Overflow inverts the comparison. Use <code>Integer.compare</code></td></tr>
+<tr><td>Not inverting the tie-break too (LC 692)</td><td>In an eviction heap, <em>every</em> comparison key flips</td></tr>
+<tr><td>Iterating a PriorityQueue expecting order</td><td>Only the root is ordered. Poll in a loop instead</td></tr>
+<tr><td>Using <code>remove(Object)</code> in a hot loop</td><td>O(n) each &mdash; kills the complexity. Use lazy deletion</td></tr>
+<tr><td>Seeding a k-way merge with null heads</td><td>NPE inside the comparator (LC 23)</td></tr>
+<tr><td>Missing <code>Math.max(tasks.length, slots)</code></td><td>LC 621 under-reports when there is no idle time</td></tr>
+<tr><td>Taking <code>sqrt</code> for distances</td><td>Unnecessary floating point. Compare squared distances</td></tr>
+<tr><td>Reaching for a heap on a sliding window max</td><td>A heap can't evict from the middle. Monotonic deque (Vol VII)</td></tr>
+</table>
+
+<div class="box key">
+  <div class="lbl">A 60-second opening for any heap problem</div>
+  <ol style="margin-bottom:0">
+    <li><b>State the sort baseline.</b> &ldquo;Sorting gives it in O(n log n) &mdash; but I don't need the full order.&rdquo;</li>
+    <li><b>Say what you want to evict.</b> &ldquo;I'm keeping the k largest, so I want to throw away the smallest &mdash; that's a min-heap.&rdquo;</li>
+    <li><b>State the two costs.</b> &ldquo;O(n log k) time and, importantly, O(k) space &mdash; so it works on a stream.&rdquo;</li>
+    <li><b>Offer the alternative.</b> &ldquo;For a one-shot in-memory query, quickselect is O(n) average.&rdquo;</li>
+    <li><b>Check knob 6.</b> &ldquo;If the values are bounded I'd bucket instead and get O(n).&rdquo;</li>
+    <li><b>Name the comparator</b> explicitly, including tie-breaks, before writing it.</li>
+  </ol>
+</div>
+
+<h3>Practice ladder</h3>
+<table>
+<tr><th style="width:10%">Session</th><th style="width:46%">Problems</th><th style="width:44%">What you're drilling</th></tr>
+<tr><td><b>1</b></td><td>1046 &rarr; 703 &rarr; 215</td><td>The bounded heap; polarity; the full ladder</td></tr>
+<tr><td><b>2</b></td><td>973 &rarr; 347 &rarr; 692</td><td>Comparators, tie-breaks, and the bucket alternative</td></tr>
+<tr><td><b>3</b></td><td>23 &rarr; 373</td><td>K-way merge and refilling from a source</td></tr>
+<tr><td><b>4</b></td><td>295 &rarr; 480</td><td>Two heaps and their invariants</td></tr>
+<tr><td><b>5</b></td><td>621 &rarr; 767 &rarr; 253</td><td>Greedy with a heap; and when a formula beats it</td></tr>
+</table>
+
+<div class="box win">
+  <div class="lbl">You own this pattern when you can</div>
+  <ul style="margin-bottom:0">
+    <li>Explain the polarity inversion from scratch, in terms of what you evict.</li>
+    <li>Write quickselect and state both its average and worst case with the fix.</li>
+    <li>Write the two-heap median with no branching and name both invariants.</li>
+    <li>Recognise when bucket sort or a monotonic deque beats the heap.</li>
+    <li>Spot the comparator overflow and the tie-break inversion before they bite.</li>
+  </ul>
+</div>
+
+<p class="foot">DSA Pattern Playbook Vol. X &middot; Heap / Priority Queue &middot; LC 23, 215, 253, 295, 347, 373, 480, 621, 692, 703, 767, 973, 1046</p>
+</section>
+
+</body>
+</html>

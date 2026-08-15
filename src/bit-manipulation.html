@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bit Manipulation — Six Primitives</title>
+<link rel="stylesheet" href="playbook.css">
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover">
+  <div class="kicker">DSA Pattern Playbook &middot; Volume XIV</div>
+  <h1>Bit Manipulation</h1>
+  <div class="rule"></div>
+  <div class="sub">Six primitives and three properties of XOR. Learn them once and this entire category becomes one-liners.</div>
+
+  <div class="toc">
+    <div class="row"><div class="n">01</div><div class="t">The Template</div><div class="d">The primitive table, the three XOR properties that solve half these problems, and the two tricks worth memorising: <code>n &amp; (n-1)</code> and <code>n &amp; -n</code>.</div></div>
+    <div class="row"><div class="n">02</div><div class="t">The Knobs</div><div class="d">Six switches: which primitive, signedness, shift type, overflow, bit width, and whether bits are a set.</div></div>
+    <div class="row"><div class="n">03</div><div class="t">The Questions</div><div class="d">Counting bits, XOR cancellation, arithmetic without <code>+</code>, and bitmasks as sets.</div></div>
+    <div class="row"><div class="n">04</div><div class="t">Reference</div><div class="d">The primitive cheat sheet, Java's signedness traps, top bugs, a practice ladder.</div></div>
+  </div>
+
+  <div class="meta">Java &nbsp;&middot;&nbsp; The recurring trap is that Java's <code>int</code> is signed and there is no unsigned type. <code>&gt;&gt;&gt;</code> exists for exactly that reason.</div>
+</section>
+
+<!-- ============================ 1. TEMPLATE ============================ -->
+<section class="page-break">
+<h2><span class="num">01</span>The Template</h2>
+
+<h3>The six primitives</h3>
+<pre><span class="c">// 1. GET bit i          -&gt; is it set?</span>
+(n &gt;&gt; i) &amp; <span class="s">1</span>                  <span class="c">// or:  (n &amp; (1 &lt;&lt; i)) != 0</span>
+
+<span class="c">// 2. SET bit i          -&gt; force it to 1</span>
+n | (<span class="s">1</span> &lt;&lt; i)
+
+<span class="c">// 3. CLEAR bit i        -&gt; force it to 0</span>
+n &amp; ~(<span class="s">1</span> &lt;&lt; i)
+
+<span class="c">// 4. TOGGLE bit i</span>
+n ^ (<span class="s">1</span> &lt;&lt; i)
+
+<span class="c">// 5. CLEAR THE LOWEST SET BIT   -- the counting trick</span>
+n &amp; (n - <span class="s">1</span>)                    <span class="c">// 1100 &amp; 1011 = 1000</span>
+
+<span class="c">// 6. ISOLATE THE LOWEST SET BIT -- the "which bit differs" trick</span>
+n &amp; -n                        <span class="c">// 1100 &amp; 0100 = 0100</span></pre>
+
+<div class="box key">
+  <div class="lbl">Why 5 and 6 work &mdash; be able to say this</div>
+  <p><b><code>n - 1</code> flips the lowest set bit to 0 and turns every zero below it into a 1.</b> ANDing therefore clears exactly that one bit and leaves everything above untouched. So <code>while (n != 0) { n &amp;= n - 1; count++; }</code> runs once per set bit &mdash; O(popcount), not O(32).</p>
+  <p style="margin-bottom:0"><b><code>-n</code> is two's complement: <code>~n + 1</code></b>, which is <code>n</code> with everything above the lowest set bit inverted and everything at or below it preserved. ANDing keeps only that lowest bit. Useful whenever you need <em>any one</em> position where two values differ.</p>
+</div>
+
+<h3>The three XOR properties</h3>
+<pre>x ^ x = <span class="s">0</span>          <span class="c">// self-cancelling  -- pairs vanish</span>
+x ^ <span class="s">0</span> = x          <span class="c">// identity          -- 0 is a safe accumulator start</span>
+commutative &amp; associative   <span class="c">// order does not matter -- so you can XOR a whole array</span></pre>
+<p style="font-size:8.8pt"><b>Together these mean:</b> XOR every element of an array where all values appear twice except one, and the pairs annihilate, leaving the loner. That single observation is LC 136, LC 268, LC 389 and half of LC 260.</p>
+
+<h3>Bitmask as a set &mdash; the other half of this volume</h3>
+<pre><span class="c">// An int is a set over up to 32 elements. This is why n &lt;= 20 in a problem</span>
+<span class="c">// statement so often means "enumerate all 2^n subsets".</span>
+<span class="k">for</span> (<span class="k">int</span> mask = <span class="s">0</span>; mask &lt; (<span class="s">1</span> &lt;&lt; n); mask++) {        <span class="c">// every subset</span>
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; n; i++)
+        <span class="k">if</span> ((mask &gt;&gt; i &amp; <span class="s">1</span>) == <span class="s">1</span>) { <span class="c">/* element i is in this subset */</span> }
+}
+mask | (<span class="s">1</span> &lt;&lt; i)      <span class="c">// add element i</span>
+mask &amp; ~(<span class="s">1</span> &lt;&lt; i)     <span class="c">// remove element i</span>
+mask &amp; (<span class="s">1</span> &lt;&lt; i)      <span class="c">// contains element i?</span>
+Integer.bitCount(mask) <span class="c">// set size</span>
+mask == (<span class="s">1</span> &lt;&lt; n) - <span class="s">1</span>   <span class="c">// is it the full set?</span></pre>
+<p style="font-size:8.8pt"><b>This is what powers bitmask DP</b> (travelling salesman, LC 698 memoisation, LC 1125) and the iterative subsets solution in Vol I. When you see <code>n &le; 20</code>, think &ldquo;the state is a mask&rdquo;.</p>
+
+<div class="box warn">
+  <div class="lbl">Java signedness &mdash; the trap in every one of these problems</div>
+  <ul style="margin-bottom:0">
+    <li><b><code>&gt;&gt;</code> is arithmetic</b> (sign-extending): <code>-8 &gt;&gt; 1 == -4</code>. <b><code>&gt;&gt;&gt;</code> is logical</b> (zero-filling): <code>-8 &gt;&gt;&gt; 1</code> is a huge positive number. For bit <em>counting</em> or <em>reversal</em>, you almost always want <code>&gt;&gt;&gt;</code>, or the loop never terminates on a negative input.</li>
+    <li><b><code>1 &lt;&lt; 31</code> is <code>Integer.MIN_VALUE</code></b>, not 2&sup3;&sup1;. For anything beyond bit 30, use <code>1L &lt;&lt; i</code>.</li>
+    <li><b>Shift counts are taken mod 32</b> for <code>int</code>: <code>x &lt;&lt; 32 == x</code>, silently. Use <code>long</code> when you need a real 32-bit shift.</li>
+    <li><b>Java has no unsigned int.</b> For &ldquo;treat this as unsigned&rdquo; problems use <code>Integer.toUnsignedLong</code> or work in <code>long</code>.</li>
+  </ul>
+</div>
+</section>
+
+<!-- ============================ 2. KNOBS ============================ -->
+<section class="page-break">
+<h2><span class="num">02</span>The Knobs</h2>
+
+<table>
+<tr><th style="width:5%">#</th><th style="width:19%">Knob</th><th style="width:30%">Question it answers</th><th style="width:46%">What it controls</th></tr>
+<tr><td><b>1</b></td><td><b>Which primitive</b></td><td>Am I reading, writing or counting?</td><td>Read &rarr; <code>&gt;&gt;</code> &amp; 1 &middot; write &rarr; <code>|</code>, <code>&amp;~</code>, <code>^</code> &middot; count &rarr; <code>n &amp; (n-1)</code> &middot; isolate &rarr; <code>n &amp; -n</code></td></tr>
+<tr><td><b>2</b></td><td><b>XOR or arithmetic</b></td><td>Do things cancel in pairs?</td><td>Yes &rarr; XOR the whole array. Watch for triples &mdash; XOR only cancels <em>pairs</em> (LC 137 needs mod-3 counting)</td></tr>
+<tr><td><b>3</b></td><td><b>Shift type</b></td><td>Can the value be negative?</td><td><code>&gt;&gt;&gt;</code> for bit patterns, <code>&gt;&gt;</code> only for genuine division by 2 of a signed number</td></tr>
+<tr><td><b>4</b></td><td><b>Width</b></td><td>32 bits, 64, or unbounded?</td><td><code>1L &lt;&lt; i</code> past bit 30. <code>long</code> accumulators for sums that overflow</td></tr>
+<tr><td><b>5</b></td><td><b>Bits as a set</b></td><td>Is <code>n</code> small (&le; 20&ndash;25)?</td><td>Then the state is a mask &rarr; subset enumeration or bitmask DP</td></tr>
+<tr><td><b>6</b></td><td><b>Precomputation</b></td><td>Am I asked for <em>all</em> values 0..n?</td><td>Then it's DP over bits: <code>dp[i] = dp[i &gt;&gt; 1] + (i &amp; 1)</code> &mdash; reuse the smaller answer</td></tr>
+</table>
+
+<div class="box key">
+  <div class="lbl">Recognising a bit problem</div>
+<pre class="tight" style="border-left-color:var(--accent);background:#fff;margin-bottom:0">"every element appears twice except one"          &rarr; XOR everything                LC 136
+"...except one, others appear THREE times"        &rarr; count bits mod 3              LC 137
+"...TWO singles among pairs"                      &rarr; XOR all, split by n &amp; -n      LC 260
+"missing number from 0..n"                        &rarr; XOR indices with values       LC 268
+"count set bits" / "power of two"                 &rarr; n &amp; (n-1)                     LC 191, 231
+"count bits for EVERY number 0..n"                &rarr; DP on bits                    LC 338
+"add / multiply without + or *"                   &rarr; XOR is sum, AND&lt;&lt;1 is carry    LC 371
+"n &lt;= 20, consider all subsets"                   &rarr; bitmask                       LC 78, 698</pre>
+</div>
+</section>
+
+<!-- ============================ 3. QUESTIONS ============================ -->
+<section class="page-break">
+<h2><span class="num">03</span>The Questions</h2>
+
+<h3>3.1 &nbsp;XOR cancellation</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 136 / 268</span> &middot; Single Number &middot; Missing Number</span><span class="tag">EASY &middot; Amazon, Google, Bloomberg, Microsoft &middot; O(n) / O(1)</span></div>
+  <div class="body">
+<pre><span class="c">// 136: pairs cancel, the loner survives.</span>
+<span class="k">int</span> singleNumber(<span class="k">int</span>[] a) {
+    <span class="k">int</span> x = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">int</span> v : a) x ^= v;
+    <span class="k">return</span> x;
+}
+<span class="c">// 268: XOR every INDEX and every VALUE. Each present number appears once as a</span>
+<span class="c">//      value and once as an index, so it cancels; the missing one is left.</span>
+<span class="k">int</span> missingNumber(<span class="k">int</span>[] a) {
+    <span class="k">int</span> x = a.length;                      <span class="c">// index n has no array slot</span>
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; a.length; i++) x ^= i ^ a[i];
+    <span class="k">return</span> x;
+}</pre>
+    <p class="g"><b>Gotcha (268):</b> seed with <code>a.length</code>, because indices run <code>0..n-1</code> while values run <code>0..n</code>. <b>Alternative:</b> the Gauss sum <code>n(n+1)/2 - actualSum</code> &mdash; equally valid, but it can overflow for large <code>n</code> where XOR cannot. <b>Say that trade-off;</b> it's why the interviewer asks for two approaches.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 137 / 260</span> &middot; Single Number II &amp; III</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; where plain XOR stops working</span></div>
+  <div class="body">
+<pre><span class="c">// 137 - everything appears THREE times except one. XOR cancels pairs, not triples.</span>
+<span class="c">//   Simple, explainable answer: count each bit position mod 3.</span>
+<span class="k">int</span> res = <span class="s">0</span>;
+<span class="k">for</span> (<span class="k">int</span> b = <span class="s">0</span>; b &lt; <span class="s">32</span>; b++) {
+    <span class="k">int</span> count = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">int</span> v : a) count += (v &gt;&gt; b) &amp; <span class="s">1</span>;
+    <span class="k">if</span> (count % <span class="s">3</span> != <span class="s">0</span>) res |= (<span class="s">1</span> &lt;&lt; b);       <span class="c">// the loner contributed this bit</span>
+}
+
+<span class="c">// 260 - TWO singles among pairs.</span>
+<span class="c">//   1. XOR everything -&gt; you get  a ^ b  (the two loners combined)</span>
+<span class="c">//   2. Any set bit in it is a position where a and b DIFFER -- take the lowest:</span>
+<span class="k">int</span> diff = xorAll &amp; -xorAll;
+<span class="c">//   3. Partition the array by that bit and XOR each group separately.</span>
+<span class="k">for</span> (<span class="k">int</span> v : a) { <span class="k">if</span> ((v &amp; diff) != <span class="s">0</span>) x ^= v; <span class="k">else</span> y ^= v; }</pre>
+    <p class="g"><b>Why 260 is the best XOR problem:</b> it uses both tricks together &mdash; XOR to collapse the pairs, then <code>n &amp; -n</code> to find a bit that separates the two survivors. Every duplicate pair lands in the same partition and cancels there. <b>Gotcha (137):</b> the mod-3 bit count is O(32n) but trivially explainable; the two-variable <code>ones</code>/<code>twos</code> state machine is slicker but hard to justify live &mdash; prefer the explainable one unless asked.</p>
+  </div>
+</div>
+
+<h3>3.2 &nbsp;Counting bits</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 191 / 231 / 338</span> &middot; Number of 1 Bits &middot; Power of Two &middot; Counting Bits</span><span class="tag">EASY &middot; Amazon, Apple, Microsoft, Google</span></div>
+  <div class="body">
+<pre><span class="c">// 191: clear the lowest set bit repeatedly -- O(number of set bits).</span>
+<span class="k">int</span> hammingWeight(<span class="k">int</span> n) {
+    <span class="k">int</span> count = <span class="s">0</span>;
+    <span class="k">while</span> (n != <span class="s">0</span>) { n &amp;= n - <span class="s">1</span>; count++; }
+    <span class="k">return</span> count;
+}
+<span class="c">// 231: a power of two has EXACTLY one set bit.</span>
+<span class="k">boolean</span> isPowerOfTwo(<span class="k">int</span> n) { <span class="k">return</span> n &gt; <span class="s">0</span> &amp;&amp; (n &amp; (n - <span class="s">1</span>)) == <span class="s">0</span>; }
+
+<span class="c">// 338: bits for EVERY number 0..n -- knob 6, reuse the smaller answer.</span>
+<span class="k">int</span>[] countBits(<span class="k">int</span> n) {
+    <span class="k">int</span>[] dp = <span class="k">new</span> <span class="k">int</span>[n + <span class="s">1</span>];
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">1</span>; i &lt;= n; i++)
+        dp[i] = <span class="hl">dp[i &gt;&gt; <span class="s">1</span>] + (i &amp; <span class="s">1</span>)</span>;         <span class="c">// i without its last bit, plus that bit</span>
+    <span class="k">return</span> dp;
+}</pre>
+    <p class="g"><b>Gotcha (191):</b> a naive <code>while (n != 0) { count += n &amp; 1; n &gt;&gt;= 1; }</code> <b>loops forever on negative input</b> because <code>&gt;&gt;</code> sign-extends. Use <code>&gt;&gt;&gt;</code>, or the <code>n &amp; (n-1)</code> form which sidesteps it entirely. <b>Gotcha (231):</b> the <code>n &gt; 0</code> guard &mdash; without it, 0 and <code>Integer.MIN_VALUE</code> both pass. <b>Say for 338:</b> &ldquo;<code>dp[i&gt;&gt;1]</code> is <code>i</code> with its last bit dropped, which I've already computed &mdash; O(n) instead of O(n log n). An alternative is <code>dp[i] = dp[i &amp; (i-1)] + 1</code>.&rdquo;</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 190 / 461</span> &middot; Reverse Bits &middot; Hamming Distance</span><span class="tag">EASY &middot; Amazon, Apple &middot; O(32)</span></div>
+  <div class="body">
+<pre><span class="c">// 190: pull bits off the bottom of n, push them onto the bottom of res while</span>
+<span class="c">//      shifting res left -- res ends up mirrored. ALWAYS 32 iterations.</span>
+<span class="k">int</span> reverseBits(<span class="k">int</span> n) {
+    <span class="k">int</span> res = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; <span class="s">32</span>; i++) {
+        res = (res &lt;&lt; <span class="s">1</span>) | (n &amp; <span class="s">1</span>);
+        n <span class="hl">&gt;&gt;&gt;=</span> <span class="s">1</span>;                            <span class="c">// LOGICAL shift - n may be negative</span>
+    }
+    <span class="k">return</span> res;
+}
+<span class="c">// 461: differing bits = set bits of the XOR.</span>
+<span class="k">int</span> hammingDistance(<span class="k">int</span> x, <span class="k">int</span> y) { <span class="k">return</span> Integer.bitCount(x ^ y); }</pre>
+    <p class="g"><b>Gotcha (190):</b> the loop must run exactly 32 times, not &ldquo;until <code>n</code> is zero&rdquo; &mdash; leading zeros are significant in a bit <em>reversal</em>, and stopping early leaves the result under-shifted. <b>And <code>&gt;&gt;&gt;=</code>, not <code>&gt;&gt;=</code>.</b> <b>Follow-up:</b> &ldquo;if this is called millions of times?&rdquo; &rarr; cache reversals of each byte in a 256-entry table and combine four lookups.</p>
+  </div>
+</div>
+
+<h3>3.3 &nbsp;Arithmetic without arithmetic</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 371</span> &middot; Sum of Two Integers</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; O(32)</span></div>
+  <div class="body">
+    <div class="knobs"><b>XOR is addition without carry &nbsp;|&nbsp; AND&lt;&lt;1 is the carry</b> &mdash; loop until the carry is empty</div>
+<pre><span class="k">int</span> getSum(<span class="k">int</span> a, <span class="k">int</span> b) {
+    <span class="k">while</span> (b != <span class="s">0</span>) {
+        <span class="k">int</span> carry = (a &amp; b) &lt;&lt; <span class="s">1</span>;      <span class="c">// both bits set -&gt; carry into the next column</span>
+        a = a ^ b;                     <span class="c">// sum ignoring carries</span>
+        b = carry;                     <span class="c">// now add the carry in</span>
+    }
+    <span class="k">return</span> a;
+}</pre>
+    <p class="g"><b>The derivation:</b> in one column, <code>1+1 = 10</code> &mdash; the result bit is <code>0</code> (that's XOR) and a <code>1</code> moves left (that's AND shifted). Repeat until nothing carries. <b>It terminates</b> because each round pushes carries strictly leftward, so within 32 iterations <code>b</code> becomes 0. <b>Gotcha:</b> in Java this works for negatives for free thanks to two's complement; in Python you'd need explicit masking, which is worth mentioning if they ask about other languages. <b>Subtraction:</b> <code>a - b == getSum(a, ~b + 1)</code>.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 201 / 78</span> &middot; Bitwise AND of Numbers Range &middot; Subsets via bitmask</span><span class="tag">MEDIUM &middot; Amazon, Google</span></div>
+  <div class="body">
+<pre><span class="c">// 201: the AND over [left, right] is their COMMON BINARY PREFIX, zero-padded.</span>
+<span class="c">//   Any bit that changes anywhere in the range is 0 in some number, so it dies.</span>
+<span class="k">int</span> rangeBitwiseAnd(<span class="k">int</span> left, <span class="k">int</span> right) {
+    <span class="k">int</span> shift = <span class="s">0</span>;
+    <span class="k">while</span> (left &lt; right) { left &gt;&gt;= <span class="s">1</span>; right &gt;&gt;= <span class="s">1</span>; shift++; }   <span class="c">// find the prefix</span>
+    <span class="k">return</span> left &lt;&lt; shift;
+}
+
+<span class="c">// 78 Subsets, iteratively (Vol I offers the backtracking version):</span>
+<span class="k">for</span> (<span class="k">int</span> mask = <span class="s">0</span>; mask &lt; (<span class="s">1</span> &lt;&lt; n); mask++) {
+    List&lt;Integer&gt; sub = <span class="k">new</span> ArrayList&lt;&gt;();
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; n; i++) <span class="k">if</span> ((mask &gt;&gt; i &amp; <span class="s">1</span>) == <span class="s">1</span>) sub.add(nums[i]);
+    res.add(sub);
+}</pre>
+    <p class="g"><b>The insight in 201:</b> don't iterate the range &mdash; it can hold billions of numbers. Any bit position that flips somewhere in <code>[left, right]</code> must be 0 in at least one of them, so only the shared high prefix survives. <b>Equivalent one-liner:</b> <code>while (right &gt; left) right &amp;= right - 1;</code> then return <code>right</code>. <b>For 78:</b> mention the bitmask form as the iterative alternative &mdash; it also gives you subsets in a deterministic order.</p>
+  </div>
+</div>
+</section>
+
+<!-- ============================ 4. REFERENCE ============================ -->
+<section class="page-break">
+<h2><span class="num">04</span>Reference</h2>
+
+<h3>Cheat sheet</h3>
+<table class="mono-t">
+<tr><th style="width:34%">Expression</th><th style="width:66%">Meaning</th></tr>
+<tr><td>(n &gt;&gt; i) &amp; 1</td><td>value of bit <code>i</code></td></tr>
+<tr><td>n | (1 &lt;&lt; i)</td><td>set bit <code>i</code></td></tr>
+<tr><td>n &amp; ~(1 &lt;&lt; i)</td><td>clear bit <code>i</code></td></tr>
+<tr><td>n ^ (1 &lt;&lt; i)</td><td>toggle bit <code>i</code></td></tr>
+<tr><td>n &amp; (n - 1)</td><td>clear the lowest set bit &mdash; loop to count bits</td></tr>
+<tr><td>n &amp; -n</td><td>isolate the lowest set bit</td></tr>
+<tr><td>n &amp; (n - 1) == 0</td><td>power of two (with <code>n &gt; 0</code>)</td></tr>
+<tr><td>(1 &lt;&lt; n) - 1</td><td>n low bits set &mdash; the &ldquo;full set&rdquo; mask</td></tr>
+<tr><td>x ^ y</td><td>bits where they differ; <code>bitCount</code> = Hamming distance</td></tr>
+<tr><td>a ^ b ^ b == a</td><td>XOR is its own inverse &mdash; swap without a temp</td></tr>
+<tr><td>n &gt;&gt; 1</td><td>divide by 2, <b>rounding toward &minus;&infin;</b> for negatives</td></tr>
+<tr><td>n &gt;&gt;&gt; 1</td><td>logical shift &mdash; use this for bit patterns</td></tr>
+<tr><td>Integer.bitCount / highestOneBit / numberOfTrailingZeros</td><td>built-ins &mdash; say you know them, then implement by hand if asked</td></tr>
+</table>
+
+<h3>Java traps</h3>
+<table>
+<tr><th style="width:34%">Trap</th><th style="width:66%">What happens</th></tr>
+<tr><td><code>&gt;&gt;</code> on a negative</td><td>Sign-extends &rarr; <code>while (n != 0)</code> never terminates</td></tr>
+<tr><td><code>1 &lt;&lt; 31</code></td><td>Is <code>Integer.MIN_VALUE</code>. Use <code>1L &lt;&lt; 31</code> for the positive value</td></tr>
+<tr><td><code>x &lt;&lt; 32</code></td><td>Shift count is mod 32 &rarr; returns <code>x</code> unchanged, silently</td></tr>
+<tr><td>No unsigned int</td><td><code>Integer.toUnsignedLong(n)</code>, or work in <code>long</code></td></tr>
+<tr><td><code>Math.abs(Integer.MIN_VALUE)</code></td><td>Returns <code>MIN_VALUE</code> &mdash; there is no positive counterpart</td></tr>
+<tr><td>Operator precedence</td><td><code>&amp;</code> binds looser than <code>==</code>. Write <code>(n &amp; 1) == 0</code>, always parenthesised</td></tr>
+</table>
+
+<h3>Top bugs</h3>
+<table>
+<tr><th style="width:38%">Bug</th><th style="width:62%">Symptom &amp; fix</th></tr>
+<tr><td><code>&gt;&gt;</code> where <code>&gt;&gt;&gt;</code> is needed</td><td>Infinite loop on negative input (LC 190, 191)</td></tr>
+<tr><td>Stopping bit reversal early</td><td>Leading zeros matter &mdash; always loop 32 times</td></tr>
+<tr><td>Missing the <code>n &gt; 0</code> guard for power-of-two</td><td>0 and <code>MIN_VALUE</code> falsely accepted</td></tr>
+<tr><td>Missing parentheses around <code>&amp;</code></td><td><code>n &amp; 1 == 0</code> parses as <code>n &amp; (1 == 0)</code> &mdash; a compile error, or worse in C</td></tr>
+<tr><td>XOR on triples (LC 137)</td><td>XOR cancels pairs only. Count bits mod 3</td></tr>
+<tr><td>Forgetting the <code>a.length</code> seed (LC 268)</td><td>Indices are <code>0..n-1</code> but values are <code>0..n</code></td></tr>
+<tr><td>Iterating the range in LC 201</td><td>Times out. Compute the common prefix instead</td></tr>
+<tr><td><code>1 &lt;&lt; i</code> for <code>i &ge; 31</code></td><td>Overflow. Use <code>1L &lt;&lt; i</code></td></tr>
+<tr><td>Gauss sum overflow in LC 268</td><td><code>n(n+1)/2</code> overflows <code>int</code> for large n. XOR doesn't</td></tr>
+</table>
+
+<div class="box key">
+  <div class="lbl">A 45-second opening for any bit problem</div>
+  <ol style="margin-bottom:0">
+    <li><b>State the property you'll exploit.</b> &ldquo;XOR cancels pairs, so everything duplicated vanishes.&rdquo;</li>
+    <li><b>Name the primitive.</b> &ldquo;I'll clear the lowest set bit with <code>n &amp; (n-1)</code>.&rdquo;</li>
+    <li><b>Flag signedness up front.</b> &ldquo;Values can be negative, so <code>&gt;&gt;&gt;</code>, not <code>&gt;&gt;</code>.&rdquo;</li>
+    <li><b>Give the complexity in bits.</b> &ldquo;O(32), so effectively O(1).&rdquo;</li>
+    <li><b>Mention the built-in and then avoid it.</b> &ldquo;<code>Integer.bitCount</code> does this &mdash; I'll write it out since that's the exercise.&rdquo;</li>
+    <li><b>Test 0, 1, &minus;1 and <code>MIN_VALUE</code></b> aloud. Those four catch nearly every bug in this volume.</li>
+  </ol>
+</div>
+
+<h3>Practice ladder</h3>
+<table>
+<tr><th style="width:10%">Session</th><th style="width:46%">Problems</th><th style="width:44%">What you're drilling</th></tr>
+<tr><td><b>1</b></td><td>191 &rarr; 231 &rarr; 461</td><td>The six primitives; <code>n &amp; (n-1)</code></td></tr>
+<tr><td><b>2</b></td><td>136 &rarr; 268 &rarr; 389</td><td>XOR cancellation and its two framings</td></tr>
+<tr><td><b>3</b></td><td>338 &rarr; 190</td><td>DP over bits; fixed-width loops and <code>&gt;&gt;&gt;</code></td></tr>
+<tr><td><b>4</b></td><td>137 &rarr; 260</td><td>Where XOR fails; <code>n &amp; -n</code> as a partitioner</td></tr>
+<tr><td><b>5</b></td><td>371 &rarr; 201</td><td>Arithmetic from logic; common-prefix reasoning</td></tr>
+<tr><td><b>6</b></td><td>78 &rarr; 698 (Vol I)</td><td>Bitmasks as sets; bitmask DP state</td></tr>
+</table>
+
+<div class="box win">
+  <div class="lbl">You own this pattern when you can</div>
+  <ul style="margin-bottom:0">
+    <li>Explain <em>why</em> <code>n &amp; (n-1)</code> and <code>n &amp; -n</code> work, not just what they do.</li>
+    <li>Say instantly when XOR stops working (triples) and what replaces it.</li>
+    <li>Reach for <code>&gt;&gt;&gt;</code> without being reminded that Java's <code>int</code> is signed.</li>
+    <li>See <code>n &le; 20</code> and think &ldquo;the state is a bitmask&rdquo;.</li>
+    <li>Solve LC 260 by combining both tricks, and explain the partition.</li>
+  </ul>
+</div>
+
+<p class="foot">DSA Pattern Playbook Vol. XIV &middot; Bit Manipulation &middot; LC 78, 136, 137, 190, 191, 201, 231, 260, 268, 338, 371, 389, 461</p>
+</section>
+
+</body>
+</html>

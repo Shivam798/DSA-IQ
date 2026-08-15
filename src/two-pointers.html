@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Two Pointers — Three Configurations, One Question</title>
+<link rel="stylesheet" href="playbook.css">
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover">
+  <div class="kicker">DSA Pattern Playbook &middot; Volume VI</div>
+  <h1>Two Pointers</h1>
+  <div class="rule"></div>
+  <div class="sub">Three pointer configurations cover the whole pattern. The interview is always the same question: which pointer moves, and how do you know you lost nothing?</div>
+
+  <div class="toc">
+    <div class="row"><div class="n">01</div><div class="t">The Template</div><div class="d">Converging, fast/slow and read/write &mdash; plus the Trapping Rain Water ladder from O(n&sup2;) to O(1) space.</div></div>
+    <div class="row"><div class="n">02</div><div class="t">The Knobs</div><div class="d">Six switches, and the one that actually matters: the rule that decides which pointer advances.</div></div>
+    <div class="row"><div class="n">03</div><div class="t">The Questions</div><div class="d">Sorted-pair search, the k-sum family, container/water problems, and in-place rewriting.</div></div>
+    <div class="row"><div class="n">04</div><div class="t">Reference</div><div class="d">Complexity, top bugs, a narration script, a practice ladder.</div></div>
+  </div>
+
+  <div class="meta">Java &nbsp;&middot;&nbsp; Sliding window is the close cousin &mdash; Vol VII. Fast/slow on lists is Vol XII.</div>
+</section>
+
+<!-- ============================ 1. TEMPLATE ============================ -->
+<section class="page-break">
+<h2><span class="num">01</span>The Template</h2>
+
+<p class="lead">Two pointers replaces a nested loop by making <b>one scan do the work of two</b>. That only works if, at every step, you can prove that the option you're discarding could never have been the answer. <b>Say that proof out loud</b> &mdash; it is the entire grading criterion for this pattern.</p>
+
+<h3>Configuration A &mdash; converging (from both ends)</h3>
+<p>Needs a <b>sorted array</b> or another monotone property. Each step eliminates one candidate permanently.</p>
+<pre><span class="k">int</span> l = <span class="s">0</span>, r = a.length - <span class="s">1</span>;
+<span class="k">while</span> (l &lt; r) {
+    <span class="k">int</span> sum = a[l] + a[r];
+    <span class="k">if</span> (sum == target) <span class="k">return</span> <span class="k">new</span> <span class="k">int</span>[]{l, r};
+    <span class="k">if</span> (sum &lt; target) l++;          <span class="c">// too small: a[l] is the smallest left, so it</span>
+    <span class="k">else</span>              r--;          <span class="c">// can never help -&gt; discard it. Symmetric on r.</span>
+}</pre>
+<p style="font-size:8.8pt"><b>The discard argument:</b> if <code>a[l] + a[r] &lt; target</code>, then <code>a[l]</code> paired with <em>anything</em> still available (all &le; <code>a[r]</code>) is also too small. So <code>a[l]</code> is dead and moving <code>l</code> loses nothing. That is the proof template &mdash; reuse it for every converging problem.</p>
+
+<h3>Configuration B &mdash; fast / slow (same direction)</h3>
+<pre><span class="c">// Cycle detection, midpoint, nth-from-end. Detailed treatment in Vol XII.</span>
+<span class="k">while</span> (fast != <span class="k">null</span> &amp;&amp; fast.next != <span class="k">null</span>) {
+    slow = slow.next;            <span class="c">// 1 step</span>
+    fast = fast.next.next;       <span class="c">// 2 steps -&gt; slow lands on the middle</span>
+    <span class="k">if</span> (slow == fast) { <span class="c">/* cycle */</span> }
+}
+<span class="c">// The GAP variant: advance fast by k first, then move both -- slow ends k from the end.</span></pre>
+
+<h3>Configuration C &mdash; read / write (in-place rewriting)</h3>
+<pre><span class="c">// `write` is where the next kept element goes; `read` scans everything.</span>
+<span class="k">int</span> write = <span class="s">0</span>;
+<span class="k">for</span> (<span class="k">int</span> read = <span class="s">0</span>; read &lt; a.length; read++)
+    <span class="k">if</span> (keep(a[read])) a[write++] = a[read];
+<span class="k">return</span> write;                        <span class="c">// the new length</span></pre>
+<p style="font-size:8.8pt">This is how every &ldquo;remove X in place, return the new length&rdquo; problem works (LC 26, 27, 283). <code>write &le; read</code> always holds, so you never clobber unread data.</p>
+
+<h3 class="page-break">The ladder, worked: Trapping Rain Water (LC 42)</h3>
+<p>The cleanest demonstration in the whole playbook of climbing brute force &rarr; precompute &rarr; two pointers. Present all three.</p>
+
+<div class="step">
+  <div class="sh"><span class="sn">RUNG 1</span> Brute force <span class="cx">O(n&sup2;) time &middot; O(1) space</span></div>
+  <p style="font-size:8.8pt;margin-bottom:0">Water above bar <code>i</code> is <code>min(maxLeft(i), maxRight(i)) - height[i]</code>. Scanning both directions per bar gives O(n&sup2;). <b>State the formula first</b> &mdash; both faster solutions are just cheaper ways to evaluate it.</p>
+</div>
+
+<div class="step">
+  <div class="sh"><span class="sn">RUNG 2</span> Precompute the two max arrays <span class="cx">O(n) time &middot; O(n) space</span></div>
+<pre><span class="k">int</span>[] leftMax = <span class="k">new</span> <span class="k">int</span>[n], rightMax = <span class="k">new</span> <span class="k">int</span>[n];
+leftMax[<span class="s">0</span>] = h[<span class="s">0</span>];
+<span class="k">for</span> (<span class="k">int</span> i = <span class="s">1</span>; i &lt; n; i++)  leftMax[i]  = Math.max(leftMax[i - <span class="s">1</span>], h[i]);
+rightMax[n - <span class="s">1</span>] = h[n - <span class="s">1</span>];
+<span class="k">for</span> (<span class="k">int</span> i = n - <span class="s">2</span>; i &gt;= <span class="s">0</span>; i--) rightMax[i] = Math.max(rightMax[i + <span class="s">1</span>], h[i]);
+<span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; n; i++) total += Math.min(leftMax[i], rightMax[i]) - h[i];</pre>
+  <p style="font-size:8.6pt;margin-bottom:0">Same formula, each max computed once. <b>Then ask:</b> &ldquo;do I actually need both full arrays at once?&rdquo;</p>
+</div>
+
+<div class="step final">
+  <div class="sh"><span class="sn">RUNG 3</span> Two pointers <span class="cx">O(n) time &middot; O(1) space</span></div>
+<pre><span class="k">int</span> trap(<span class="k">int</span>[] h) {
+    <span class="k">int</span> l = <span class="s">0</span>, r = h.length - <span class="s">1</span>, leftMax = <span class="s">0</span>, rightMax = <span class="s">0</span>, total = <span class="s">0</span>;
+    <span class="k">while</span> (l &lt; r) {
+        <span class="k">if</span> (h[l] &lt; h[r]) {                    <span class="c">// the LEFT side is the binding constraint</span>
+            leftMax = Math.max(leftMax, h[l]);
+            total += leftMax - h[l];          <span class="c">// safe: some bar &gt;= h[l] exists on the right</span>
+            l++;
+        } <span class="k">else</span> {
+            rightMax = Math.max(rightMax, h[r]);
+            total += rightMax - h[r];
+            r--;
+        }
+    }
+    <span class="k">return</span> total;
+}</pre>
+  <p style="font-size:8.6pt;margin-bottom:0"><b>The proof, which is the answer:</b> when <code>h[l] &lt; h[r]</code>, whatever the true <code>rightMax</code> is, it is at least <code>h[r] &gt; h[l]</code>. So <code>min(leftMax, rightMax)</code> is decided entirely by <code>leftMax</code>, and you can commit to the left bar's water without ever knowing the right maximum. <b>You only need the max of the side you're moving.</b></p>
+</div>
+
+<div class="box key">
+  <div class="lbl">Why show all three rungs</div>
+  <p style="margin-bottom:0">Rung 3 looks like a magic trick if you present it cold, and interviewers routinely assume it was memorised. Arriving via rungs 1 and 2 proves you can <em>derive</em> it &mdash; and if you run out of time at rung 2, you still have a correct O(n) solution on the board. <b>The same three-rung shape applies to LC 11, LC 121 and LC 238.</b></p>
+</div>
+</section>
+
+<!-- ============================ 2. KNOBS ============================ -->
+<section class="page-break">
+<h2><span class="num">02</span>The Knobs</h2>
+
+<table>
+<tr><th style="width:5%">#</th><th style="width:19%">Knob</th><th style="width:30%">Question it answers</th><th style="width:46%">What it controls</th></tr>
+<tr><td><b>1</b></td><td><b>Configuration</b></td><td>Where do the pointers start?</td><td>Opposite ends &rarr; converging &middot; same end, different speeds &rarr; fast/slow &middot; same end, one writes &rarr; read/write</td></tr>
+<tr><td><b>2</b></td><td><b>Is it sorted?</b></td><td>Do I have a monotone property?</td><td>Converging needs sorted input (or a monotone quantity like width in LC 11). If not sorted, <b>sort first</b> &mdash; O(n log n) is usually still a win</td></tr>
+<tr><td><b>3</b></td><td><b>The move rule</b></td><td>Which pointer advances, and why?</td><td><b>The crux.</b> Move the one whose current value cannot possibly be part of a better answer. Every problem here differs only in this rule</td></tr>
+<tr><td><b>4</b></td><td><b>Duplicates</b></td><td>Must results be unique?</td><td>Yes &rarr; skip equal neighbours after recording a hit: <code>while (l &lt; r &amp;&amp; a[l] == a[l+1]) l++;</code></td></tr>
+<tr><td><b>5</b></td><td><b>In-place output</b></td><td>Am I rewriting the array?</td><td><code>write</code> lags <code>read</code>; return <code>write</code> as the new length. Never shift elements &mdash; that's O(n&sup2;)</td></tr>
+<tr><td><b>6</b></td><td><b>The invariant</b></td><td>What is true about <code>[l, r]</code>?</td><td>&ldquo;the answer, if it exists, lies inside <code>[l, r]</code>&rdquo;. State it before the loop and check it survives every branch</td></tr>
+</table>
+
+<div class="box key">
+  <div class="lbl">Knob 3, the move rules you should be able to recite</div>
+<table style="margin:5px 0 0">
+<tr><th style="width:26%">Problem</th><th style="width:32%">Move rule</th><th style="width:42%">Why nothing is lost</th></tr>
+<tr><td>LC 167 Two Sum II</td><td><code>sum &lt; target</code> &rarr; <code>l++</code>, else <code>r--</code></td><td><code>a[l]</code> is the smallest left; if it's too small with the biggest partner, it's dead</td></tr>
+<tr><td>LC 11 Container</td><td>move the <b>shorter</b> wall inward</td><td>Width shrinks either way; keeping the shorter wall caps the area, so only moving it can help</td></tr>
+<tr><td>LC 42 Trapping Rain</td><td>move the side with the <b>smaller</b> bar</td><td>That side's max is the binding constraint (proof in &sect;1)</td></tr>
+<tr><td>LC 125 Palindrome</td><td>advance past non-alphanumerics, then both</td><td>Mismatch = immediate false; match = both ends are settled</td></tr>
+<tr><td>LC 75 Sort Colors</td><td>0 &rarr; swap to front, 2 &rarr; swap to back</td><td>Three-way partition; the middle region is the unknown zone</td></tr>
+</table>
+</div>
+
+<div class="box trap">
+  <div class="lbl">The one bug that hits everyone: LC 11 vs LC 42</div>
+  <p style="margin-bottom:0">Both move &ldquo;the smaller side&rdquo;, but for <em>different reasons</em> and with different bodies. In <b>Container With Most Water</b> the area is <code>min(h[l], h[r]) * (r - l)</code> and you take the max. In <b>Trapping Rain Water</b> you accumulate per-bar water using a running max. Mixing them &mdash; using <code>min(h[l],h[r])</code> inside trap, or a running max inside container &mdash; produces plausible wrong answers. Keep the two bodies distinct in your head.</p>
+</div>
+</section>
+
+<!-- ============================ 3. QUESTIONS ============================ -->
+<section class="page-break">
+<h2><span class="num">03</span>The Questions</h2>
+
+<h3>3.1 &nbsp;Converging on a sorted array</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 167</span> &middot; Two Sum II (sorted)</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; O(n) / O(1)</span></div>
+  <div class="body">
+    <div class="knobs"><b>config</b> converging &nbsp;|&nbsp; <b>rule</b> sum too small &rarr; <code>l++</code>, too big &rarr; <code>r--</code></div>
+<pre><span class="k">int</span>[] twoSum(<span class="k">int</span>[] a, <span class="k">int</span> target) {
+    <span class="k">int</span> l = <span class="s">0</span>, r = a.length - <span class="s">1</span>;
+    <span class="k">while</span> (l &lt; r) {
+        <span class="k">int</span> sum = a[l] + a[r];
+        <span class="k">if</span> (sum == target) <span class="k">return</span> <span class="k">new</span> <span class="k">int</span>[]{l + <span class="s">1</span>, r + <span class="s">1</span>};   <span class="c">// 1-indexed!</span>
+        <span class="k">if</span> (sum &lt; target) l++; <span class="k">else</span> r--;
+    }
+    <span class="k">return</span> <span class="k">new</span> <span class="k">int</span>[<span class="s">0</span>];
+}</pre>
+    <p class="g"><b>Gotcha:</b> the problem returns <b>1-indexed</b> positions. <b>Say:</b> &ldquo;sorted input means I don't need the hash map from LC 1 &mdash; O(1) space instead of O(n).&rdquo; That contrast is why this problem is asked right after Two Sum.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 15</span> &middot; 3Sum</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft, Adobe &middot; O(n&sup2;) / O(1)</span></div>
+  <div class="body">
+    <div class="knobs"><b>fix one, two-point the rest</b> &nbsp;|&nbsp; <b>knob 4</b> dedup at both levels &nbsp;|&nbsp; sort first</div>
+<pre>List&lt;List&lt;Integer&gt;&gt; threeSum(<span class="k">int</span>[] a) {
+    Arrays.sort(a);
+    List&lt;List&lt;Integer&gt;&gt; res = <span class="k">new</span> ArrayList&lt;&gt;();
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; a.length - <span class="s">2</span>; i++) {
+        <span class="k">if</span> (a[i] &gt; <span class="s">0</span>) <span class="k">break</span>;                          <span class="c">// sorted: no triple can sum to 0</span>
+        <span class="hl"><span class="k">if</span> (i &gt; <span class="s">0</span> &amp;&amp; a[i] == a[i - <span class="s">1</span>]) <span class="k">continue</span>;</span>       <span class="c">// dedup the FIXED element</span>
+        <span class="k">int</span> l = i + <span class="s">1</span>, r = a.length - <span class="s">1</span>;
+        <span class="k">while</span> (l &lt; r) {
+            <span class="k">int</span> sum = a[i] + a[l] + a[r];
+            <span class="k">if</span> (sum &lt; <span class="s">0</span>) l++;
+            <span class="k">else</span> <span class="k">if</span> (sum &gt; <span class="s">0</span>) r--;
+            <span class="k">else</span> {
+                res.add(Arrays.asList(a[i], a[l], a[r]));
+                <span class="hl"><span class="k">while</span> (l &lt; r &amp;&amp; a[l] == a[l + <span class="s">1</span>]) l++;</span>    <span class="c">// dedup the PAIR</span>
+                <span class="hl"><span class="k">while</span> (l &lt; r &amp;&amp; a[r] == a[r - <span class="s">1</span>]) r--;</span>
+                l++;  r--;
+            }
+        }
+    }
+    <span class="k">return</span> res;
+}</pre>
+    <p class="g"><b>Gotcha &mdash; there are THREE dedups</b> and missing any one gives duplicate triples: the fixed element (<code>i &gt; 0 &amp;&amp; a[i]==a[i-1]</code>, exactly the guard from Vol I), then <code>l</code> and <code>r</code> after recording a hit. <b>Note the shape:</b> fix one element and reduce to the 2-sum case &mdash; that generalises to <b>LC 18 4Sum</b> (fix two, two-point the rest, O(n&sup3;)) and to k-sum by recursion. <b>LC 16 3Sum Closest</b> is the same loop tracking the minimum <code>|sum - target|</code> with no dedup needed.</p>
+  </div>
+</div>
+
+<h3>3.2 &nbsp;Converging on a monotone quantity</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 11</span> &middot; Container With Most Water</span><span class="tag">MEDIUM &middot; Amazon, Meta, Bloomberg, Google &middot; O(n) / O(1)</span></div>
+  <div class="body">
+    <div class="knobs"><b>not sorted</b> &mdash; the monotone quantity is the <em>width</em>, which only shrinks &nbsp;|&nbsp; <b>rule</b> move the shorter wall</div>
+<pre><span class="k">int</span> maxArea(<span class="k">int</span>[] h) {
+    <span class="k">int</span> l = <span class="s">0</span>, r = h.length - <span class="s">1</span>, best = <span class="s">0</span>;
+    <span class="k">while</span> (l &lt; r) {
+        best = Math.max(best, Math.min(h[l], h[r]) * (r - l));
+        <span class="k">if</span> (h[l] &lt; h[r]) l++; <span class="k">else</span> r--;         <span class="c">// always move the SHORTER wall</span>
+    }
+    <span class="k">return</span> best;
+}</pre>
+    <p class="g"><b>The proof to give:</b> &ldquo;width shrinks no matter which pointer I move. If I move the taller wall, the height is still capped by the shorter one, so the area can only get worse &mdash; that move is provably useless. Moving the shorter wall is the only one that can ever improve things, so I discard it and lose nothing.&rdquo; Say this; the code is four lines and the argument is what's being marked.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 42</span> &middot; Trapping Rain Water</span><span class="tag">HARD &middot; Amazon, Google, Goldman, Apple &middot; full ladder in &sect;1</span></div>
+  <div class="body">
+    <p class="g" style="margin-bottom:0"><b>Present all three rungs.</b> <b>A fourth approach worth naming:</b> a monotonic decreasing stack (Vol IX) fills water horizontally, layer by layer, in O(n)/O(n) &mdash; the same machinery as Largest Rectangle in Histogram. Mentioning that this problem has both a two-pointer and a monotonic-stack solution, and saying which you'd pick and why (two pointers: O(1) space), is a senior-level answer.</p>
+  </div>
+</div>
+
+<h3>3.3 &nbsp;In-place rewriting</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 75</span> &middot; Sort Colors (Dutch National Flag)</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Meta &middot; one pass, O(1)</span></div>
+  <div class="body">
+    <div class="knobs"><b>three pointers</b> &mdash; <code>low</code>, <code>mid</code>, <code>high</code> &nbsp;|&nbsp; <b>invariant</b> is the whole problem</div>
+<pre><span class="c">// INVARIANT:  [0, low)  all 0s   |  [low, mid)  all 1s</span>
+<span class="c">//             [mid, high]  UNKNOWN  |  (high, n)  all 2s</span>
+<span class="k">void</span> sortColors(<span class="k">int</span>[] a) {
+    <span class="k">int</span> low = <span class="s">0</span>, mid = <span class="s">0</span>, high = a.length - <span class="s">1</span>;
+    <span class="k">while</span> (mid &lt;= high) {
+        <span class="k">if</span> (a[mid] == <span class="s">0</span>)      { swap(a, low++, mid++); }   <span class="c">// swapped-in value is a 1</span>
+        <span class="k">else</span> <span class="k">if</span> (a[mid] == <span class="s">1</span>) { mid++; }
+        <span class="k">else</span>                 { swap(a, mid, high--); }     <span class="c">// do NOT advance mid</span>
+    }
+}</pre>
+    <p class="g"><b>Gotcha &mdash; the asymmetry:</b> after swapping with <code>low</code> you may advance <code>mid</code>, because the value coming back from <code>low</code> is already known to be a 1. After swapping with <code>high</code> you may <b>not</b>, because the value coming from the right is unexamined. Getting this backwards is the classic bug. <b>Also:</b> the loop is <code>mid &lt;= high</code>, not <code>&lt;</code> &mdash; the last unknown cell must be processed. <b>Follow-up:</b> &ldquo;what if there were k colours?&rdquo; &rarr; counting sort in two passes; Dutch flag is specifically a three-way trick.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 26 / 27 / 283 / 88</span> &middot; Remove Duplicates &middot; Remove Element &middot; Move Zeroes &middot; Merge Sorted Array</span><span class="tag">EASY &middot; Amazon, Meta, Microsoft, Bloomberg</span></div>
+  <div class="body">
+<pre><span class="c">// 26 Remove Duplicates from Sorted Array: keep an element if it differs from the</span>
+<span class="c">//    last one WRITTEN, not from its neighbour.</span>
+<span class="k">int</span> write = <span class="s">1</span>;
+<span class="k">for</span> (<span class="k">int</span> read = <span class="s">1</span>; read &lt; a.length; read++)
+    <span class="k">if</span> (a[read] != a[write - <span class="s">1</span>]) a[write++] = a[read];
+<span class="k">return</span> write;
+
+<span class="c">// 27 Remove Element: keep if a[read] != val.  283 Move Zeroes: keep non-zeros,</span>
+<span class="c">//    then fill the tail with 0. Both are the &sect;1 read/write skeleton verbatim.</span>
+
+<span class="c">// 88 Merge Sorted Array: merge BACKWARDS from the end of nums1, so you never</span>
+<span class="c">//    overwrite an element you still need to read.</span>
+<span class="k">int</span> i = m - <span class="s">1</span>, j = n - <span class="s">1</span>, w = m + n - <span class="s">1</span>;
+<span class="k">while</span> (j &gt;= <span class="s">0</span>) nums1[w--] = (i &gt;= <span class="s">0</span> &amp;&amp; nums1[i] &gt; nums2[j]) ? nums1[i--] : nums2[j--];</pre>
+    <p class="g"><b>Gotcha (88) &mdash; the reason it's asked:</b> merging forwards clobbers unread values of <code>nums1</code>. Filling from the back works because the tail is exactly the free space. <b>The loop condition is <code>j &gt;= 0</code></b>, not <code>i &gt;= 0 || j &gt;= 0</code> &mdash; once <code>nums2</code> is exhausted, the rest of <code>nums1</code> is already in place. <b>Say:</b> &ldquo;write backwards whenever the output shares storage with an input.&rdquo;</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 125 / 977 / 5</span> &middot; Valid Palindrome &middot; Squares of a Sorted Array &middot; Longest Palindromic Substring</span><span class="tag">EASY&ndash;MEDIUM &middot; Meta, Amazon, Microsoft</span></div>
+  <div class="body">
+<pre><span class="c">// 125 Valid Palindrome: converge, skipping non-alphanumerics on both sides.</span>
+<span class="k">while</span> (l &lt; r) {
+    <span class="k">while</span> (l &lt; r &amp;&amp; !Character.isLetterOrDigit(s.charAt(l))) l++;
+    <span class="k">while</span> (l &lt; r &amp;&amp; !Character.isLetterOrDigit(s.charAt(r))) r--;
+    <span class="k">if</span> (Character.toLowerCase(s.charAt(l++)) != Character.toLowerCase(s.charAt(r--)))
+        <span class="k">return</span> <span class="k">false</span>;
+}
+
+<span class="c">// 977 Squares of a Sorted Array: the LARGEST square is at one END (negatives</span>
+<span class="c">//     square big). Converge and fill the output array BACKWARDS. O(n), no sort.</span>
+
+<span class="c">// 5 Longest Palindromic Substring: pointers moving OUTWARD from a centre.</span>
+<span class="c">//     2n-1 centres; expand while the ends match. See Vol II &sect;3.7.</span></pre>
+    <p class="g"><b>Gotcha (125):</b> the inner skip loops need their own <code>l &lt; r</code> guard or a string of all punctuation runs off the end. <b>Gotcha (977):</b> filling forwards requires knowing the smallest first, which is in the middle &mdash; backwards from the largest is the natural direction. <b>Note (5):</b> pointers can also move <em>apart</em>, not only together &mdash; that's still this pattern.</p>
+  </div>
+</div>
+</section>
+
+<!-- ============================ 4. REFERENCE ============================ -->
+<section class="page-break">
+<h2><span class="num">04</span>Reference</h2>
+
+<h3>Complexity</h3>
+<table>
+<tr><th style="width:34%">Shape</th><th style="width:22%">Time</th><th style="width:16%">Space</th><th style="width:28%">Note</th></tr>
+<tr><td>Converging, already sorted</td><td>O(n)</td><td>O(1)</td><td>Each step retires one element</td></tr>
+<tr><td>Converging, must sort first</td><td>O(n log n)</td><td>O(1)&ndash;O(n)</td><td>Sort dominates</td></tr>
+<tr><td>Fix one + two pointers (3Sum)</td><td>O(n&sup2;)</td><td>O(1)</td><td>Excluding the output list</td></tr>
+<tr><td>Fix two + two pointers (4Sum)</td><td>O(n&sup3;)</td><td>O(1)</td><td>k-sum is O(n^(k-1))</td></tr>
+<tr><td>Read/write in place</td><td>O(n)</td><td>O(1)</td><td>Never shift &mdash; shifting is O(n&sup2;)</td></tr>
+<tr><td>Fast/slow cycle detection</td><td>O(n)</td><td>O(1)</td><td>Floyd; see Vol XII</td></tr>
+<tr><td>Expand around centre</td><td>O(n&sup2;)</td><td>O(1)</td><td>2n&minus;1 centres, O(n) each</td></tr>
+</table>
+
+<h3>Top bugs, in the order they bite</h3>
+<table>
+<tr><th style="width:38%">Bug</th><th style="width:62%">Symptom &amp; fix</th></tr>
+<tr><td>Converging on an unsorted array</td><td>The discard argument doesn't hold. Sort first, or use a hash map</td></tr>
+<tr><td>Moving the wrong pointer</td><td>Wrong answers with no crash. Re-derive the discard proof for this problem</td></tr>
+<tr><td>Missing one of 3Sum's three dedups</td><td>Duplicate triples in the output</td></tr>
+<tr><td>Advancing <code>mid</code> after swapping with <code>high</code> (LC 75)</td><td>Skips an unexamined value; array ends unsorted</td></tr>
+<tr><td><code>mid &lt; high</code> instead of <code>mid &lt;= high</code></td><td>The last unknown cell is never classified</td></tr>
+<tr><td>Merging forwards in LC 88</td><td>Overwrites <code>nums1</code> values you still need. Fill from the back</td></tr>
+<tr><td>No <code>l &lt; r</code> guard inside the skip loops (LC 125)</td><td><code>StringIndexOutOfBounds</code> on all-punctuation input</td></tr>
+<tr><td><code>while (l &lt;= r)</code> in a pair search</td><td>An element pairs with itself. Pairs need <code>l &lt; r</code></td></tr>
+<tr><td>Shifting elements to delete in place</td><td>O(n&sup2;). Use the read/write skeleton</td></tr>
+<tr><td>Confusing the LC 11 and LC 42 loop bodies</td><td>Same move rule, different accumulation. Keep them separate</td></tr>
+</table>
+
+<div class="box key">
+  <div class="lbl">A 60-second opening for any two-pointer problem</div>
+  <ol style="margin-bottom:0">
+    <li><b>State the brute force.</b> &ldquo;Every pair is O(n&sup2;).&rdquo;</li>
+    <li><b>Name the property that lets you skip.</b> &ldquo;The array is sorted&rdquo; / &ldquo;the width only shrinks&rdquo;.</li>
+    <li><b>Pick the configuration.</b> &ldquo;Converging from both ends.&rdquo;</li>
+    <li><b>State the move rule <em>and its proof</em>.</b> &ldquo;If the sum is too small, <code>a[l]</code> can't work with anything left, so I discard it.&rdquo; &larr; this is the graded part.</li>
+    <li><b>State the invariant.</b> &ldquo;The answer, if any, always lies within <code>[l, r]</code>.&rdquo;</li>
+    <li><b>Handle duplicates and boundaries</b> out loud before coding: <code>l &lt; r</code> vs <code>l &lt;= r</code>, dedup skips, empty input.</li>
+  </ol>
+</div>
+
+<h3>Practice ladder</h3>
+<table>
+<tr><th style="width:10%">Session</th><th style="width:46%">Problems</th><th style="width:44%">What you're drilling</th></tr>
+<tr><td><b>1</b></td><td>125 &rarr; 167 &rarr; 977</td><td>Converging; the discard argument</td></tr>
+<tr><td><b>2</b></td><td>15 &rarr; 16 &rarr; 18</td><td>Fix-one-and-reduce; the three dedups</td></tr>
+<tr><td><b>3</b></td><td>11 &rarr; 42</td><td>Monotone quantities; the full three-rung ladder</td></tr>
+<tr><td><b>4</b></td><td>26 &rarr; 27 &rarr; 283 &rarr; 88</td><td>Read/write; writing backwards</td></tr>
+<tr><td><b>5</b></td><td>75 &rarr; 5</td><td>Three-way partition; pointers moving outward</td></tr>
+</table>
+
+<div class="box win">
+  <div class="lbl">You own this pattern when you can</div>
+  <ul style="margin-bottom:0">
+    <li>State the discard proof for a problem you've never seen, before writing the loop.</li>
+    <li>Derive LC 42's two-pointer solution from the brute force rather than recalling it.</li>
+    <li>Write Dutch National Flag correctly first time, including why <code>mid</code> doesn't advance on a 2.</li>
+    <li>Say why LC 88 merges backwards without being prompted.</li>
+    <li>Recognise when the input isn't sorted and decide between sorting and hashing (Vol V).</li>
+  </ul>
+</div>
+
+<p class="foot">DSA Pattern Playbook Vol. VI &middot; Two Pointers &middot; LC 5, 11, 15, 16, 18, 26, 27, 42, 75, 88, 125, 167, 283, 977</p>
+</section>
+
+</body>
+</html>

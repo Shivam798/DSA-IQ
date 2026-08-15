@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Math &amp; Geometry — Index Arithmetic and Overflow</title>
+<link rel="stylesheet" href="playbook.css">
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover">
+  <div class="kicker">DSA Pattern Playbook &middot; Volume XV</div>
+  <h1>Math &amp;&nbsp;Geometry</h1>
+  <div class="rule"></div>
+  <div class="sub">No deep theory here &mdash; just index arithmetic you must get exactly right, and overflow you must see coming. These problems are graded on precision, not insight.</div>
+
+  <div class="toc">
+    <div class="row"><div class="n">01</div><div class="t">The Template</div><div class="d">The three matrix manipulations, the boundary walk, fast exponentiation, and digit extraction.</div></div>
+    <div class="row"><div class="n">02</div><div class="t">The Knobs</div><div class="d">Six switches: in-place or copy, coordinate transform, boundary bookkeeping, overflow, negatives, and precision.</div></div>
+    <div class="row"><div class="n">03</div><div class="t">The Questions</div><div class="d">Matrix rotation, spiral traversal, in-place marking, exponentiation, and string arithmetic.</div></div>
+    <div class="row"><div class="n">04</div><div class="t">Reference</div><div class="d">The overflow checklist, complexity, top bugs, a practice ladder.</div></div>
+  </div>
+
+  <div class="meta">Java &nbsp;&middot;&nbsp; Work an example on paper with a 3&times;3 or 4&times;4 grid before writing a single index. Every bug here is an index.</div>
+</section>
+
+<!-- ============================ 1. TEMPLATE ============================ -->
+<section class="page-break">
+<h2><span class="num">01</span>The Template</h2>
+
+<h3>Matrix trick 1 &mdash; rotate via transpose + reverse</h3>
+<p>Rotating a matrix 90&deg; clockwise in place looks like it needs a four-way cyclic swap. It doesn't &mdash; it factors into two simple, individually obvious operations.</p>
+<pre><span class="k">void</span> rotate(<span class="k">int</span>[][] m) {
+    <span class="k">int</span> n = m.length;
+    <span class="c">// 1. TRANSPOSE: reflect across the main diagonal. j starts at i -- do NOT</span>
+    <span class="c">//    scan the full row, or you swap every pair twice and undo the work.</span>
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; n; i++)
+        <span class="k">for</span> (<span class="k">int</span> j = <span class="hl">i</span>; j &lt; n; j++) {
+            <span class="k">int</span> t = m[i][j];  m[i][j] = m[j][i];  m[j][i] = t;
+        }
+    <span class="c">// 2. REVERSE each row</span>
+    <span class="k">for</span> (<span class="k">int</span>[] row : m)
+        <span class="k">for</span> (<span class="k">int</span> l = <span class="s">0</span>, r = n - <span class="s">1</span>; l &lt; r; l++, r--) {
+            <span class="k">int</span> t = row[l];  row[l] = row[r];  row[r] = t;
+        }
+}</pre>
+<div class="box key">
+  <div class="lbl">The four rotations, all from the same two moves</div>
+<pre class="tight" style="background:#fff;margin-bottom:0">90&deg; clockwise         : transpose, then reverse each ROW
+90&deg; counter-clockwise : transpose, then reverse each COLUMN
+                          (equivalently: reverse rows first, then transpose)
+180&deg;                  : reverse each row, then reverse the row order</pre>
+</div>
+
+<h3>Matrix trick 2 &mdash; the boundary walk (spiral)</h3>
+<p>Four shrinking bounds, four directional passes, one loop. Nothing to remember beyond &ldquo;shrink the bound you just consumed.&rdquo;</p>
+<pre>List&lt;Integer&gt; spiralOrder(<span class="k">int</span>[][] m) {
+    List&lt;Integer&gt; res = <span class="k">new</span> ArrayList&lt;&gt;();
+    <span class="k">int</span> top = <span class="s">0</span>, bottom = m.length - <span class="s">1</span>, left = <span class="s">0</span>, right = m[<span class="s">0</span>].length - <span class="s">1</span>;
+    <span class="k">while</span> (top &lt;= bottom &amp;&amp; left &lt;= right) {
+        <span class="k">for</span> (<span class="k">int</span> c = left; c &lt;= right; c++)  res.add(m[top][c]);
+        top++;
+        <span class="k">for</span> (<span class="k">int</span> r = top; r &lt;= bottom; r++)  res.add(m[r][right]);
+        right--;
+        <span class="hl"><span class="k">if</span> (top &lt;= bottom)</span> {                          <span class="c">// guard: row may be exhausted</span>
+            <span class="k">for</span> (<span class="k">int</span> c = right; c &gt;= left; c--) res.add(m[bottom][c]);
+            bottom--;
+        }
+        <span class="hl"><span class="k">if</span> (left &lt;= right)</span> {                          <span class="c">// guard: column may be exhausted</span>
+            <span class="k">for</span> (<span class="k">int</span> r = bottom; r &gt;= top; r--) res.add(m[r][left]);
+            left++;
+        }
+    }
+    <span class="k">return</span> res;
+}</pre>
+<p style="font-size:8.8pt"><b>The two inner guards are the whole problem.</b> On a single-row or single-column remainder, the third and fourth passes would re-read cells the first two already took. Test a 1&times;n and an n&times;1 matrix &mdash; that is exactly what the interviewer will do.</p>
+
+<h3>Matrix trick 3 &mdash; the first row and column as flags</h3>
+<p>&ldquo;Do it in O(1) space&rdquo; on a matrix almost always means <b>store your bookkeeping inside the matrix itself</b>.</p>
+<pre><span class="c">// LC 73 Set Matrix Zeroes:</span>
+<span class="c">//   1. Record separately whether row 0 and column 0 themselves contain a zero.</span>
+<span class="c">//   2. For every other cell that is 0, mark m[i][0] = 0 and m[0][j] = 0.</span>
+<span class="c">//   3. Sweep the interior (from 1,1) and zero any cell whose row or column flag is 0.</span>
+<span class="c">//   4. FINALLY apply the two saved flags to row 0 and column 0.</span>
+<span class="c">// Order matters: doing step 4 early would corrupt the flags you still need.</span></pre>
+
+<h3>Fast exponentiation</h3>
+<pre><span class="k">double</span> myPow(<span class="k">double</span> x, <span class="k">int</span> n) {
+    <span class="hl"><span class="k">long</span> e = n;</span>                              <span class="c">// widen FIRST: -n overflows for MIN_VALUE</span>
+    <span class="k">if</span> (e &lt; <span class="s">0</span>) { x = <span class="s">1</span> / x; e = -e; }
+    <span class="k">double</span> res = <span class="s">1</span>;
+    <span class="k">while</span> (e &gt; <span class="s">0</span>) {
+        <span class="k">if</span> ((e &amp; <span class="s">1</span>) == <span class="s">1</span>) res *= x;            <span class="c">// this bit of the exponent is set</span>
+        x *= x;                                <span class="c">// square the base</span>
+        e &gt;&gt;= <span class="s">1</span>;
+    }
+    <span class="k">return</span> res;
+}</pre>
+<p style="font-size:8.8pt"><b>Why it works:</b> write <code>n</code> in binary; <code>x&#8319;</code> is the product of <code>x^(2^k)</code> over the set bits of <code>n</code>. Squaring <code>x</code> each round walks those powers, so it's O(log n). <b>The <code>long</code> widening is the point of the problem</b> &mdash; <code>-Integer.MIN_VALUE</code> overflows back to itself, and the loop never ends.</p>
+
+<h3>Digit extraction</h3>
+<pre><span class="k">while</span> (n &gt; <span class="s">0</span>) { <span class="k">int</span> d = n % <span class="s">10</span>; n /= <span class="s">10</span>; }     <span class="c">// least-significant digit first</span>
+<span class="k">int</span> digits = (<span class="k">int</span>) Math.log10(n) + <span class="s">1</span>;          <span class="c">// count, for n &gt; 0</span>
+<span class="c">// Java's % keeps the sign of the dividend: -7 % 10 == -7, not 3.</span>
+<span class="c">// For a true modulo:  ((a % m) + m) % m</span></pre>
+</section>
+
+<!-- ============================ 2. KNOBS ============================ -->
+<section class="page-break">
+<h2><span class="num">02</span>The Knobs</h2>
+
+<table>
+<tr><th style="width:5%">#</th><th style="width:19%">Knob</th><th style="width:30%">Question it answers</th><th style="width:46%">What it controls</th></tr>
+<tr><td><b>1</b></td><td><b>In place?</b></td><td>May I allocate a second matrix?</td><td>No &rarr; transpose+reverse, or use the matrix's own first row/column as flags. An extra matrix is O(mn) space and usually the point being tested</td></tr>
+<tr><td><b>2</b></td><td><b>Coordinate map</b></td><td>Where does <code>(i,j)</code> go?</td><td>Transpose &rarr; <code>(j,i)</code> &middot; rotate 90&deg; CW &rarr; <code>(j, n-1-i)</code> &middot; flatten &rarr; <code>i*cols + j</code>, and back via <code>/</code> and <code>%</code></td></tr>
+<tr><td><b>3</b></td><td><b>Boundaries</b></td><td>Which index shrinks, and when?</td><td>Spiral bounds; the <code>j = i</code> start in a transpose. Off-by-one here is the whole failure mode</td></tr>
+<tr><td><b>4</b></td><td><b>Overflow</b></td><td>Can this exceed <code>int</code>?</td><td>Widen to <code>long</code> <em>before</em> the operation, not after. Check <code>Integer.MIN_VALUE</code> explicitly</td></tr>
+<tr><td><b>5</b></td><td><b>Negatives</b></td><td>Does sign change the arithmetic?</td><td>Java's <code>%</code> keeps the dividend's sign; <code>/</code> truncates toward zero; <code>Math.abs(MIN_VALUE)</code> is negative</td></tr>
+<tr><td><b>6</b></td><td><b>Precision</b></td><td>Can I avoid floating point?</td><td>Usually yes, and you should. Compare squared distances; use cross products for slopes; use <code>long</code> for grade-school arithmetic</td></tr>
+</table>
+
+<div class="box trap">
+  <div class="lbl">Knob 4 &mdash; the overflow checklist</div>
+  <ul style="margin-bottom:0">
+    <li><b><code>Math.abs(Integer.MIN_VALUE)</code> is negative.</b> There is no positive counterpart in <code>int</code>. Widen to <code>long</code> first.</li>
+    <li><b>Reversing an integer overflows</b> before you can test the result. Check <em>before</em> multiplying: <code>if (res &gt; Integer.MAX_VALUE / 10) return 0;</code></li>
+    <li><b><code>(lo + hi) / 2</code> overflows.</b> Always <code>lo + (hi - lo) / 2</code> (Vol VIII).</li>
+    <li><b>Products of two <code>int</code>s are <code>int</code></b> in Java &mdash; <code>(long) a * b</code>, not <code>(long)(a * b)</code>, which truncates first.</li>
+    <li><b>Sum of an int array</b> can exceed <code>int</code>. Accumulate in <code>long</code>.</li>
+  </ul>
+</div>
+</section>
+
+<!-- ============================ 3. QUESTIONS ============================ -->
+<section class="page-break">
+<h2><span class="num">03</span>The Questions</h2>
+
+<h3>3.1 &nbsp;Matrix manipulation</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 48</span> &middot; Rotate Image</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Apple, Google &middot; O(n&sup2;) / O(1)</span></div>
+  <div class="body">
+    <div class="knobs"><b>transpose + reverse rows</b> &mdash; template and the four rotations in &sect;1</div>
+    <p class="g" style="margin-bottom:0"><b>Gotcha:</b> the inner loop starts at <code>j = i</code>. Starting at 0 swaps every pair twice, which is a no-op &mdash; and it looks correct until you test. <b>Say the factoring out loud:</b> &ldquo;a 90&deg; rotation is a reflection across the diagonal followed by a horizontal flip &mdash; two easy passes instead of one four-way cyclic swap.&rdquo; <b>Follow-up:</b> counter-clockwise &rarr; reverse the <em>columns</em> instead, or reverse rows before transposing. Know both directions; they ask.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 54 / 59</span> &middot; Spiral Matrix &middot; Spiral Matrix II</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Google, Uber &middot; O(mn)</span></div>
+  <div class="body">
+    <div class="knobs"><b>four shrinking bounds</b> &mdash; template in &sect;1 &nbsp;|&nbsp; <b>LC 59</b> is the same walk, writing instead of reading</div>
+    <p class="g" style="margin-bottom:0"><b>Gotcha:</b> the two inner <code>if</code> guards before the bottom and left passes. Without them a 1&times;n matrix emits its cells twice. <b>Test 1&times;1, 1&times;n, n&times;1 and 2&times;2 out loud</b> &mdash; those four cases catch every spiral bug there is. <b>Alternative worth naming:</b> a direction-vector walk with a <code>visited</code> array and a turn-when-blocked rule &mdash; simpler to reason about, O(mn) extra space.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 73</span> &middot; Set Matrix Zeroes</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Meta &middot; O(mn) / O(1)</span></div>
+  <div class="body">
+    <div class="knobs"><b>knob 1</b> &mdash; the first row and column become the flag storage; procedure in &sect;1</div>
+    <p class="g" style="margin-bottom:0"><b>Why the naive version fails:</b> zeroing as you scan creates new zeros that then trigger more zeroing &mdash; the whole matrix collapses. You must record first and apply second. <b>Present the ladder:</b> O(mn) extra (a copy) &rarr; O(m+n) (two boolean arrays) &rarr; O(1) (flags inside the matrix). <b>Gotcha:</b> row 0 and column 0 need their own saved booleans, and must be applied <em>last</em>, or you destroy the flags mid-sweep.</p>
+  </div>
+</div>
+
+<h3>3.2 &nbsp;Number theory and arithmetic</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 50</span> &middot; Pow(x, n)</span><span class="tag">MEDIUM &middot; Amazon, Google, LinkedIn, Bloomberg &middot; O(log n)</span></div>
+  <div class="body">
+    <div class="knobs"><b>fast exponentiation</b> &mdash; template in &sect;1 &nbsp;|&nbsp; the interview is the <code>MIN_VALUE</code> case</div>
+    <p class="g" style="margin-bottom:0"><b>Gotcha:</b> widen <code>n</code> to <code>long</code> <em>before</em> negating. <code>-Integer.MIN_VALUE</code> is still <code>Integer.MIN_VALUE</code>, so the exponent stays negative and the loop never terminates. <b>Say:</b> &ldquo;n can be &minus;2&sup3;&sup1;, which has no positive <code>int</code> counterpart, so I promote to <code>long</code> first.&rdquo; That sentence is what the problem is testing. <b>Recursive alternative:</b> <code>pow(x, n/2)</code> squared, times <code>x</code> if odd &mdash; equally valid, O(log n) stack.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 202</span> &middot; Happy Number</span><span class="tag">EASY &middot; Amazon, Google, Uber &middot; O(log n) space O(1)</span></div>
+  <div class="body">
+    <div class="knobs"><b>digit-square sums form a linked list</b> &mdash; so it's Floyd's cycle detection (Vol XII)</div>
+<pre><span class="k">boolean</span> isHappy(<span class="k">int</span> n) {
+    <span class="k">int</span> slow = n, fast = next(n);
+    <span class="k">while</span> (fast != <span class="s">1</span> &amp;&amp; slow != fast) {
+        slow = next(slow);
+        fast = next(next(fast));
+    }
+    <span class="k">return</span> fast == <span class="s">1</span>;
+}
+<span class="k">int</span> next(<span class="k">int</span> n) {
+    <span class="k">int</span> sum = <span class="s">0</span>;
+    <span class="k">while</span> (n &gt; <span class="s">0</span>) { <span class="k">int</span> d = n % <span class="s">10</span>; sum += d * d; n /= <span class="s">10</span>; }
+    <span class="k">return</span> sum;
+}</pre>
+    <p class="g"><b>The framing:</b> <code>next()</code> is a &ldquo;next pointer&rdquo;, so the sequence is a linked list that either reaches 1 or cycles &mdash; and Floyd detects the cycle in O(1) space. <b>The HashSet version is fine too</b>, but the fast/slow version is the one that shows you saw the structure. <b>Why it always terminates:</b> any number above 999 maps to something smaller, so the sequence is trapped in a small range and must repeat.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 43</span> &middot; Multiply Strings</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft &middot; O(m&middot;n)</span></div>
+  <div class="body">
+    <div class="knobs"><b>grade-school multiplication</b> &mdash; the whole problem is the index formula</div>
+<pre>String multiply(String a, String b) {
+    <span class="k">if</span> (a.equals(<span class="s">"0"</span>) || b.equals(<span class="s">"0"</span>)) <span class="k">return</span> <span class="s">"0"</span>;
+    <span class="k">int</span> m = a.length(), n = b.length();
+    <span class="k">int</span>[] prod = <span class="k">new</span> <span class="k">int</span>[m + n];                  <span class="c">// max possible length</span>
+    <span class="k">for</span> (<span class="k">int</span> i = m - <span class="s">1</span>; i &gt;= <span class="s">0</span>; i--)
+        <span class="k">for</span> (<span class="k">int</span> j = n - <span class="s">1</span>; j &gt;= <span class="s">0</span>; j--) {
+            <span class="k">int</span> mul = (a.charAt(i) - <span class="s">'0'</span>) * (b.charAt(j) - <span class="s">'0'</span>);
+            <span class="hl"><span class="k">int</span> low = i + j + <span class="s">1</span>, high = i + j;</span>      <span class="c">// THE formula</span>
+            <span class="k">int</span> sum = mul + prod[low];
+            prod[low] = sum % <span class="s">10</span>;
+            prod[high] += sum / <span class="s">10</span>;                <span class="c">// carry, resolved later</span>
+        }
+    StringBuilder sb = <span class="k">new</span> StringBuilder();
+    <span class="k">for</span> (<span class="k">int</span> d : prod) <span class="k">if</span> (!(sb.length() == <span class="s">0</span> &amp;&amp; d == <span class="s">0</span>)) sb.append(d);
+    <span class="k">return</span> sb.length() == <span class="s">0</span> ? <span class="s">"0"</span> : sb.toString();
+}</pre>
+    <p class="g"><b>The one thing to remember:</b> the product of digits <code>i</code> and <code>j</code> lands in positions <code>i+j</code> and <code>i+j+1</code>. Derive it once from a small example (<code>12 &times; 34</code>) and it never leaves you. <b>Gotcha:</b> the result array is <code>m + n</code> long &mdash; never longer. <b>Gotcha:</b> strip leading zeros at the end, and handle the all-zero case. <b>Why strings:</b> the numbers exceed <code>long</code>, which is exactly why <code>BigInteger</code> is banned here.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 7 / 9 / 66</span> &middot; Reverse Integer &middot; Palindrome Number &middot; Plus One</span><span class="tag">EASY &middot; Amazon, Apple, Google &middot; overflow drills</span></div>
+  <div class="body">
+<pre><span class="c">// 7 Reverse Integer: check BEFORE multiplying, because after is too late.</span>
+<span class="k">int</span> res = <span class="s">0</span>;
+<span class="k">while</span> (x != <span class="s">0</span>) {
+    <span class="k">int</span> d = x % <span class="s">10</span>;  x /= <span class="s">10</span>;
+    <span class="hl"><span class="k">if</span> (res &gt; Integer.MAX_VALUE / <span class="s">10</span> || res &lt; Integer.MIN_VALUE / <span class="s">10</span>) <span class="k">return</span> <span class="s">0</span>;</span>
+    res = res * <span class="s">10</span> + d;
+}   <span class="c">// Java's % keeps the sign, so negatives need no special case here.</span>
+
+<span class="c">// 9 Palindrome Number: reverse only HALF, avoiding overflow entirely.</span>
+<span class="c">//   Stop when reversed &gt;= remaining; then compare, allowing for an odd middle digit.</span>
+<span class="c">//   Negative numbers are never palindromes (the '-' sign).</span>
+
+<span class="c">// 66 Plus One: walk from the end; a digit &lt; 9 -&gt; increment and return immediately.</span>
+<span class="c">//   If you fall out of the loop it was all 9s -&gt; allocate n+1 and set the first to 1.</span></pre>
+    <p class="g"><b>Gotcha (7):</b> the check must precede the multiply. Testing the result afterwards is meaningless &mdash; the overflow already happened and wrapped silently. <b>Gotcha (66):</b> the all-nines case needs a longer array; a new array is zero-filled, so only the leading 1 must be set. <b>These three exist purely to test overflow discipline</b> &mdash; treat them as drills.</p>
+  </div>
+</div>
+</section>
+
+<!-- ============================ 4. REFERENCE ============================ -->
+<section class="page-break">
+<h2><span class="num">04</span>Reference</h2>
+
+<h3>Coordinate transforms</h3>
+<table class="mono-t">
+<tr><th style="width:38%">Operation</th><th style="width:34%">(i, j) maps to</th><th style="width:28%">How to do it in place</th></tr>
+<tr><td>Transpose</td><td>(j, i)</td><td>swap, inner loop from <code>j = i</code></td></tr>
+<tr><td>Rotate 90&deg; clockwise</td><td>(j, n-1-i)</td><td>transpose, reverse each row</td></tr>
+<tr><td>Rotate 90&deg; counter-clockwise</td><td>(n-1-j, i)</td><td>transpose, reverse each column</td></tr>
+<tr><td>Rotate 180&deg;</td><td>(n-1-i, n-1-j)</td><td>reverse rows, reverse row order</td></tr>
+<tr><td>Flatten to 1-D</td><td>i * cols + j</td><td>&mdash;</td></tr>
+<tr><td>Unflatten from k</td><td>(k / cols, k % cols)</td><td>divide by the COLUMN count</td></tr>
+<tr><td>3&times;3 box index (sudoku)</td><td>(i/3)*3 + j/3</td><td>&mdash;</td></tr>
+</table>
+
+<h3>Complexity</h3>
+<table>
+<tr><th style="width:38%">Shape</th><th style="width:22%">Time</th><th style="width:16%">Space</th><th style="width:24%">Problems</th></tr>
+<tr><td>Matrix passes</td><td>O(mn)</td><td>O(1)</td><td>48, 54, 73</td></tr>
+<tr><td>Fast exponentiation</td><td>O(log n)</td><td>O(1)</td><td>50</td></tr>
+<tr><td>Digit processing</td><td>O(log n)</td><td>O(1)</td><td>7, 9, 202</td></tr>
+<tr><td>Grade-school multiply</td><td>O(m &middot; n)</td><td>O(m + n)</td><td>43</td></tr>
+<tr><td>Floyd on a number sequence</td><td>O(log n)</td><td>O(1)</td><td>202</td></tr>
+</table>
+
+<h3>Top bugs, in the order they bite</h3>
+<table>
+<tr><th style="width:38%">Bug</th><th style="width:62%">Symptom &amp; fix</th></tr>
+<tr><td>Transposing with <code>j = 0</code></td><td>Every pair swaps twice &mdash; the matrix is unchanged</td></tr>
+<tr><td>Missing spiral guards</td><td>1&times;n and n&times;1 emit cells twice</td></tr>
+<tr><td>Zeroing while scanning (LC 73)</td><td>New zeros cascade; the matrix collapses. Record, then apply</td></tr>
+<tr><td>Applying the row-0/col-0 flags too early</td><td>Destroys the flags the interior sweep still needs</td></tr>
+<tr><td>Negating <code>Integer.MIN_VALUE</code></td><td>Stays negative &rarr; infinite loop in LC 50. Widen to <code>long</code> first</td></tr>
+<tr><td>Checking overflow after the multiply</td><td>Too late &mdash; it already wrapped. Check before (LC 7)</td></tr>
+<tr><td>Assuming <code>%</code> is a positive modulo</td><td><code>-7 % 10 == -7</code>. Use <code>((a % m) + m) % m</code></td></tr>
+<tr><td>Wrong index in LC 43</td><td>It is <code>i + j</code> and <code>i + j + 1</code>. Derive it from <code>12 &times; 34</code></td></tr>
+<tr><td>Forgetting the all-nines case (LC 66)</td><td>Needs an array one longer</td></tr>
+<tr><td><code>(long)(a * b)</code></td><td>Truncates before widening. Write <code>(long) a * b</code></td></tr>
+<tr><td>Floating point for exact comparisons</td><td>Compare squared distances; use cross products for slopes</td></tr>
+</table>
+
+<div class="box key">
+  <div class="lbl">A 45-second opening for any math/matrix problem</div>
+  <ol style="margin-bottom:0">
+    <li><b>Work a small example on paper.</b> 3&times;3 for a matrix, <code>12 &times; 34</code> for arithmetic. Do this before speaking.</li>
+    <li><b>State the coordinate map</b> explicitly: &ldquo;<code>(i,j)</code> ends up at <code>(j, n-1-i)</code>.&rdquo;</li>
+    <li><b>Say the decomposition.</b> &ldquo;Rotation = transpose then reverse &mdash; two simple passes.&rdquo;</li>
+    <li><b>Flag overflow up front.</b> &ldquo;This can exceed <code>int</code>, so I'll accumulate in <code>long</code>.&rdquo;</li>
+    <li><b>State the space target.</b> &ldquo;In place, using the first row and column as flags.&rdquo;</li>
+    <li><b>Name the edge cases</b> before coding: empty, 1&times;1, single row, single column, all nines, <code>MIN_VALUE</code>.</li>
+  </ol>
+</div>
+
+<h3>Practice ladder</h3>
+<table>
+<tr><th style="width:10%">Session</th><th style="width:46%">Problems</th><th style="width:44%">What you're drilling</th></tr>
+<tr><td><b>1</b></td><td>48 &rarr; 54 &rarr; 59</td><td>Coordinate transforms and boundary walks</td></tr>
+<tr><td><b>2</b></td><td>73 &rarr; 289</td><td>In-place flagging; encoding state in the matrix</td></tr>
+<tr><td><b>3</b></td><td>7 &rarr; 9 &rarr; 66</td><td>Overflow discipline</td></tr>
+<tr><td><b>4</b></td><td>50 &rarr; 202</td><td>Fast exponentiation; Floyd on numbers</td></tr>
+<tr><td><b>5</b></td><td>43 &rarr; 415</td><td>Grade-school arithmetic on strings</td></tr>
+</table>
+
+<div class="box win">
+  <div class="lbl">You own this pattern when you can</div>
+  <ul style="margin-bottom:0">
+    <li>Write transpose+reverse for all four rotations without re-deriving them.</li>
+    <li>Produce the spiral guards and immediately test 1&times;n and n&times;1.</li>
+    <li>Spot every <code>Integer.MIN_VALUE</code> and overflow hazard before writing the line.</li>
+    <li>Derive LC 43's <code>i+j</code> / <code>i+j+1</code> from a two-digit example.</li>
+    <li>Reach for O(1) space by storing flags inside the input when asked.</li>
+  </ul>
+</div>
+
+<p class="foot">DSA Pattern Playbook Vol. XV &middot; Math &amp; Geometry &middot; LC 7, 9, 43, 48, 50, 54, 59, 66, 73, 202, 289, 415</p>
+</section>
+
+</body>
+</html>

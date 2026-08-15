@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trees &amp; Tries — One Recursion, Six Knobs</title>
+<link rel="stylesheet" href="playbook.css">
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover">
+  <div class="kicker">DSA Pattern Playbook &middot; Volume IV</div>
+  <h1>Trees &amp; Tries</h1>
+  <div class="rule"></div>
+  <div class="sub">Every tree problem is one question: what should this function return about the subtree below me? Get that sentence right and the code is four lines.</div>
+
+  <div class="toc">
+    <div class="row"><div class="n">01</div><div class="t">The Template</div><div class="d">The recursive shape, the three traversal orders and what each is actually for, level-order BFS, and the return-a-value-keep-a-global pattern.</div></div>
+    <div class="row"><div class="n">02</div><div class="t">The Knobs</div><div class="d">Six switches: what you return, top-down vs bottom-up, BST or not, whether you need a global, traversal order, and level awareness.</div></div>
+    <div class="row"><div class="n">03</div><div class="t">The Questions</div><div class="d">Shape, traversal, BST, LCA, construction, path problems &mdash; and the Trie as its own small template.</div></div>
+    <div class="row"><div class="n">04</div><div class="t">Reference</div><div class="d">Complexity, top bugs, a narration script, a practice ladder.</div></div>
+  </div>
+
+  <div class="meta">Java &nbsp;&middot;&nbsp; Covers the sheet's Trees and Tries sections. Word Search II (LC 212) lives in Vol I.</div>
+</section>
+
+<!-- ============================ 1. TEMPLATE ============================ -->
+<section class="page-break">
+<h2><span class="num">01</span>The Template</h2>
+
+<p class="lead">A tree is a graph with no cycles and one entry point, so you never need a <code>visited</code> set &mdash; which is why tree recursion is so short. The entire skill is <b>choosing what the recursive call returns</b>.</p>
+
+<pre><span class="c">// THE shape. Say the sentence out loud before writing it:</span>
+<span class="c">//   "solve(node) returns ______ about the subtree rooted at node."</span>
+<span class="k">int</span> solve(TreeNode node) {
+    <span class="k">if</span> (node == <span class="k">null</span>) <span class="k">return</span> <span class="s">0</span>;                <span class="c">// base: the empty subtree's answer</span>
+    <span class="k">int</span> left  = solve(node.left);                <span class="c">// trust the recursion completely</span>
+    <span class="k">int</span> right = solve(node.right);
+    <span class="k">return</span> combine(node.val, left, right);      <span class="c">// the one line that differs per problem</span>
+}</pre>
+
+<div class="box key">
+  <div class="lbl">The only three questions</div>
+  <p style="margin-bottom:0"><b>1.</b> What does the call return? (a height, a sum, a boolean, a rebuilt node) &nbsp; <b>2.</b> What is the answer for <code>null</code>? &nbsp; <b>3.</b> How do I combine my value with the children's? &mdash; Answer those three and you have written the solution. <b>Do not trace the recursion in your head</b>; assume the children's calls are already correct. That leap of faith is the skill.</p>
+</div>
+
+<h3>The three DFS orders &mdash; and what each is <em>for</em></h3>
+<pre>preorder  : node, left, right    &rarr; COPY / SERIALIZE. You see a node before its children,
+                                   so you can build top-down. (LC 297, 105)
+inorder   : left, node, right    &rarr; BST &rarr; SORTED ORDER. Only meaningful on a BST.
+                                   (LC 98, 230, 173)
+postorder : left, right, node    &rarr; AGGREGATE UP / DELETE. You have both children's
+                                   answers before deciding your own. (LC 104, 110,
+                                   124, 236 - most problems live here)</pre>
+<p style="font-size:8.8pt"><b>If you're unsure, it's postorder.</b> Most tree questions ask something about a subtree, and postorder is the order that has the children's answers in hand.</p>
+
+<h3>Level order &mdash; BFS</h3>
+<p>Anything phrased per level: level order, right side view, zigzag, minimum depth, widest level.</p>
+<pre>List&lt;List&lt;Integer&gt;&gt; levelOrder(TreeNode root) {
+    List&lt;List&lt;Integer&gt;&gt; res = <span class="k">new</span> ArrayList&lt;&gt;();
+    <span class="k">if</span> (root == <span class="k">null</span>) <span class="k">return</span> res;
+    Deque&lt;TreeNode&gt; q = <span class="k">new</span> ArrayDeque&lt;&gt;();
+    q.add(root);
+    <span class="k">while</span> (!q.isEmpty()) {
+        <span class="k">int</span> size = q.size();                     <span class="c">// &lt;- freeze the level boundary</span>
+        List&lt;Integer&gt; level = <span class="k">new</span> ArrayList&lt;&gt;();
+        <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; size; i++) {
+            TreeNode n = q.poll();
+            level.add(n.val);
+            <span class="k">if</span> (n.left  != <span class="k">null</span>) q.add(n.left);
+            <span class="k">if</span> (n.right != <span class="k">null</span>) q.add(n.right);
+        }
+        res.add(level);
+    }
+    <span class="k">return</span> res;
+}</pre>
+<p style="font-size:8.8pt">The <code>int size = q.size()</code> snapshot is the whole idea &mdash; without it the queue mixes levels. Every level-flavoured variant is this loop with a different line inside: <b>right side view</b> takes <code>i == size-1</code>, <b>zigzag</b> reverses alternate levels, <b>average per level</b> sums and divides.</p>
+
+<h3>The return-up-plus-global pattern</h3>
+<p>Some problems have a subtlety that trips almost everyone: <b>the value you return to your parent is not the answer you're looking for.</b> Diameter and Max Path Sum are the two classics.</p>
+<pre><span class="k">int</span> best;                                       <span class="c">// the ANSWER (a global / field)</span>
+
+<span class="k">int</span> diameter(TreeNode root) { best = <span class="s">0</span>; height(root); <span class="k">return</span> best; }
+
+<span class="k">int</span> height(TreeNode n) {                        <span class="c">// RETURNS: height, for the parent</span>
+    <span class="k">if</span> (n == <span class="k">null</span>) <span class="k">return</span> <span class="s">0</span>;
+    <span class="k">int</span> l = height(n.left), r = height(n.right);
+    <span class="hl">best = Math.max(best, l + r);</span>               <span class="c">// UPDATE: path THROUGH n (not returned)</span>
+    <span class="k">return</span> <span class="s">1</span> + Math.max(l, r);                   <span class="c">// RETURN: parent can only use ONE side</span>
+}</pre>
+<div class="box warn">
+  <div class="lbl">Why two different values</div>
+  <p style="margin-bottom:0">The longest path <em>through</em> <code>n</code> uses both children (<code>l + r</code>). But a path continuing <em>up</em> to <code>n</code>'s parent can only enter and leave once, so it may use only one side (<code>1 + max(l, r)</code>). <b>Whenever the best answer can sit anywhere in the tree rather than at the root, you need this split.</b> Say that sentence &mdash; it is the single most-tested idea in tree interviews.</p>
+</div>
+
+<h3>Iterative inorder (know one iterative traversal)</h3>
+<pre>List&lt;Integer&gt; inorder(TreeNode root) {
+    List&lt;Integer&gt; res = <span class="k">new</span> ArrayList&lt;&gt;();
+    Deque&lt;TreeNode&gt; stack = <span class="k">new</span> ArrayDeque&lt;&gt;();
+    TreeNode cur = root;
+    <span class="k">while</span> (cur != <span class="k">null</span> || !stack.isEmpty()) {
+        <span class="k">while</span> (cur != <span class="k">null</span>) { stack.push(cur); cur = cur.left; }   <span class="c">// dive left</span>
+        cur = stack.pop();
+        res.add(cur.val);                                        <span class="c">// visit</span>
+        cur = cur.right;                                         <span class="c">// then go right</span>
+    }
+    <span class="k">return</span> res;
+}</pre>
+<p style="font-size:8.8pt">Worth memorising: it's the answer to &ldquo;now do it without recursion&rdquo;, and it <em>is</em> LC 173 <em>BST Iterator</em> paused between <code>next()</code> calls.</p>
+</section>
+
+<!-- ============================ 2. KNOBS ============================ -->
+<section class="page-break">
+<h2><span class="num">02</span>The Knobs</h2>
+
+<table>
+<tr><th style="width:5%">#</th><th style="width:20%">Knob</th><th style="width:30%">Question it answers</th><th style="width:45%">What it controls</th></tr>
+<tr><td><b>1</b></td><td><b>Return type</b></td><td>What does the call tell my parent?</td><td>A number (height, sum, count) &middot; a boolean &middot; a <code>TreeNode</code> (construction, LCA) &middot; a small object/array when you need two facts at once</td></tr>
+<tr><td><b>2</b></td><td><b>Direction of info</b></td><td>Does the child need context from above?</td><td><b>Bottom-up</b> (postorder, return values) is the default. <b>Top-down</b> passes state down as parameters: bounds (LC 98), max-so-far (LC 1448), running path sum</td></tr>
+<tr><td><b>3</b></td><td><b>Is it a BST?</b></td><td>Can I use the ordering?</td><td>Yes &rarr; inorder is sorted, search is O(h) not O(n), and comparisons choose a side. Using a BST like a plain tree is a correct-but-wrong answer</td></tr>
+<tr><td><b>4</b></td><td><b>Global needed?</b></td><td>Can the answer sit at a non-root node?</td><td>Yes &rarr; return one thing to the parent, track the answer in a field (diameter, max path sum, longest univalue path)</td></tr>
+<tr><td><b>5</b></td><td><b>Traversal order</b></td><td>When do I need to look at the node?</td><td>Before children &rarr; preorder &middot; between &rarr; inorder &middot; after &rarr; postorder</td></tr>
+<tr><td><b>6</b></td><td><b>Level awareness</b></td><td>Does &ldquo;level&rdquo; or &ldquo;depth&rdquo; appear?</td><td>Yes &rarr; BFS with the <code>size</code> snapshot, or DFS carrying a <code>depth</code> parameter</td></tr>
+</table>
+
+<div class="box key">
+  <div class="lbl">Triage in one screen</div>
+<pre class="tight" style="border-left-color:var(--accent);background:#fff;margin-bottom:0">"depth / height / balanced / diameter / sum"     &rarr; postorder recursion, return a number
+"level / row / right side / zigzag / width"      &rarr; BFS with the size snapshot
+"BST" appears anywhere                           &rarr; exploit ordering: inorder or O(h) walk
+"validate / is it a X"                           &rarr; usually top-down with bounds passed down
+"all root-to-leaf paths"                         &rarr; backtracking (Vol I): add, recurse, remove
+"lowest common ancestor"                         &rarr; postorder, return the node itself
+"build a tree from arrays"                       &rarr; preorder: make the root, split, recurse
+"serialize / deserialize"                        &rarr; preorder with explicit null markers</pre>
+</div>
+
+<h3>Knob 2 in practice &mdash; the same problem both ways</h3>
+<p><b>Validate BST (LC 98)</b> is where candidates most often pick the wrong direction.</p>
+<div class="split">
+<div>
+<h4>Wrong: local check only</h4>
+<pre class="tight"><span class="c">// LOOKS right, IS wrong</span>
+<span class="k">boolean</span> isValid(TreeNode n) {
+  <span class="k">if</span> (n == <span class="k">null</span>) <span class="k">return</span> <span class="k">true</span>;
+  <span class="k">if</span> (n.left != <span class="k">null</span>
+      &amp;&amp; n.left.val &gt;= n.val) <span class="k">return</span> <span class="k">false</span>;
+  <span class="k">if</span> (n.right != <span class="k">null</span>
+      &amp;&amp; n.right.val &lt;= n.val) <span class="k">return</span> <span class="k">false</span>;
+  <span class="k">return</span> isValid(n.left)
+      &amp;&amp; isValid(n.right);
+}
+<span class="c">// Fails [5,1,6,null,null,3,7]:</span>
+<span class="c">// 3 is a valid right-child of 6 but</span>
+<span class="c">// must also be &gt; 5, its grandparent.</span></pre>
+</div>
+<div>
+<h4>Right: bounds passed down</h4>
+<pre class="tight"><span class="k">boolean</span> isValidBST(TreeNode root) {
+  <span class="k">return</span> ok(root, <span class="k">null</span>, <span class="k">null</span>);
+}
+<span class="k">boolean</span> ok(TreeNode n, Integer lo, Integer hi) {
+  <span class="k">if</span> (n == <span class="k">null</span>) <span class="k">return</span> <span class="k">true</span>;
+  <span class="k">if</span> (lo != <span class="k">null</span> &amp;&amp; n.val &lt;= lo) <span class="k">return</span> <span class="k">false</span>;
+  <span class="k">if</span> (hi != <span class="k">null</span> &amp;&amp; n.val &gt;= hi) <span class="k">return</span> <span class="k">false</span>;
+  <span class="k">return</span> ok(n.left,  lo, n.val)
+      &amp;&amp; ok(n.right, n.val, hi);
+}
+<span class="c">// Each node narrows the window for its</span>
+<span class="c">// whole subtree - that is knob 2.</span></pre>
+</div>
+</div>
+<p style="font-size:8.8pt"><b>Use <code>Integer</code> (nullable), not <code>int</code> with <code>MIN_VALUE</code> sentinels</b> &mdash; a node may legitimately hold <code>Integer.MIN_VALUE</code>, and that test case exists.</p>
+</section>
+
+<!-- ============================ 3. QUESTIONS ============================ -->
+<section class="page-break">
+<h2><span class="num">03</span>The Questions</h2>
+
+<h3>3.1 &nbsp;Shape and size &mdash; pure postorder</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 226 / 104 / 100 / 572</span> &middot; Invert &middot; Max Depth &middot; Same Tree &middot; Subtree</span><span class="tag">EASY &middot; Google, Amazon, Meta &middot; the four-liners</span></div>
+  <div class="body">
+<pre><span class="c">// 226 Invert: return the node, swap the children</span>
+TreeNode invert(TreeNode n) {
+    <span class="k">if</span> (n == <span class="k">null</span>) <span class="k">return</span> <span class="k">null</span>;
+    TreeNode t = n.left;  n.left = invert(n.right);  n.right = invert(t);
+    <span class="k">return</span> n;
+}
+<span class="c">// 104 Max Depth: return a height</span>
+<span class="k">int</span> maxDepth(TreeNode n) { <span class="k">return</span> n == <span class="k">null</span> ? <span class="s">0</span> : <span class="s">1</span> + Math.max(maxDepth(n.left), maxDepth(n.right)); }
+
+<span class="c">// 100 Same Tree: return a boolean, walk both trees in lockstep</span>
+<span class="k">boolean</span> isSame(TreeNode a, TreeNode b) {
+    <span class="k">if</span> (a == <span class="k">null</span> || b == <span class="k">null</span>) <span class="k">return</span> a == b;      <span class="c">// both null = equal</span>
+    <span class="k">return</span> a.val == b.val &amp;&amp; isSame(a.left, b.left) &amp;&amp; isSame(a.right, b.right);
+}
+<span class="c">// 572 Subtree: run isSame at every node -- O(m*n)</span>
+<span class="k">boolean</span> isSubtree(TreeNode s, TreeNode t) {
+    <span class="k">if</span> (s == <span class="k">null</span>) <span class="k">return</span> <span class="k">false</span>;
+    <span class="k">return</span> isSame(s, t) || isSubtree(s.left, t) || isSubtree(s.right, t);
+}</pre>
+    <p class="g"><b>Gotcha (100):</b> <code>return a == b</code> when either is null &mdash; it handles both-null and one-null in one line. <b>Follow-up (572):</b> the O(m+n) answer is to serialise both with null markers and run string matching (KMP); mention it, implement the simple one unless pushed.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 110</span> &middot; Balanced Binary Tree</span><span class="tag">EASY &middot; Amazon, Google, Bloomberg &middot; O(n) with the trick</span></div>
+  <div class="body">
+    <div class="knobs"><b>return</b> the height, or &minus;1 as a poison value meaning &ldquo;already unbalanced&rdquo;</div>
+<pre><span class="k">boolean</span> isBalanced(TreeNode root) { <span class="k">return</span> height(root) != -<span class="s">1</span>; }
+
+<span class="k">int</span> height(TreeNode n) {
+    <span class="k">if</span> (n == <span class="k">null</span>) <span class="k">return</span> <span class="s">0</span>;
+    <span class="k">int</span> l = height(n.left);   <span class="k">if</span> (l == -<span class="s">1</span>) <span class="k">return</span> -<span class="s">1</span>;   <span class="c">// short-circuit</span>
+    <span class="k">int</span> r = height(n.right);  <span class="k">if</span> (r == -<span class="s">1</span>) <span class="k">return</span> -<span class="s">1</span>;
+    <span class="k">if</span> (Math.abs(l - r) &gt; <span class="s">1</span>) <span class="k">return</span> -<span class="s">1</span>;
+    <span class="k">return</span> <span class="s">1</span> + Math.max(l, r);
+}</pre>
+    <p class="g"><b>Gotcha:</b> the naive version calls <code>height()</code> inside <code>isBalanced()</code> at every node &mdash; O(n&sup2;). Encoding &ldquo;unbalanced&rdquo; as a sentinel height makes it one pass. <b>Say:</b> &ldquo;I fold the failure signal into the return value so I only traverse once.&rdquo;</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 543 / 124</span> &middot; Diameter &middot; Binary Tree Maximum Path Sum</span><span class="tag">EASY / HARD &middot; Amazon, Meta, Microsoft, DE Shaw</span></div>
+  <div class="body">
+    <div class="knobs"><b>knob 4</b> &mdash; return one thing, track the answer in a field. Template in &sect;1.</div>
+<pre><span class="k">int</span> best;
+<span class="k">int</span> maxPathSum(TreeNode root) { best = Integer.MIN_VALUE; gain(root); <span class="k">return</span> best; }
+
+<span class="k">int</span> gain(TreeNode n) {                          <span class="c">// RETURNS: best downward gain from n</span>
+    <span class="k">if</span> (n == <span class="k">null</span>) <span class="k">return</span> <span class="s">0</span>;
+    <span class="k">int</span> l = Math.max(gain(n.left),  <span class="s">0</span>);         <span class="c">// a negative branch is worth SKIPPING</span>
+    <span class="k">int</span> r = Math.max(gain(n.right), <span class="s">0</span>);
+    <span class="hl">best = Math.max(best, n.val + l + r);</span>       <span class="c">// path peaks HERE, uses both sides</span>
+    <span class="k">return</span> n.val + Math.max(l, r);              <span class="c">// path continues UP, one side only</span>
+}</pre>
+    <p class="g"><b>Two gotchas, both fatal:</b> (1) <code>Math.max(gain(child), 0)</code> &mdash; you may decline a subtree whose sum is negative; without it, all-negative trees break. (2) initialise <code>best</code> to <code>MIN_VALUE</code>, not 0, because the tree may be entirely negative and the answer is then a single node. <b>543 is the same code</b> counting edges instead of summing values.</p>
+  </div>
+</div>
+
+<h3>3.2 &nbsp;Level order &mdash; BFS variants</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 102 / 199 / 103</span> &middot; Level Order &middot; Right Side View &middot; Zigzag</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft, Bloomberg</span></div>
+  <div class="body">
+<pre><span class="c">// All three are the &sect;1 BFS loop with ONE line changed inside:</span>
+<span class="c">//   102 Level Order    : level.add(n.val)                    -&gt; collect every node</span>
+<span class="c">//   199 Right Side View: if (i == size - 1) res.add(n.val)   -&gt; last of each level</span>
+<span class="c">//   103 Zigzag         : if (levelIndex % 2 == 1) Collections.reverse(level)</span>
+<span class="c">//                        (or use addFirst on a Deque to avoid the reverse)</span></pre>
+    <p class="g"><b>Gotcha (199):</b> the DFS alternative is elegant &mdash; traverse <b>right child first</b>, carrying <code>depth</code>, and record the first node seen at each new depth. Mention it; it's O(h) space instead of O(width). <b>Gotcha (103):</b> reverse the collected list, don't reverse the queue &mdash; reversing the queue corrupts the next level's order.</p>
+  </div>
+</div>
+
+<h3>3.3 &nbsp;BST &mdash; use the ordering or you've missed the point</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 98</span> &middot; Validate BST</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft, Bloomberg &middot; O(n)</span></div>
+  <div class="body">
+    <div class="knobs"><b>knob 2</b> &mdash; top-down bounds. Full derivation and the classic wrong version in &sect;2.</div>
+    <p class="g" style="margin-bottom:0"><b>Second valid approach:</b> do an inorder traversal and check it is strictly increasing &mdash; you only need the previous value, not the whole list. Both are O(n); mention both and say the bounds version fails faster. <b>Use <code>Integer</code>/<code>long</code>, never <code>Integer.MIN_VALUE</code> as a sentinel.</b></p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 230 / 173</span> &middot; Kth Smallest in BST &middot; BST Iterator</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google &middot; O(h) space</span></div>
+  <div class="body">
+    <div class="knobs"><b>inorder = sorted</b> &nbsp;|&nbsp; stop early at k &nbsp;|&nbsp; iterative version <em>is</em> the iterator</div>
+<pre><span class="c">// 230: iterative inorder, decrement k, return when it hits 0. O(h + k), not O(n).</span>
+<span class="k">int</span> kthSmallest(TreeNode root, <span class="k">int</span> k) {
+    Deque&lt;TreeNode&gt; st = <span class="k">new</span> ArrayDeque&lt;&gt;();
+    TreeNode cur = root;
+    <span class="k">while</span> (cur != <span class="k">null</span> || !st.isEmpty()) {
+        <span class="k">while</span> (cur != <span class="k">null</span>) { st.push(cur); cur = cur.left; }
+        cur = st.pop();
+        <span class="k">if</span> (--k == <span class="s">0</span>) <span class="k">return</span> cur.val;
+        cur = cur.right;
+    }
+    <span class="k">return</span> -<span class="s">1</span>;
+}
+<span class="c">// 173: the same stack, frozen between calls. next() = one pop + dive right;</span>
+<span class="c">//      hasNext() = !stack.isEmpty(). O(h) space, amortised O(1) per next().</span></pre>
+    <p class="g"><b>The follow-up that decides the interview (230):</b> &ldquo;what if the BST is modified often and kth is queried often?&rdquo; &rarr; augment each node with its subtree size, then descend in O(h): if <code>leftSize + 1 == k</code> you're there, if <code>k &le; leftSize</code> go left, else go right with <code>k -= leftSize + 1</code>. Have that answer ready.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 235 / 236</span> &middot; LCA in a BST &middot; LCA in a Binary Tree</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft, LinkedIn</span></div>
+  <div class="body">
+    <div class="knobs"><b>235</b> uses the ordering &rarr; O(h), no recursion needed &nbsp;|&nbsp; <b>236</b> is postorder, returns a node</div>
+<pre><span class="c">// 235 BST: the split point IS the LCA. Walk down while both targets are on one side.</span>
+TreeNode lcaBST(TreeNode n, TreeNode p, TreeNode q) {
+    <span class="k">while</span> (n != <span class="k">null</span>) {
+        <span class="k">if</span> (p.val &lt; n.val &amp;&amp; q.val &lt; n.val)      n = n.left;
+        <span class="k">else</span> <span class="k">if</span> (p.val &gt; n.val &amp;&amp; q.val &gt; n.val) n = n.right;
+        <span class="k">else</span> <span class="k">return</span> n;                            <span class="c">// they split here</span>
+    }
+    <span class="k">return</span> <span class="k">null</span>;
+}
+
+<span class="c">// 236 general: postorder. "Did I find something below me?"</span>
+TreeNode lca(TreeNode n, TreeNode p, TreeNode q) {
+    <span class="k">if</span> (n == <span class="k">null</span> || n == p || n == q) <span class="k">return</span> n;   <span class="c">// found one, or bottomed out</span>
+    TreeNode l = lca(n.left, p, q), r = lca(n.right, p, q);
+    <span class="k">if</span> (l != <span class="k">null</span> &amp;&amp; r != <span class="k">null</span>) <span class="k">return</span> n;        <span class="c">// one on each side -&gt; I am the LCA</span>
+    <span class="k">return</span> l != <span class="k">null</span> ? l : r;                    <span class="c">// pass the single find upward</span>
+}</pre>
+    <p class="g"><b>Gotcha (236):</b> the return value is overloaded &mdash; it means &ldquo;the LCA&rdquo; <em>or</em> &ldquo;a target I found&rdquo;, and that's what makes four lines enough. Be ready to explain why: the first node that sees a non-null result from both sides must be the meeting point. <b>Gotcha (235):</b> using the 236 solution on a BST is correct but wastes the ordering &mdash; interviewers mark that down.</p>
+  </div>
+</div>
+
+<h3 class="page-break">3.4 &nbsp;Construction and serialisation</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 105 / 106</span> &middot; Build Tree from Preorder + Inorder</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Bloomberg &middot; O(n) with the map</span></div>
+  <div class="body">
+    <div class="knobs"><b>preorder gives the root; inorder gives the split</b> &nbsp;|&nbsp; index map to avoid an O(n) search</div>
+<pre>Map&lt;Integer, Integer&gt; idx;      <span class="c">// value -&gt; index in inorder</span>
+<span class="k">int</span> pre;                        <span class="c">// cursor into preorder</span>
+
+TreeNode buildTree(<span class="k">int</span>[] preorder, <span class="k">int</span>[] inorder) {
+    idx = <span class="k">new</span> HashMap&lt;&gt;();
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; inorder.length; i++) idx.put(inorder[i], i);
+    pre = <span class="s">0</span>;
+    <span class="k">return</span> build(preorder, <span class="s">0</span>, inorder.length - <span class="s">1</span>);
+}
+TreeNode build(<span class="k">int</span>[] preorder, <span class="k">int</span> lo, <span class="k">int</span> hi) {
+    <span class="k">if</span> (lo &gt; hi) <span class="k">return</span> <span class="k">null</span>;
+    <span class="k">int</span> val = preorder[pre++];                    <span class="c">// next preorder value = this root</span>
+    TreeNode root = <span class="k">new</span> TreeNode(val);
+    <span class="k">int</span> mid = idx.get(val);                       <span class="c">// where it splits inorder</span>
+    root.left  = build(preorder, lo, mid - <span class="s">1</span>);   <span class="c">// LEFT FIRST - preorder demands it</span>
+    root.right = build(preorder, mid + <span class="s">1</span>, hi);
+    <span class="k">return</span> root;
+}</pre>
+    <p class="g"><b>Gotcha:</b> build the left subtree first &mdash; the shared <code>pre</code> cursor must be consumed in preorder sequence, and swapping the two lines silently builds a mirrored tree. <b>106 (inorder + postorder)</b> is the mirror: walk postorder <em>backwards</em> and build the <b>right</b> subtree first. <b>Ask:</b> &ldquo;are values unique?&rdquo; &mdash; the index map depends on it, and it's the clarifying question they want.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 297</span> &middot; Serialize and Deserialize Binary Tree</span><span class="tag">HARD &middot; Amazon, Meta, Google, LinkedIn &middot; O(n)</span></div>
+  <div class="body">
+    <div class="knobs"><b>preorder with explicit null markers</b> &mdash; the markers are what make it decodable</div>
+<pre><span class="c">// serialize: preorder, writing "#" for null</span>
+<span class="k">void</span> ser(TreeNode n, StringBuilder sb) {
+    <span class="k">if</span> (n == <span class="k">null</span>) { sb.append(<span class="s">"#,"</span>); <span class="k">return</span>; }
+    sb.append(n.val).append(<span class="s">','</span>);
+    ser(n.left, sb);  ser(n.right, sb);
+}
+<span class="c">// deserialize: same preorder walk, consuming tokens from a queue</span>
+TreeNode des(Deque&lt;String&gt; tokens) {
+    String t = tokens.poll();
+    <span class="k">if</span> (t.equals(<span class="s">"#"</span>)) <span class="k">return</span> <span class="k">null</span>;
+    TreeNode n = <span class="k">new</span> TreeNode(Integer.parseInt(t));
+    n.left  = des(tokens);
+    n.right = des(tokens);
+    <span class="k">return</span> n;
+}</pre>
+    <p class="g"><b>Gotcha:</b> <b>preorder+inorder cannot reconstruct a tree with duplicate values</b>, which is why serialisation uses null markers instead. Say that when you choose the format. <b>Also say:</b> a level-order format with markers works equally well and is easier to eyeball; the null marker, not the order, is the essential part.</p>
+  </div>
+</div>
+
+<h3>3.5 &nbsp;Path problems &mdash; where trees meet backtracking</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 112 / 113 / 437</span> &middot; Path Sum I, II, III</span><span class="tag">EASY&ndash;MEDIUM &middot; Amazon, Meta, Google &middot; 437 is asked constantly</span></div>
+  <div class="body">
+<pre><span class="c">// 112 "does a root-to-leaf path sum to target?"  -- boolean, subtract as you go</span>
+<span class="k">boolean</span> hasPathSum(TreeNode n, <span class="k">int</span> t) {
+    <span class="k">if</span> (n == <span class="k">null</span>) <span class="k">return</span> <span class="k">false</span>;
+    <span class="k">if</span> (n.left == <span class="k">null</span> &amp;&amp; n.right == <span class="k">null</span>) <span class="k">return</span> t == n.val;   <span class="c">// LEAF, not null</span>
+    <span class="k">return</span> hasPathSum(n.left, t - n.val) || hasPathSum(n.right, t - n.val);
+}
+
+<span class="c">// 113 "list all such paths" -- backtracking (Vol I): add, recurse, REMOVE</span>
+
+<span class="c">// 437 "count paths summing to target, starting/ending ANYWHERE (downward only)"</span>
+<span class="c">//     = prefix sums + a HashMap, exactly like Subarray Sum Equals K on an array.</span>
+<span class="k">int</span> dfs(TreeNode n, <span class="k">long</span> running, <span class="k">int</span> target, Map&lt;Long, Integer&gt; count) {
+    <span class="k">if</span> (n == <span class="k">null</span>) <span class="k">return</span> <span class="s">0</span>;
+    running += n.val;
+    <span class="k">int</span> res = count.getOrDefault(running - target, <span class="s">0</span>);   <span class="c">// paths ending here</span>
+    count.merge(running, <span class="s">1</span>, Integer::sum);
+    res += dfs(n.left, running, target, count) + dfs(n.right, running, target, count);
+    <span class="hl">count.merge(running, -<span class="s">1</span>, Integer::sum);</span>                <span class="c">// UNDO on the way out</span>
+    <span class="k">return</span> res;
+}   <span class="c">// seed: count.put(0L, 1)</span></pre>
+    <p class="g"><b>Gotcha (112):</b> the base case is a <b>leaf</b>, not <code>null</code>. Using <code>null</code> wrongly accepts a single-child node whose partial sum matches. <b>Gotcha (437):</b> the undo line. Without it, prefix sums leak from a left subtree into the right one and you overcount. <b>Say:</b> &ldquo;this is Subarray Sum Equals K on root-to-node prefixes, with backtracking on the map.&rdquo; That connection is the answer they're listening for.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 1448 / 863 / 108 / 114</span> &middot; Good Nodes &middot; Distance K &middot; Sorted Array to BST &middot; Flatten</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Meta</span></div>
+  <div class="body">
+<pre><span class="c">// 1448 Count Good Nodes: knob 2, TOP-DOWN. Carry max-so-far down the path.</span>
+<span class="c">//   dfs(n, maxSoFar): count += (n.val &gt;= maxSoFar); recurse with max(maxSoFar, n.val)</span>
+
+<span class="c">// 863 All Nodes Distance K: a tree question that is really a GRAPH question.</span>
+<span class="c">//   Add parent pointers (one DFS), then BFS k levels from the target. Vol III.</span>
+
+<span class="c">// 108 Sorted Array to BST: mid = (lo+hi)/2 becomes the root -&gt; balanced by</span>
+<span class="c">//   construction. Same split as binary search (Vol VIII).</span>
+
+<span class="c">// 114 Flatten to a Linked List: reverse preorder (right, left, node), keeping a</span>
+<span class="c">//   `prev` pointer: n.right = prev; n.left = null; prev = n.</span></pre>
+    <p class="g"><b>Why 863 is worth an hour:</b> it is the standard demonstration that <b>a tree becomes an undirected graph the moment you need to travel <em>upward</em></b>. Whenever a problem needs parents or siblings, add parent links and switch to BFS.</p>
+  </div>
+</div>
+
+<h3>3.6 &nbsp;Tries &mdash; a tree keyed by characters</h3>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 208</span> &middot; Implement Trie</span><span class="tag">MEDIUM &middot; Amazon, Google, Microsoft, Uber &middot; O(L) per op</span></div>
+  <div class="body">
+    <div class="knobs"><b>node = 26 children + an end flag</b> &nbsp;|&nbsp; the flag is what separates a <em>word</em> from a <em>prefix</em></div>
+<pre><span class="k">class</span> Trie {
+    <span class="k">private</span> <span class="k">final</span> Trie[] next = <span class="k">new</span> Trie[<span class="s">26</span>];
+    <span class="k">private</span> <span class="k">boolean</span> isWord;
+
+    <span class="k">void</span> insert(String w) {
+        Trie node = <span class="k">this</span>;
+        <span class="k">for</span> (<span class="k">char</span> c : w.toCharArray()) {
+            <span class="k">int</span> i = c - <span class="s">'a'</span>;
+            <span class="k">if</span> (node.next[i] == <span class="k">null</span>) node.next[i] = <span class="k">new</span> Trie();
+            node = node.next[i];
+        }
+        node.isWord = <span class="k">true</span>;
+    }
+    <span class="k">private</span> Trie walk(String w) {
+        Trie node = <span class="k">this</span>;
+        <span class="k">for</span> (<span class="k">char</span> c : w.toCharArray()) {
+            node = node.next[c - <span class="s">'a'</span>];
+            <span class="k">if</span> (node == <span class="k">null</span>) <span class="k">return</span> <span class="k">null</span>;
+        }
+        <span class="k">return</span> node;
+    }
+    <span class="k">boolean</span> search(String w)      { Trie n = walk(w); <span class="k">return</span> n != <span class="k">null</span> &amp;&amp; n.isWord; }
+    <span class="k">boolean</span> startsWith(String p) { <span class="k">return</span> walk(p) != <span class="k">null</span>; }
+}</pre>
+    <p class="g"><b>Gotcha:</b> <code>search</code> and <code>startsWith</code> differ <em>only</em> by the <code>isWord</code> check &mdash; that flag is the entire reason a trie node exists. <b>Say:</b> &ldquo;array of 26 for lowercase; I'd switch to a <code>HashMap&lt;Character, Node&gt;</code> for a large or sparse alphabet like Unicode.&rdquo; Complexity is O(L) per operation, <b>independent of how many words are stored</b> &mdash; that's the selling point over a HashSet for prefix queries.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="lc">LC 211</span> &middot; Design Add and Search Words</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google &middot; trie + wildcard DFS</span></div>
+  <div class="body">
+    <div class="knobs"><b>the <code>'.'</code> turns the walk into a search</b> &mdash; branch into all 26 children</div>
+<pre><span class="k">boolean</span> search(String w, <span class="k">int</span> i, Node node) {
+    <span class="k">if</span> (node == <span class="k">null</span>) <span class="k">return</span> <span class="k">false</span>;
+    <span class="k">if</span> (i == w.length()) <span class="k">return</span> node.isWord;
+    <span class="k">char</span> c = w.charAt(i);
+    <span class="k">if</span> (c != <span class="s">'.'</span>) <span class="k">return</span> search(w, i + <span class="s">1</span>, node.next[c - <span class="s">'a'</span>]);
+    <span class="k">for</span> (Node child : node.next)                    <span class="c">// '.' -&gt; try every branch</span>
+        <span class="k">if</span> (child != <span class="k">null</span> &amp;&amp; search(w, i + <span class="s">1</span>, child)) <span class="k">return</span> <span class="k">true</span>;
+    <span class="k">return</span> <span class="k">false</span>;
+}</pre>
+    <p class="g"><b>Gotcha:</b> once a <code>'.'</code> appears the operation is no longer a walk but a DFS, so worst case is O(26&#7488;) for an all-dots query. Say the bound rather than claiming O(L). <b>LC 212 Word Search II</b> combines this trie with grid backtracking &mdash; it lives in <b>Vol I &sect;3.3</b>.</p>
+  </div>
+</div>
+</section>
+
+<!-- ============================ 4. REFERENCE ============================ -->
+<section class="page-break">
+<h2><span class="num">04</span>Reference</h2>
+
+<h3>Complexity</h3>
+<table>
+<tr><th style="width:38%">Operation</th><th style="width:20%">Time</th><th style="width:18%">Space</th><th style="width:24%">Note</th></tr>
+<tr><td>Any full traversal (DFS or BFS)</td><td>O(n)</td><td>O(h) / O(w)</td><td>h = height, w = max width</td></tr>
+<tr><td>Recursion stack, balanced vs skewed</td><td>&mdash;</td><td>O(log n) &rarr; O(n)</td><td>Always quote the skewed case too</td></tr>
+<tr><td>BST search / insert / kth with sizes</td><td>O(h)</td><td>O(1) iterative</td><td>O(n) if the BST is degenerate</td></tr>
+<tr><td>LC 230 kth smallest (inorder)</td><td>O(h + k)</td><td>O(h)</td><td>Not O(n) &mdash; you stop early</td></tr>
+<tr><td>LC 572 subtree of another</td><td>O(m &middot; n)</td><td>O(h)</td><td>O(m + n) via serialise + KMP</td></tr>
+<tr><td>Trie insert / search / startsWith</td><td>O(L)</td><td>O(&Sigma; L &middot; 26)</td><td>Independent of the word count</td></tr>
+<tr><td>Trie with wildcards (LC 211)</td><td>O(26&#7488;) worst</td><td>O(&Sigma; L)</td><td>Every <code>.</code> multiplies the branching</td></tr>
+</table>
+
+<h3>Top bugs, in the order they bite</h3>
+<table>
+<tr><th style="width:38%">Bug</th><th style="width:62%">Symptom &amp; fix</th></tr>
+<tr><td>Only checking parent vs child in LC 98</td><td>Passes samples, fails <code>[5,1,6,null,null,3,7]</code>. Pass bounds down</td></tr>
+<tr><td><code>Integer.MIN_VALUE</code> as a BST bound sentinel</td><td>A node holding MIN_VALUE is rejected. Use <code>Integer</code>/<code>long</code></td></tr>
+<tr><td>Returning the through-path instead of the up-path</td><td>Diameter / max path sum inflate wildly. Return one side, record both</td></tr>
+<tr><td>Not clamping negative gains to 0 in LC 124</td><td>Negative subtrees drag the sum down instead of being skipped</td></tr>
+<tr><td><code>best = 0</code> in LC 124</td><td>All-negative trees return 0. Initialise to <code>MIN_VALUE</code></td></tr>
+<tr><td>Base case <code>null</code> instead of leaf in path sums</td><td>Single-child nodes wrongly count as leaves (LC 112)</td></tr>
+<tr><td>Forgetting the prefix-map undo in LC 437</td><td>Left-subtree prefixes leak into the right subtree; overcount</td></tr>
+<tr><td>Missing the <code>size</code> snapshot in BFS</td><td>Levels merge; right-side view and zigzag both break</td></tr>
+<tr><td>Building right before left in LC 105</td><td>Shared preorder cursor desyncs; you build a mirrored tree</td></tr>
+<tr><td>Recomputing height inside the check (LC 110)</td><td>O(n&sup2;). Fold the failure into the return value</td></tr>
+<tr><td>Treating a BST as a plain binary tree</td><td>Correct but marked down &mdash; you ignored the O(h) structure</td></tr>
+<tr><td>Recursing on a 10&#8309;-node skewed tree</td><td><code>StackOverflowError</code>. Offer the iterative traversal</td></tr>
+</table>
+
+<div class="box key">
+  <div class="lbl">A 60-second opening that works for any tree problem</div>
+  <ol style="margin-bottom:0">
+    <li><b>Say the sentence.</b> &ldquo;<code>solve(node)</code> will return <em>the height of / the sum in / whether</em> the subtree rooted here&hellip;&rdquo;</li>
+    <li><b>State the base case.</b> &ldquo;For <code>null</code> that's 0 / true / null.&rdquo;</li>
+    <li><b>State the combine.</b> &ldquo;My answer is <code>1 + max(left, right)</code>.&rdquo;</li>
+    <li><b>Check knob 4.</b> &ldquo;Can the best answer sit at a non-root node? If so I'll return one value and track the answer in a field.&rdquo;</li>
+    <li><b>Check knob 3.</b> &ldquo;It's a BST, so inorder is sorted and I can descend in O(h) instead of scanning.&rdquo;</li>
+    <li><b>Quote space honestly.</b> &ldquo;O(h) stack &mdash; O(log n) balanced, O(n) if it's a skewed tree.&rdquo;</li>
+  </ol>
+</div>
+
+<h3>Practice ladder</h3>
+<table>
+<tr><th style="width:10%">Session</th><th style="width:46%">Problems</th><th style="width:44%">What you're drilling</th></tr>
+<tr><td><b>1</b></td><td>226 &rarr; 104 &rarr; 100 &rarr; 572 &rarr; 110</td><td>The four-line shape; sentinel return values</td></tr>
+<tr><td><b>2</b></td><td>543 &rarr; 124</td><td>Knob 4 &mdash; return one thing, record another</td></tr>
+<tr><td><b>3</b></td><td>102 &rarr; 199 &rarr; 103</td><td>BFS with the size snapshot</td></tr>
+<tr><td><b>4</b></td><td>98 &rarr; 230 &rarr; 235 &rarr; 173</td><td>BST ordering: bounds, inorder, O(h) descent</td></tr>
+<tr><td><b>5</b></td><td>236 &rarr; 105 &rarr; 106 &rarr; 297</td><td>Returning nodes; construction and serialisation</td></tr>
+<tr><td><b>6</b></td><td>112 &rarr; 113 &rarr; 437 &rarr; 1448</td><td>Paths, backtracking on a tree, top-down state</td></tr>
+<tr><td><b>7</b></td><td>208 &rarr; 211 &rarr; 863</td><td>Tries; and when a tree becomes a graph</td></tr>
+</table>
+
+<div class="box win">
+  <div class="lbl">You own this pattern when you can</div>
+  <ul style="margin-bottom:0">
+    <li>State what the recursive call returns <em>before</em> writing any code, every time.</li>
+    <li>Explain why diameter returns <code>1 + max(l, r)</code> but records <code>l + r</code>.</li>
+    <li>Write iterative inorder from memory, and see that it is also LC 173.</li>
+    <li>Spot when a BST's ordering is being wasted, and when a tree needs parent pointers.</li>
+    <li>Write a Trie in under three minutes and say why <code>isWord</code> exists.</li>
+  </ul>
+</div>
+
+<p class="foot">DSA Pattern Playbook Vol. IV &middot; Trees &amp; Tries &middot; LC 98, 100, 102, 103, 104, 105, 106, 108, 110, 112, 113, 114, 124, 173, 199, 208, 211, 226, 230, 235, 236, 297, 437, 543, 572, 863, 1448</p>
+</section>
+
+</body>
+</html>
