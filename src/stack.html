@@ -112,14 +112,15 @@
 <h3>3.1 &nbsp;Nesting and matching</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 20</span> &middot; Valid Parentheses</span><span class="tag">EASY &middot; Amazon, Google, Meta, Microsoft &middot; O(n)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#12 &middot; T1</span><span class="lc">LC 20</span> &middot; Valid Parentheses</span><span class="tag">EASY &middot; Amazon, Google, Meta, Microsoft &middot; O(n)</span></div>
   <div class="body">
     <p class="g" style="margin-bottom:0">Template in &sect;1. <b>Two failure modes:</b> a mismatched closer, <em>and</em> a non-empty stack at the end. <b>Also guard the empty pop</b> &mdash; <code>")"</code> alone must not throw. <b>Follow-up:</b> LC 32 <em>Longest Valid Parentheses</em>: push indices, seed the stack with <code>-1</code> as a base, and on each <code>')'</code> pop then measure <code>i - stack.peek()</code>. That <code>-1</code> sentinel is knob 5.</p>
+<p style="font-size:8.4pt;color:var(--mut);margin:-4px 0 10px"><span class="bdg s" style="background:var(--accent);color:#fff;font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">#40 &middot; T1</span> = on your sheet (rank &middot; tier) &mdash; <b>do these</b>. &nbsp;<span class="bdg x" style="background:#fff;color:var(--mut);border:1px solid var(--line);font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">EXTRA</span> = not on the sheet, commonly asked &mdash; optional.</p>
   </div>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 155</span> &middot; Min Stack</span><span class="tag">MEDIUM &middot; Amazon, Bloomberg, Google &middot; O(1) all ops</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#63 &middot; T2</span><span class="lc">LC 155</span> &middot; Min Stack</span><span class="tag">MEDIUM &middot; Amazon, Bloomberg, Google &middot; O(1) all ops</span></div>
   <div class="body">
     <div class="knobs"><b>knob 1</b> &mdash; push a pair, or keep a parallel stack of running minima</div>
 <pre><span class="c">// Simplest correct answer: store the running min ALONGSIDE each value.</span>
@@ -138,7 +139,7 @@
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 150 / 227 / 71</span> &middot; Reverse Polish &middot; Basic Calculator II &middot; Simplify Path</span><span class="tag">MEDIUM &middot; Amazon, LinkedIn, Google, Meta</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#62 &middot; T2</span><span class="lc">LC 150 / 227 / 71</span> &middot; Reverse Polish &middot; Basic Calculator II &middot; Simplify Path</span><span class="tag">MEDIUM &middot; Amazon, LinkedIn, Google, Meta</span></div>
   <div class="body">
 <pre><span class="c">// 150 RPN: push operands; on an operator pop TWO and push the result.</span>
 <span class="k">int</span> b = st.pop(), a = st.pop();          <span class="c">// ORDER MATTERS: a is the first popped-second</span>
@@ -161,7 +162,7 @@
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 394</span> &middot; Decode String</span><span class="tag">MEDIUM &middot; Amazon, Google, Bloomberg &middot; O(output length)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#61 &middot; T2</span><span class="lc">LC 394</span> &middot; Decode String</span><span class="tag">MEDIUM &middot; Amazon, Google, Bloomberg &middot; O(output length)</span></div>
   <div class="body">
     <div class="knobs"><b>two stacks</b> &mdash; one for repeat counts, one for the partial string outside each bracket</div>
 <pre>String decodeString(String s) {
@@ -190,7 +191,7 @@
 <h3 class="page-break">3.2 &nbsp;Monotonic stack</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 739</span> &middot; Daily Temperatures</span><span class="tag">MEDIUM &middot; Amazon, Google, Uber &middot; O(n) / O(n)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#13 &middot; T1</span><span class="lc">LC 739</span> &middot; Daily Temperatures</span><span class="tag">MEDIUM &middot; Amazon, Google, Uber &middot; O(n) / O(n)</span></div>
   <div class="body">
     <div class="knobs"><b>next greater</b>, answer is the <em>index gap</em> &nbsp;|&nbsp; <b>knob 1</b> push indices, not temperatures</div>
 <pre><span class="k">int</span>[] dailyTemperatures(<span class="k">int</span>[] t) {
@@ -210,7 +211,7 @@
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 496 / 503 / 901</span> &middot; Next Greater I &middot; Next Greater II (circular) &middot; Stock Span</span><span class="tag">EASY&ndash;MEDIUM &middot; Amazon, Google, Bloomberg</span></div>
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 496 / 503 / 901</span> &middot; Next Greater I &middot; Next Greater II (circular) &middot; Stock Span</span><span class="tag">EASY&ndash;MEDIUM &middot; Amazon, Google, Bloomberg</span></div>
   <div class="body">
 <pre><span class="c">// 496: run nextGreater on nums2, store results in a Map&lt;value, answer&gt;, look up nums1.</span>
 
@@ -228,7 +229,7 @@
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 84</span> &middot; Largest Rectangle in Histogram</span><span class="tag">HARD &middot; Amazon, Google, Meta &middot; O(n) / O(n)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#64 &middot; T2</span><span class="lc">LC 84</span> &middot; Largest Rectangle in Histogram</span><span class="tag">HARD &middot; Amazon, Google, Meta &middot; O(n) / O(n)</span></div>
   <div class="body">
     <div class="knobs"><b>increasing stack</b> &rarr; next smaller on both sides &nbsp;|&nbsp; <b>knob 5</b> a virtual 0 flushes the tail</div>
 <pre><span class="k">int</span> largestRectangleArea(<span class="k">int</span>[] h) {
@@ -251,7 +252,7 @@
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 853</span> &middot; Car Fleet</span><span class="tag">MEDIUM &middot; Google, Amazon &middot; O(n log n)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#123 &middot; T3</span><span class="lc">LC 853</span> &middot; Car Fleet</span><span class="tag">MEDIUM &middot; Google, Amazon &middot; O(n log n)</span></div>
   <div class="body">
     <div class="knobs"><b>sort by position descending</b>, then a monotonic pass over arrival <em>times</em></div>
 <pre><span class="c">// A car merges into the fleet ahead if it would arrive no later than that fleet.</span>

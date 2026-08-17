@@ -210,7 +210,7 @@ List&lt;List&lt;Integer&gt;&gt; adj = <span class="k">new</span> ArrayList&lt;&g
 <h3>3.1 &nbsp;Grids &mdash; the graph is implicit</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 200</span> &middot; Number of Islands</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google, Microsoft, Uber &middot; O(mn)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#37 &middot; T1</span><span class="lc">LC 200</span> &middot; Number of Islands</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google, Microsoft, Uber &middot; O(mn)</span></div>
   <div class="body">
     <div class="knobs"><b>skeleton</b> DFS flood fill &nbsp;|&nbsp; <b>visited</b> sink the land in place &nbsp;|&nbsp; <b>output</b> component count</div>
 <pre><span class="k">int</span> numIslands(<span class="k">char</span>[][] g) {
@@ -226,11 +226,12 @@ List&lt;List&lt;Integer&gt;&gt; adj = <span class="k">new</span> ArrayList&lt;&g
     sink(g, r+<span class="s">1</span>, c); sink(g, r-<span class="s">1</span>, c); sink(g, r, c+<span class="s">1</span>); sink(g, r, c-<span class="s">1</span>);
 }</pre>
     <p class="g"><b>Gotcha:</b> mutating the input is O(1) space but destroys the caller's grid &mdash; say so and offer a <code>boolean[][]</code> if that matters. <b>Follow-up they always ask:</b> &ldquo;what if the grid doesn't fit in memory?&rdquo; &rarr; union-find over row pairs streamed in, or BFS to bound the recursion depth. <b>Sibling:</b> LC 695 <em>Max Area of Island</em> is this with <code>sink</code> returning <code>1 + the four calls</code>.</p>
+<p style="font-size:8.4pt;color:var(--mut);margin:-4px 0 10px"><span class="bdg s" style="background:var(--accent);color:#fff;font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">#40 &middot; T1</span> = on your sheet (rank &middot; tier) &mdash; <b>do these</b>. &nbsp;<span class="bdg x" style="background:#fff;color:var(--mut);border:1px solid var(--line);font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">EXTRA</span> = not on the sheet, commonly asked &mdash; optional.</p>
   </div>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 994</span> &middot; Rotting Oranges</span><span class="tag">MEDIUM &middot; Amazon, Google, Microsoft &middot; multi-source BFS</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#38 &middot; T1</span><span class="lc">LC 994</span> &middot; Rotting Oranges</span><span class="tag">MEDIUM &middot; Amazon, Google, Microsoft &middot; multi-source BFS</span></div>
   <div class="body">
     <div class="knobs"><b>skeleton</b> BFS &nbsp;|&nbsp; <b>multi-source</b> &mdash; seed the queue with <em>every</em> rotten orange &nbsp;|&nbsp; <b>output</b> level count</div>
 <pre><span class="k">int</span> orangesRotting(<span class="k">int</span>[][] g) {
@@ -261,7 +262,7 @@ List&lt;List&lt;Integer&gt;&gt; adj = <span class="k">new</span> ArrayList&lt;&g
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 417 / 130</span> &middot; Pacific Atlantic Water Flow &middot; Surrounded Regions</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta &middot; knob 5</span></div>
+  <div class="head"><span class="t"><span class="bdg s">SHEET &middot; T2</span><span class="lc">LC 417 / 130</span> &middot; Pacific Atlantic Water Flow &middot; Surrounded Regions</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta &middot; knob 5</span></div>
   <div class="body">
     <div class="knobs"><b>skeleton</b> DFS &nbsp;|&nbsp; <b>direction REVERSED</b> &mdash; start at the border, walk inwards</div>
 <pre><span class="c">// LC 417: two DFS sweeps from the ocean edges, walking UPHILL (g[next] &gt;= g[cur]).</span>
@@ -277,7 +278,7 @@ List&lt;List&lt;Integer&gt;&gt; adj = <span class="k">new</span> ArrayList&lt;&g
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 1091 / 542 / 733</span> &middot; Shortest Path in Binary Matrix &middot; 01 Matrix &middot; Flood Fill</span><span class="tag">EASY&ndash;MEDIUM &middot; Amazon, Google, Meta</span></div>
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 1091 / 542 / 733</span> &middot; Shortest Path in Binary Matrix &middot; 01 Matrix &middot; Flood Fill</span><span class="tag">EASY&ndash;MEDIUM &middot; Amazon, Google, Meta</span></div>
   <div class="body">
 <pre><span class="c">// 1091: BFS with EIGHT directions; answer counts CELLS not steps, so start at 1.</span>
 <span class="c">//       Reject immediately if grid[0][0] == 1 or the target cell is blocked.</span>
@@ -291,7 +292,7 @@ List&lt;List&lt;Integer&gt;&gt; adj = <span class="k">new</span> ArrayList&lt;&g
 <h3>3.2 &nbsp;Traversal on an explicit graph</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 133</span> &middot; Clone Graph</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google, Uber &middot; O(V + E)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#35 &middot; T1</span><span class="lc">LC 133</span> &middot; Clone Graph</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google, Uber &middot; O(V + E)</span></div>
   <div class="body">
     <div class="knobs"><b>skeleton</b> DFS &nbsp;|&nbsp; <b>visited</b> is a <code>Map&lt;old, new&gt;</code> &mdash; it doubles as the memo</div>
 <pre>Map&lt;Node, Node&gt; seen = <span class="k">new</span> HashMap&lt;&gt;();
@@ -309,7 +310,7 @@ Node cloneGraph(Node node) {
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 127</span> &middot; Word Ladder</span><span class="tag">HARD &middot; Amazon, Meta, Google, Uber &middot; O(N&middot;L&middot;26)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#94 &middot; T2</span><span class="lc">LC 127</span> &middot; Word Ladder</span><span class="tag">HARD &middot; Amazon, Meta, Google, Uber &middot; O(N&middot;L&middot;26)</span></div>
   <div class="body">
     <div class="knobs"><b>skeleton</b> BFS (shortest &rarr; never DFS) &nbsp;|&nbsp; <b>graph is implicit</b> &mdash; generate neighbours by mutating letters</div>
 <pre><span class="k">int</span> ladderLength(String begin, String end, List&lt;String&gt; wordList) {
@@ -343,7 +344,7 @@ Node cloneGraph(Node node) {
 <h3 class="page-break">3.3 &nbsp;Topological sort &mdash; anything with prerequisites</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 207 / 210</span> &middot; Course Schedule I &amp; II</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google, Uber, Microsoft &middot; O(V + E)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">SHEET &middot; T1</span><span class="lc">LC 207 / 210</span> &middot; Course Schedule I &amp; II</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google, Uber, Microsoft &middot; O(V + E)</span></div>
   <div class="body">
     <div class="knobs"><b>skeleton</b> Kahn's &nbsp;|&nbsp; <b>directed</b> edge prereq &rarr; course &nbsp;|&nbsp; <b>output</b> boolean (207) or the order (210)</div>
     <p style="font-size:8.8pt">Identical code. <b>207</b> returns <code>k == n</code>; <b>210</b> returns the <code>order</code> array (or empty on a cycle). Use the skeleton from &sect;1 verbatim.</p>
@@ -352,7 +353,7 @@ Node cloneGraph(Node node) {
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 269</span> &middot; Alien Dictionary</span><span class="tag">HARD &middot; Amazon, Meta, Google, Airbnb &middot; the modelling problem</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#39 &middot; T1</span><span class="lc">LC 269</span> &middot; Alien Dictionary</span><span class="tag">HARD &middot; Amazon, Meta, Google, Airbnb &middot; the modelling problem</span></div>
   <div class="body">
     <div class="knobs"><b>skeleton</b> topo sort &nbsp;|&nbsp; <b>the work is building the graph</b>, not sorting it</div>
 <pre><span class="c">// Compare each ADJACENT pair of words. The FIRST differing character gives</span>
@@ -372,7 +373,7 @@ Node cloneGraph(Node node) {
 <h3>3.4 &nbsp;Union-Find &mdash; connectivity without traversal</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 323 / 547 / 261</span> &middot; Connected Components &middot; Provinces &middot; Graph Valid Tree</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta, Uber</span></div>
+  <div class="head"><span class="t"><span class="bdg s">SHEET &middot; T2</span><span class="lc">LC 323 / 547 / 261</span> &middot; Connected Components &middot; Provinces &middot; Graph Valid Tree</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta, Uber</span></div>
   <div class="body">
     <div class="knobs"><b>skeleton</b> DSU from &sect;1 &nbsp;|&nbsp; the answer is <code>components</code>, or what <code>union</code> returns</div>
 <pre><span class="c">// LC 323 Number of Connected Components:</span>
@@ -393,7 +394,7 @@ DSU dsu = <span class="k">new</span> DSU(n);
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 684</span> &middot; Redundant Connection</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; O(n &middot; &alpha;)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#93 &middot; T2</span><span class="lc">LC 684</span> &middot; Redundant Connection</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; O(n &middot; &alpha;)</span></div>
   <div class="body">
 <pre><span class="c">// Return the first edge whose endpoints were ALREADY connected.</span>
 <span class="k">for</span> (<span class="k">int</span>[] e : edges) <span class="k">if</span> (!dsu.union(e[<span class="s">0</span>], e[<span class="s">1</span>])) <span class="k">return</span> e;</pre>
@@ -402,7 +403,7 @@ DSU dsu = <span class="k">new</span> DSU(n);
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 721 / 399</span> &middot; Accounts Merge &middot; Evaluate Division</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google &middot; very frequently asked</span></div>
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 721 / 399</span> &middot; Accounts Merge &middot; Evaluate Division</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google &middot; very frequently asked</span></div>
   <div class="body">
     <div class="knobs"><b>not on the sheet, but asked constantly</b> &mdash; union-find where the nodes are strings</div>
 <pre><span class="c">// LC 721 Accounts Merge: union every email in an account with the FIRST email</span>
@@ -421,7 +422,7 @@ DSU dsu = <span class="k">new</span> DSU(n);
 <h3>3.5 &nbsp;Weighted shortest path and MST</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 743</span> &middot; Network Delay Time</span><span class="tag">MEDIUM &middot; Amazon, Google, Uber &middot; textbook Dijkstra</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#97 &middot; T2</span><span class="lc">LC 743</span> &middot; Network Delay Time</span><span class="tag">MEDIUM &middot; Amazon, Google, Uber &middot; textbook Dijkstra</span></div>
   <div class="body">
     <div class="knobs"><b>skeleton</b> Dijkstra from &sect;1 &nbsp;|&nbsp; <b>output</b> = <code>max(dist)</code>, or &minus;1 if any node is unreachable</div>
     <p class="g" style="margin-bottom:0"><b>Gotcha:</b> the answer is the <em>maximum</em> of all shortest distances (the last node to hear the signal), not the sum and not the minimum. Then check every node was reached. Use the &sect;1 code verbatim &mdash; this problem exists to test whether you can write Dijkstra cleanly under time pressure, so practise typing it until it is muscle memory.</p>
@@ -429,7 +430,7 @@ DSU dsu = <span class="k">new</span> DSU(n);
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 787</span> &middot; Cheapest Flights Within K Stops</span><span class="tag">MEDIUM &middot; Amazon, Google, Uber &middot; knob 6</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#95 &middot; T2</span><span class="lc">LC 787</span> &middot; Cheapest Flights Within K Stops</span><span class="tag">MEDIUM &middot; Amazon, Google, Uber &middot; knob 6</span></div>
   <div class="body">
     <div class="knobs"><b>skeleton</b> Bellman-Ford, exactly <code>K+1</code> rounds &nbsp;|&nbsp; plain Dijkstra is <b>wrong</b> here</div>
 <pre><span class="k">int</span> findCheapestPrice(<span class="k">int</span> n, <span class="k">int</span>[][] flights, <span class="k">int</span> src, <span class="k">int</span> dst, <span class="k">int</span> k) {
@@ -451,7 +452,7 @@ DSU dsu = <span class="k">new</span> DSU(n);
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 1584</span> &middot; Min Cost to Connect All Points</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; Prim's MST, O(n&sup2;)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#96 &middot; T2</span><span class="lc">LC 1584</span> &middot; Min Cost to Connect All Points</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; Prim's MST, O(n&sup2;)</span></div>
   <div class="body">
     <div class="knobs"><b>skeleton</b> MST &mdash; the graph is <b>complete</b>, so build edges lazily</div>
 <pre><span class="c">// Prim's: grow one tree, always adding the cheapest edge leaving it.</span>
@@ -480,7 +481,7 @@ DSU dsu = <span class="k">new</span> DSU(n);
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 778</span> &middot; Swim in Rising Water</span><span class="tag">HARD &middot; Amazon, Google &middot; minimax path</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#133 &middot; T3</span><span class="lc">LC 778</span> &middot; Swim in Rising Water</span><span class="tag">HARD &middot; Amazon, Google &middot; minimax path</span></div>
   <div class="body">
     <div class="knobs"><b>skeleton</b> Dijkstra with <code>max</code> instead of <code>+</code> &nbsp;|&nbsp; alternative: binary search + DFS</div>
 <pre><span class="c">// You want the path whose HIGHEST cell is as low as possible ("minimax path").</span>
@@ -495,7 +496,7 @@ DSU dsu = <span class="k">new</span> DSU(n);
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 332</span> &middot; Reconstruct Itinerary</span><span class="tag">HARD &middot; Amazon, Google, Uber &middot; Hierholzer</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#132 &middot; T3</span><span class="lc">LC 332</span> &middot; Reconstruct Itinerary</span><span class="tag">HARD &middot; Amazon, Google, Uber &middot; Hierholzer</span></div>
   <div class="body">
     <div class="knobs"><b>skeleton</b> Eulerian path &mdash; use <b>every edge</b> exactly once (not every node)</div>
 <pre><span class="c">// Hierholzer: DFS greedily to the lexicographically smallest unused edge; when a</span>

@@ -159,15 +159,16 @@ Arrays.sort(iv, (a, b) -&gt; Integer.compare(a[<span class="s">1</span>], b[<spa
 <h2><span class="num">03</span>The Questions</h2>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 56</span> &middot; Merge Intervals</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google, Microsoft, Bloomberg &middot; O(n log n)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#50 &middot; T1</span><span class="lc">LC 56</span> &middot; Merge Intervals</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google, Microsoft, Bloomberg &middot; O(n log n)</span></div>
   <div class="body">
     <div class="knobs"><b>sort by start</b> &nbsp;|&nbsp; extend the last block or push a new one &nbsp;|&nbsp; skeleton 1 in &sect;1</div>
     <p class="g" style="margin-bottom:0"><b>Gotcha:</b> <code>Math.max</code> when extending &mdash; sorting by start doesn't sort by end, so <code>[1,10]</code> followed by <code>[2,3]</code> must stay <code>[1,10]</code>. <b>Gotcha:</b> use <code>Integer.compare</code> in the comparator, not <code>a[0] - b[0]</code>, which overflows on large coordinates. <b>Follow-up:</b> &ldquo;what if intervals stream in?&rdquo; &rarr; a <code>TreeMap</code> keyed by start, with <code>floorEntry</code>/<code>ceilingEntry</code> to find neighbours &mdash; that's LC 715 / 352 territory.</p>
+<p style="font-size:8.4pt;color:var(--mut);margin:-4px 0 10px"><span class="bdg s" style="background:var(--accent);color:#fff;font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">#40 &middot; T1</span> = on your sheet (rank &middot; tier) &mdash; <b>do these</b>. &nbsp;<span class="bdg x" style="background:#fff;color:var(--mut);border:1px solid var(--line);font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">EXTRA</span> = not on the sheet, commonly asked &mdash; optional.</p>
   </div>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 57</span> &middot; Insert Interval</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta, LinkedIn &middot; O(n)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#110 &middot; T2</span><span class="lc">LC 57</span> &middot; Insert Interval</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta, LinkedIn &middot; O(n)</span></div>
   <div class="body">
     <div class="knobs"><b>input already sorted</b> &rarr; no sort &nbsp;|&nbsp; three phases &mdash; skeleton 2 in &sect;1</div>
     <p class="g" style="margin-bottom:0"><b>Gotcha:</b> the phase-1 condition is <code>intervals[i][1] &lt; newInterval[0]</code> (strictly ends before) and phase 2 is <code>intervals[i][0] &lt;= newInterval[1]</code> (starts at or before the end). Both boundaries are inclusive-sensitive &mdash; write them down before coding. <b>Say:</b> &ldquo;the list is already sorted so this is O(n), not O(n log n)&rdquo;; that's the difference between this and LC 56 and the reason both exist.</p>
@@ -175,7 +176,7 @@ Arrays.sort(iv, (a, b) -&gt; Integer.compare(a[<span class="s">1</span>], b[<spa
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 252 / 253</span> &middot; Meeting Rooms I &amp; II</span><span class="tag">EASY / MEDIUM &middot; Amazon, Meta, Google, Uber, Bloomberg</span></div>
+  <div class="head"><span class="t"><span class="bdg s">SHEET &middot; T1</span><span class="lc">LC 252 / 253</span> &middot; Meeting Rooms I &amp; II</span><span class="tag">EASY / MEDIUM &middot; Amazon, Meta, Google, Uber, Bloomberg</span></div>
   <div class="body">
     <div class="knobs"><b>252</b> any overlap at all? &nbsp;|&nbsp; <b>253</b> maximum concurrent &mdash; heap or sweep, both in &sect;1</div>
 <pre><span class="c">// 252: sort by start; a conflict exists iff some meeting starts before the previous ends.</span>
@@ -188,7 +189,7 @@ Arrays.sort(iv, (a, b) -&gt; Integer.compare(a[<span class="s">0</span>], b[<spa
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 435 / 452</span> &middot; Non-overlapping Intervals &middot; Minimum Arrows to Burst Balloons</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; the same greedy</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#111 &middot; T2</span><span class="lc">LC 435 / 452</span> &middot; Non-overlapping Intervals &middot; Minimum Arrows to Burst Balloons</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; the same greedy</span></div>
   <div class="body">
     <div class="knobs"><b>sort by END</b> &nbsp;|&nbsp; skeleton 4 in &sect;1 &nbsp;|&nbsp; the exchange argument is the answer</div>
 <pre><span class="c">// 435: minimum removals = n - (max non-overlapping kept). Touching is allowed,</span>
@@ -206,7 +207,7 @@ Arrays.sort(pts, (a, b) -&gt; Integer.compare(a[<span class="s">1</span>], b[<sp
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 986</span> &middot; Interval List Intersections</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google &middot; O(m + n) &mdash; not on the sheet, asked often</span></div>
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 986</span> &middot; Interval List Intersections</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google &middot; O(m + n) &mdash; not on the sheet, asked often</span></div>
   <div class="body">
     <div class="knobs"><b>two pointers</b> over two already-sorted lists &nbsp;|&nbsp; the intersection formula is the whole problem</div>
 <pre><span class="k">int</span> i = <span class="s">0</span>, j = <span class="s">0</span>;
@@ -221,7 +222,7 @@ Arrays.sort(pts, (a, b) -&gt; Integer.compare(a[<span class="s">1</span>], b[<sp
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 1851</span> &middot; Minimum Interval to Include Each Query</span><span class="tag">HARD &middot; Amazon, Google &middot; O((n + q) log(n + q))</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#138 &middot; T3</span><span class="lc">LC 1851</span> &middot; Minimum Interval to Include Each Query</span><span class="tag">HARD &middot; Amazon, Google &middot; O((n + q) log(n + q))</span></div>
   <div class="body">
     <div class="knobs"><b>knob 6</b> &mdash; sort queries too, then sweep with a heap keyed by interval <em>size</em></div>
 <pre><span class="c">// Process queries in increasing order. Push every interval that has STARTED by now,</span>

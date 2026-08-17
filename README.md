@@ -37,6 +37,20 @@ Volumes cross-reference each other, so a problem is explained once and pointed a
 elsewhere — Word Search II lives in Vol I even though the sheet files it under Tries;
 Target Sum lives in Vol II even though it starts as backtracking.
 
+## Sheet questions vs extras
+
+Every problem card carries a badge:
+
+- **`#40 · T1`** — the question is on your sheet, showing its rank and tier. **These are the ones to cover.**
+- **`EXTRA`** — not on the sheet, but commonly asked. Optional.
+
+126 of the 147 cards contain a sheet question; 21 are extras-only. All 142 sheet
+questions appear in some volume. A further ~45 extras appear only as a table row or a
+sibling pointer rather than a full card.
+
+Badges are generated from `DSA-Sheet.csv`, so if you add a row to the sheet, that
+problem's card will pick up its rank and tier on the next render.
+
 ## The sheet
 
 `DSA-Sheet.csv` is the source of truth for what to solve and what's done.

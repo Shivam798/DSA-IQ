@@ -135,14 +135,15 @@ LC 25  Reverse k-Group= reverse, k nodes at a time, reattaching each block</pre>
 <h3>3.1 &nbsp;The primitives</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 206 / 21 / 876</span> &middot; Reverse &middot; Merge Two Sorted &middot; Middle of the List</span><span class="tag">EASY &middot; Amazon, Meta, Microsoft, Apple</span></div>
+  <div class="head"><span class="t"><span class="bdg s">SHEET &middot; T1</span><span class="lc">LC 206 / 21 / 876</span> &middot; Reverse &middot; Merge Two Sorted &middot; Middle of the List</span><span class="tag">EASY &middot; Amazon, Meta, Microsoft, Apple</span></div>
   <div class="body">
     <p class="g" style="margin-bottom:0">All three templates are in &sect;1. <b>Type each ten times.</b> They are subroutines in most of the rest of this volume, and fumbling them costs disproportionate credibility. <b>LC 206 follow-up:</b> the recursive version &mdash; <code>ListNode p = reverse(head.next); head.next.next = head; head.next = null; return p;</code> &mdash; is elegant but O(n) stack. Mention both and say which you'd ship and why.</p>
+<p style="font-size:8.4pt;color:var(--mut);margin:-4px 0 10px"><span class="bdg s" style="background:var(--accent);color:#fff;font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">#40 &middot; T1</span> = on your sheet (rank &middot; tier) &mdash; <b>do these</b>. &nbsp;<span class="bdg x" style="background:#fff;color:var(--mut);border:1px solid var(--line);font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">EXTRA</span> = not on the sheet, commonly asked &mdash; optional.</p>
   </div>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 19</span> &middot; Remove Nth Node From End</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft &middot; one pass, O(1)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#72 &middot; T2</span><span class="lc">LC 19</span> &middot; Remove Nth Node From End</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft &middot; one pass, O(1)</span></div>
   <div class="body">
     <div class="knobs"><b>knob 3</b> gap of n &nbsp;|&nbsp; <b>knob 1</b> dummy head &mdash; the head itself may be removed</div>
 <pre>ListNode removeNthFromEnd(ListNode head, <span class="k">int</span> n) {
@@ -161,7 +162,7 @@ LC 25  Reverse k-Group= reverse, k nodes at a time, reattaching each block</pre>
 <h3>3.2 &nbsp;Compositions</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 143</span> &middot; Reorder List</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft &middot; three primitives</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#73 &middot; T2</span><span class="lc">LC 143</span> &middot; Reorder List</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft &middot; three primitives</span></div>
   <div class="body">
     <div class="knobs"><b>find middle</b> &rarr; <b>reverse the tail</b> &rarr; <b>merge alternately</b></div>
 <pre><span class="k">void</span> reorderList(ListNode head) {
@@ -191,7 +192,7 @@ LC 25  Reverse k-Group= reverse, k nodes at a time, reattaching each block</pre>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 2</span> &middot; Add Two Numbers</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Bloomberg, Adobe &middot; O(max(m,n))</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#69 &middot; T2</span><span class="lc">LC 2</span> &middot; Add Two Numbers</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Bloomberg, Adobe &middot; O(max(m,n))</span></div>
   <div class="body">
     <div class="knobs"><b>digits stored least-significant first</b> &mdash; so you add in list order &nbsp;|&nbsp; carry out past the end</div>
 <pre>ListNode addTwoNumbers(ListNode a, ListNode b) {
@@ -212,7 +213,7 @@ LC 25  Reverse k-Group= reverse, k nodes at a time, reattaching each block</pre>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 25 / 92 / 234</span> &middot; Reverse k-Group &middot; Reverse Between &middot; Palindrome List</span><span class="tag">MEDIUM&ndash;HARD &middot; Amazon, Meta, Microsoft</span></div>
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 25 / 92 / 234</span> &middot; Reverse k-Group &middot; Reverse Between &middot; Palindrome List</span><span class="tag">MEDIUM&ndash;HARD &middot; Amazon, Meta, Microsoft</span></div>
   <div class="body">
 <pre><span class="c">// 234 Palindrome: find middle -&gt; reverse second half -&gt; walk both, compare.</span>
 <span class="c">//   O(1) space. Politeness point: restore the list afterwards if asked.</span>
@@ -235,14 +236,14 @@ LC 25  Reverse k-Group= reverse, k nodes at a time, reattaching each block</pre>
 <h3>3.3 &nbsp;Cycles</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 141 / 142</span> &middot; Linked List Cycle I &amp; II</span><span class="tag">EASY / MEDIUM &middot; Amazon, Microsoft, Bloomberg &middot; O(1) space</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#16 &middot; T1</span><span class="lc">LC 141 / 142</span> &middot; Linked List Cycle I &amp; II</span><span class="tag">EASY / MEDIUM &middot; Amazon, Microsoft, Bloomberg &middot; O(1) space</span></div>
   <div class="body">
     <p class="g" style="margin-bottom:0">Both phases in &sect;1, with the proof. <b>Always mention the HashSet solution first</b> (O(n) space, trivially correct), then offer Floyd's for O(1) &mdash; that ordering shows you optimised deliberately rather than pattern-matched. <b>Gotcha:</b> the loop guard must be <code>fast != null &amp;&amp; fast.next != null</code>; checking only <code>fast != null</code> throws on an even-length acyclic list.</p>
   </div>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 287</span> &middot; Find the Duplicate Number</span><span class="tag">MEDIUM &middot; Amazon, Google, Microsoft &middot; the disguised cycle</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#71 &middot; T2</span><span class="lc">LC 287</span> &middot; Find the Duplicate Number</span><span class="tag">MEDIUM &middot; Amazon, Google, Microsoft &middot; the disguised cycle</span></div>
   <div class="body">
     <div class="knobs"><b>the array is a linked list</b> &mdash; <code>i &rarr; a[i]</code> is a &ldquo;next&rdquo; pointer, and the duplicate is the cycle entrance</div>
 <pre><span class="c">// n+1 values in 1..n means two indices point to the same place -&gt; a cycle exists,</span>
@@ -261,7 +262,7 @@ LC 25  Reverse k-Group= reverse, k nodes at a time, reattaching each block</pre>
 <h3>3.4 &nbsp;Design and copying</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 146</span> &middot; LRU Cache</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft, Uber, Google &middot; O(1) both ops</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#19 &middot; T1</span><span class="lc">LC 146</span> &middot; LRU Cache</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft, Uber, Google &middot; O(1) both ops</span></div>
   <div class="body">
     <div class="knobs"><b>HashMap + doubly linked list</b> &mdash; the map gives O(1) lookup, the list gives O(1) reordering</div>
 <pre><span class="c">// Node has prev AND next. Two sentinel nodes remove every null check:</span>
@@ -297,7 +298,7 @@ LC 25  Reverse k-Group= reverse, k nodes at a time, reattaching each block</pre>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 138</span> &middot; Copy List with Random Pointer</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft, Bloomberg &middot; O(1) space possible</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#70 &middot; T2</span><span class="lc">LC 138</span> &middot; Copy List with Random Pointer</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft, Bloomberg &middot; O(1) space possible</span></div>
   <div class="body">
     <div class="knobs"><b>two answers</b> &mdash; a <code>Map&lt;old,new&gt;</code> (easy, O(n) space) or interleaving (clever, O(1))</div>
 <pre><span class="c">// APPROACH 1 - HashMap, two passes. Say this first; it is perfectly acceptable.</span>
@@ -313,7 +314,7 @@ LC 25  Reverse k-Group= reverse, k nodes at a time, reattaching each block</pre>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 23 / 160 / 148</span> &middot; Merge k Lists &middot; Intersection &middot; Sort List</span><span class="tag">MEDIUM&ndash;HARD &middot; Amazon, Meta, Google, Uber</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#20 &middot; T1</span><span class="lc">LC 23 / 160 / 148</span> &middot; Merge k Lists &middot; Intersection &middot; Sort List</span><span class="tag">MEDIUM&ndash;HARD &middot; Amazon, Meta, Google, Uber</span></div>
   <div class="body">
 <pre><span class="c">// 23 Merge k Sorted Lists: min-heap O(N log k), or divide-and-conquer pairwise</span>
 <span class="c">//    merging (also O(N log k), O(1) space). Full treatment in Vol X.</span>

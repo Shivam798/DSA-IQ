@@ -136,14 +136,15 @@ ListNode dummy = <span class="k">new</span> ListNode(<span class="s">0</span>), 
 <h3>3.1 &nbsp;Top k</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 215</span> &middot; Kth Largest Element in an Array</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google, Microsoft &middot; full ladder in &sect;1</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#29 &middot; T1</span><span class="lc">LC 215</span> &middot; Kth Largest Element in an Array</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google, Microsoft &middot; full ladder in &sect;1</span></div>
   <div class="body">
     <p class="g" style="margin-bottom:0"><b>Present all three rungs and let them choose.</b> The discriminating question is &ldquo;what if the input is a stream you can't hold in memory?&rdquo; &mdash; then quickselect is impossible (it needs random access and mutates the array) and the size-k heap is the only option. <b>Have the random-pivot answer ready</b> for the O(n&sup2;) objection.</p>
+<p style="font-size:8.4pt;color:var(--mut);margin:-4px 0 10px"><span class="bdg s" style="background:var(--accent);color:#fff;font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">#40 &middot; T1</span> = on your sheet (rank &middot; tier) &mdash; <b>do these</b>. &nbsp;<span class="bdg x" style="background:#fff;color:var(--mut);border:1px solid var(--line);font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">EXTRA</span> = not on the sheet, commonly asked &mdash; optional.</p>
   </div>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 973</span> &middot; K Closest Points to Origin</span><span class="tag">MEDIUM &middot; Amazon, Meta, Uber, Google &middot; O(n log k)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#84 &middot; T2</span><span class="lc">LC 973</span> &middot; K Closest Points to Origin</span><span class="tag">MEDIUM &middot; Amazon, Meta, Uber, Google &middot; O(n log k)</span></div>
   <div class="body">
     <div class="knobs"><b>polarity</b> keep the k <em>closest</em> &rarr; evict the farthest &rarr; <b>max-heap on distance</b></div>
 <pre><span class="k">int</span>[][] kClosest(<span class="k">int</span>[][] pts, <span class="k">int</span> k) {
@@ -160,7 +161,7 @@ ListNode dummy = <span class="k">new</span> ListNode(<span class="s">0</span>), 
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 347 / 692</span> &middot; Top K Frequent Elements &middot; Top K Frequent Words</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google, Uber</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#6 &middot; T1</span><span class="lc">LC 347 / 692</span> &middot; Top K Frequent Elements &middot; Top K Frequent Words</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google, Uber</span></div>
   <div class="body">
 <pre><span class="c">// 347: count, then EITHER a size-k min-heap on frequency O(n log k),</span>
 <span class="c">//      OR bucket sort by frequency O(n) -- see Vol V &sect;3.3 for the full ladder.</span>
@@ -179,7 +180,7 @@ PriorityQueue&lt;String&gt; pq = <span class="k">new</span> PriorityQueue&lt;&gt
 <h3>3.2 &nbsp;Streaming</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 295</span> &middot; Find Median from Data Stream</span><span class="tag">HARD &middot; Amazon, Google, Microsoft, Uber &middot; O(log n) add, O(1) find</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#30 &middot; T1</span><span class="lc">LC 295</span> &middot; Find Median from Data Stream</span><span class="tag">HARD &middot; Amazon, Google, Microsoft, Uber &middot; O(log n) add, O(1) find</span></div>
   <div class="body">
     <div class="knobs"><b>two heaps</b> &mdash; template and the branch-free add in &sect;1</div>
     <p class="g"><b>Two invariants to state before coding:</b> (1) <em>ordering</em> &mdash; every element in <code>lo</code> is &le; every element in <code>hi</code>; (2) <em>size</em> &mdash; <code>lo.size()</code> is either equal to or one more than <code>hi.size()</code>. The three-step add maintains both without branching.</p>
@@ -188,7 +189,7 @@ PriorityQueue&lt;String&gt; pq = <span class="k">new</span> PriorityQueue&lt;&gt
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 703 / 1046</span> &middot; Kth Largest in a Stream &middot; Last Stone Weight</span><span class="tag">EASY &middot; Amazon, Google &middot; the warm-ups</span></div>
+  <div class="head"><span class="t"><span class="bdg s">SHEET &middot; T3</span><span class="lc">LC 703 / 1046</span> &middot; Kth Largest in a Stream &middot; Last Stone Weight</span><span class="tag">EASY &middot; Amazon, Google &middot; the warm-ups</span></div>
   <div class="body">
 <pre><span class="c">// 703: a size-k min-heap held across calls. add() pushes, trims to k, returns peek().</span>
 <span class="c">//      This is the &sect;1 template with the loop turned inside out -- exactly why the</span>
@@ -207,7 +208,7 @@ PriorityQueue&lt;String&gt; pq = <span class="k">new</span> PriorityQueue&lt;&gt
 <h3>3.3 &nbsp;Merging and scheduling</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 23</span> &middot; Merge k Sorted Lists</span><span class="tag">HARD &middot; Amazon, Meta, Google, Uber &middot; O(N log k)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#20 &middot; T1</span><span class="lc">LC 23</span> &middot; Merge k Sorted Lists</span><span class="tag">HARD &middot; Amazon, Meta, Google, Uber &middot; O(N log k)</span></div>
   <div class="body">
     <div class="knobs"><b>k-way merge</b> &mdash; template in &sect;1 &nbsp;|&nbsp; the alternative is divide-and-conquer pairwise merging</div>
     <p class="g"><b>Two accepted answers, know both:</b> the heap (O(N log k) time, O(k) space) and <b>divide and conquer</b> &mdash; merge lists pairwise, halving the list count each round, also O(N log k) but O(1) extra space and often faster in practice because it avoids heap overhead. <b>The wrong answer</b> is merging one at a time into an accumulator: that's O(N&middot;k).</p>
@@ -216,7 +217,7 @@ PriorityQueue&lt;String&gt; pq = <span class="k">new</span> PriorityQueue&lt;&gt
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 621</span> &middot; Task Scheduler</span><span class="tag">MEDIUM &middot; Amazon, Meta, Uber, Google &middot; two valid answers</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#85 &middot; T2</span><span class="lc">LC 621</span> &middot; Task Scheduler</span><span class="tag">MEDIUM &middot; Amazon, Meta, Uber, Google &middot; two valid answers</span></div>
   <div class="body">
     <div class="knobs"><b>greedy</b> &mdash; always run the most frequent available task &nbsp;|&nbsp; or skip the heap entirely with a formula</div>
 <pre><span class="c">// APPROACH 1 - simulation: max-heap of counts + a cooldown queue of {count, readyTime}.</span>
@@ -240,7 +241,7 @@ PriorityQueue&lt;String&gt; pq = <span class="k">new</span> PriorityQueue&lt;&gt
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 767 / 253</span> &middot; Reorganize String &middot; Meeting Rooms II</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#49 &middot; T1</span><span class="lc">LC 767 / 253</span> &middot; Reorganize String &middot; Meeting Rooms II</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google</span></div>
   <div class="body">
 <pre><span class="c">// 767 Reorganize String: max-heap by frequency. Repeatedly take the TWO most</span>
 <span class="c">//   frequent remaining characters and append both, so the same one is never</span>

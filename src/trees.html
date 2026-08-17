@@ -180,7 +180,7 @@ postorder : left, right, node    &rarr; AGGREGATE UP / DELETE. You have both chi
 <h3>3.1 &nbsp;Shape and size &mdash; pure postorder</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 226 / 104 / 100 / 572</span> &middot; Invert &middot; Max Depth &middot; Same Tree &middot; Subtree</span><span class="tag">EASY &middot; Google, Amazon, Meta &middot; the four-liners</span></div>
+  <div class="head"><span class="t"><span class="bdg s">SHEET &middot; T1</span><span class="lc">LC 226 / 104 / 100 / 572</span> &middot; Invert &middot; Max Depth &middot; Same Tree &middot; Subtree</span><span class="tag">EASY &middot; Google, Amazon, Meta &middot; the four-liners</span></div>
   <div class="body">
 <pre><span class="c">// 226 Invert: return the node, swap the children</span>
 TreeNode invert(TreeNode n) {
@@ -202,11 +202,12 @@ TreeNode invert(TreeNode n) {
     <span class="k">return</span> isSame(s, t) || isSubtree(s.left, t) || isSubtree(s.right, t);
 }</pre>
     <p class="g"><b>Gotcha (100):</b> <code>return a == b</code> when either is null &mdash; it handles both-null and one-null in one line. <b>Follow-up (572):</b> the O(m+n) answer is to serialise both with null markers and run string matching (KMP); mention it, implement the simple one unless pushed.</p>
+<p style="font-size:8.4pt;color:var(--mut);margin:-4px 0 10px"><span class="bdg s" style="background:var(--accent);color:#fff;font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">#40 &middot; T1</span> = on your sheet (rank &middot; tier) &mdash; <b>do these</b>. &nbsp;<span class="bdg x" style="background:#fff;color:var(--mut);border:1px solid var(--line);font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">EXTRA</span> = not on the sheet, commonly asked &mdash; optional.</p>
   </div>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 110</span> &middot; Balanced Binary Tree</span><span class="tag">EASY &middot; Amazon, Google, Bloomberg &middot; O(n) with the trick</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#74 &middot; T2</span><span class="lc">LC 110</span> &middot; Balanced Binary Tree</span><span class="tag">EASY &middot; Amazon, Google, Bloomberg &middot; O(n) with the trick</span></div>
   <div class="body">
     <div class="knobs"><b>return</b> the height, or &minus;1 as a poison value meaning &ldquo;already unbalanced&rdquo;</div>
 <pre><span class="k">boolean</span> isBalanced(TreeNode root) { <span class="k">return</span> height(root) != -<span class="s">1</span>; }
@@ -223,7 +224,7 @@ TreeNode invert(TreeNode n) {
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 543 / 124</span> &middot; Diameter &middot; Binary Tree Maximum Path Sum</span><span class="tag">EASY / HARD &middot; Amazon, Meta, Microsoft, DE Shaw</span></div>
+  <div class="head"><span class="t"><span class="bdg s">SHEET &middot; T1</span><span class="lc">LC 543 / 124</span> &middot; Diameter &middot; Binary Tree Maximum Path Sum</span><span class="tag">EASY / HARD &middot; Amazon, Meta, Microsoft, DE Shaw</span></div>
   <div class="body">
     <div class="knobs"><b>knob 4</b> &mdash; return one thing, track the answer in a field. Template in &sect;1.</div>
 <pre><span class="k">int</span> best;
@@ -243,7 +244,7 @@ TreeNode invert(TreeNode n) {
 <h3>3.2 &nbsp;Level order &mdash; BFS variants</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 102 / 199 / 103</span> &middot; Level Order &middot; Right Side View &middot; Zigzag</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft, Bloomberg</span></div>
+  <div class="head"><span class="t"><span class="bdg s">SHEET &middot; T1</span><span class="lc">LC 102 / 199 / 103</span> &middot; Level Order &middot; Right Side View &middot; Zigzag</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft, Bloomberg</span></div>
   <div class="body">
 <pre><span class="c">// All three are the &sect;1 BFS loop with ONE line changed inside:</span>
 <span class="c">//   102 Level Order    : level.add(n.val)                    -&gt; collect every node</span>
@@ -257,7 +258,7 @@ TreeNode invert(TreeNode n) {
 <h3>3.3 &nbsp;BST &mdash; use the ordering or you've missed the point</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 98</span> &middot; Validate BST</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft, Bloomberg &middot; O(n)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#25 &middot; T1</span><span class="lc">LC 98</span> &middot; Validate BST</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft, Bloomberg &middot; O(n)</span></div>
   <div class="body">
     <div class="knobs"><b>knob 2</b> &mdash; top-down bounds. Full derivation and the classic wrong version in &sect;2.</div>
     <p class="g" style="margin-bottom:0"><b>Second valid approach:</b> do an inorder traversal and check it is strictly increasing &mdash; you only need the previous value, not the whole list. Both are O(n); mention both and say the bounds version fails faster. <b>Use <code>Integer</code>/<code>long</code>, never <code>Integer.MIN_VALUE</code> as a sentinel.</b></p>
@@ -265,7 +266,7 @@ TreeNode invert(TreeNode n) {
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 230 / 173</span> &middot; Kth Smallest in BST &middot; BST Iterator</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google &middot; O(h) space</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#80 &middot; T2</span><span class="lc">LC 230 / 173</span> &middot; Kth Smallest in BST &middot; BST Iterator</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google &middot; O(h) space</span></div>
   <div class="body">
     <div class="knobs"><b>inorder = sorted</b> &nbsp;|&nbsp; stop early at k &nbsp;|&nbsp; iterative version <em>is</em> the iterator</div>
 <pre><span class="c">// 230: iterative inorder, decrement k, return when it hits 0. O(h + k), not O(n).</span>
@@ -287,7 +288,7 @@ TreeNode invert(TreeNode n) {
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 235 / 236</span> &middot; LCA in a BST &middot; LCA in a Binary Tree</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft, LinkedIn</span></div>
+  <div class="head"><span class="t"><span class="bdg s">SHEET &middot; T1</span><span class="lc">LC 235 / 236</span> &middot; LCA in a BST &middot; LCA in a Binary Tree</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft, LinkedIn</span></div>
   <div class="body">
     <div class="knobs"><b>235</b> uses the ordering &rarr; O(h), no recursion needed &nbsp;|&nbsp; <b>236</b> is postorder, returns a node</div>
 <pre><span class="c">// 235 BST: the split point IS the LCA. Walk down while both targets are on one side.</span>
@@ -314,7 +315,7 @@ TreeNode lca(TreeNode n, TreeNode p, TreeNode q) {
 <h3 class="page-break">3.4 &nbsp;Construction and serialisation</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 105 / 106</span> &middot; Build Tree from Preorder + Inorder</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Bloomberg &middot; O(n) with the map</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#79 &middot; T2</span><span class="lc">LC 105 / 106</span> &middot; Build Tree from Preorder + Inorder</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Bloomberg &middot; O(n) with the map</span></div>
   <div class="body">
     <div class="knobs"><b>preorder gives the root; inorder gives the split</b> &nbsp;|&nbsp; index map to avoid an O(n) search</div>
 <pre>Map&lt;Integer, Integer&gt; idx;      <span class="c">// value -&gt; index in inorder</span>
@@ -340,7 +341,7 @@ TreeNode build(<span class="k">int</span>[] preorder, <span class="k">int</span>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 297</span> &middot; Serialize and Deserialize Binary Tree</span><span class="tag">HARD &middot; Amazon, Meta, Google, LinkedIn &middot; O(n)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#27 &middot; T1</span><span class="lc">LC 297</span> &middot; Serialize and Deserialize Binary Tree</span><span class="tag">HARD &middot; Amazon, Meta, Google, LinkedIn &middot; O(n)</span></div>
   <div class="body">
     <div class="knobs"><b>preorder with explicit null markers</b> &mdash; the markers are what make it decodable</div>
 <pre><span class="c">// serialize: preorder, writing "#" for null</span>
@@ -365,7 +366,7 @@ TreeNode des(Deque&lt;String&gt; tokens) {
 <h3>3.5 &nbsp;Path problems &mdash; where trees meet backtracking</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 112 / 113 / 437</span> &middot; Path Sum I, II, III</span><span class="tag">EASY&ndash;MEDIUM &middot; Amazon, Meta, Google &middot; 437 is asked constantly</span></div>
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 112 / 113 / 437</span> &middot; Path Sum I, II, III</span><span class="tag">EASY&ndash;MEDIUM &middot; Amazon, Meta, Google &middot; 437 is asked constantly</span></div>
   <div class="body">
 <pre><span class="c">// 112 "does a root-to-leaf path sum to target?"  -- boolean, subtract as you go</span>
 <span class="k">boolean</span> hasPathSum(TreeNode n, <span class="k">int</span> t) {
@@ -392,7 +393,7 @@ TreeNode des(Deque&lt;String&gt; tokens) {
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 1448 / 863 / 108 / 114</span> &middot; Good Nodes &middot; Distance K &middot; Sorted Array to BST &middot; Flatten</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Meta</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#125 &middot; T3</span><span class="lc">LC 1448 / 863 / 108 / 114</span> &middot; Good Nodes &middot; Distance K &middot; Sorted Array to BST &middot; Flatten</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Meta</span></div>
   <div class="body">
 <pre><span class="c">// 1448 Count Good Nodes: knob 2, TOP-DOWN. Carry max-so-far down the path.</span>
 <span class="c">//   dfs(n, maxSoFar): count += (n.val &gt;= maxSoFar); recurse with max(maxSoFar, n.val)</span>
@@ -412,7 +413,7 @@ TreeNode des(Deque&lt;String&gt; tokens) {
 <h3>3.6 &nbsp;Tries &mdash; a tree keyed by characters</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 208</span> &middot; Implement Trie</span><span class="tag">MEDIUM &middot; Amazon, Google, Microsoft, Uber &middot; O(L) per op</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#28 &middot; T1</span><span class="lc">LC 208</span> &middot; Implement Trie</span><span class="tag">MEDIUM &middot; Amazon, Google, Microsoft, Uber &middot; O(L) per op</span></div>
   <div class="body">
     <div class="knobs"><b>node = 26 children + an end flag</b> &nbsp;|&nbsp; the flag is what separates a <em>word</em> from a <em>prefix</em></div>
 <pre><span class="k">class</span> Trie {
@@ -444,7 +445,7 @@ TreeNode des(Deque&lt;String&gt; tokens) {
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 211</span> &middot; Design Add and Search Words</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google &middot; trie + wildcard DFS</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#82 &middot; T2</span><span class="lc">LC 211</span> &middot; Design Add and Search Words</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google &middot; trie + wildcard DFS</span></div>
   <div class="body">
     <div class="knobs"><b>the <code>'.'</code> turns the walk into a search</b> &mdash; branch into all 26 children</div>
 <pre><span class="k">boolean</span> search(String w, <span class="k">int</span> i, Node node) {

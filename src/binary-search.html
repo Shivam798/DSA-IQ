@@ -143,7 +143,7 @@ p(i): a[i] &gt;= 5?
 <h3>3.1 &nbsp;Classic search</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 704 / 35 / 34</span> &middot; Binary Search &middot; Search Insert &middot; First and Last Position</span><span class="tag">EASY&ndash;MEDIUM &middot; Amazon, Google, Microsoft &middot; O(log n)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#14 &middot; T1</span><span class="lc">LC 704 / 35 / 34</span> &middot; Binary Search &middot; Search Insert &middot; First and Last Position</span><span class="tag">EASY&ndash;MEDIUM &middot; Amazon, Google, Microsoft &middot; O(log n)</span></div>
   <div class="body">
 <pre><span class="c">// 704: exact match, closed-range template from &sect;1.</span>
 <span class="c">// 35 : lower bound, returned as-is -- `lo` IS the insertion point.</span>
@@ -159,13 +159,14 @@ p(i): a[i] &gt;= 5?
 <span class="c">// LC 34: first = lowerBound(a, t); last = lowerBound(a, t + 1) - 1;</span>
 <span class="c">//        if (first == a.length || a[first] != t) return {-1, -1};</span></pre>
     <p class="g"><b>Gotcha:</b> <code>hi = a.length</code>, not <code>length - 1</code> &mdash; the half-open range must be able to return &ldquo;past the end&rdquo; when the target is bigger than everything. <b>Note:</b> <code>upperBound(t) == lowerBound(t+1)</code> for integers, which saves writing a second function.</p>
+<p style="font-size:8.4pt;color:var(--mut);margin:-4px 0 10px"><span class="bdg s" style="background:var(--accent);color:#fff;font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">#40 &middot; T1</span> = on your sheet (rank &middot; tier) &mdash; <b>do these</b>. &nbsp;<span class="bdg x" style="background:#fff;color:var(--mut);border:1px solid var(--line);font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">EXTRA</span> = not on the sheet, commonly asked &mdash; optional.</p>
   </div>
 </div>
 
 <h3>3.2 &nbsp;Rotated arrays &mdash; find which half is sorted</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 33</span> &middot; Search in Rotated Sorted Array</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft, Uber &middot; O(log n)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#15 &middot; T1</span><span class="lc">LC 33</span> &middot; Search in Rotated Sorted Array</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft, Uber &middot; O(log n)</span></div>
   <div class="body">
     <div class="knobs"><b>knob 5</b> &mdash; at every step, at least one half is properly sorted; decide if the target lives there</div>
 <pre><span class="k">int</span> search(<span class="k">int</span>[] a, <span class="k">int</span> target) {
@@ -188,7 +189,7 @@ p(i): a[i] &gt;= 5?
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 153</span> &middot; Find Minimum in Rotated Sorted Array</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Google &middot; O(log n)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#65 &middot; T2</span><span class="lc">LC 153</span> &middot; Find Minimum in Rotated Sorted Array</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Google &middot; O(log n)</span></div>
   <div class="body">
     <div class="knobs"><b>predicate</b> &ldquo;is <code>a[mid]</code> in the right (smaller) segment?&rdquo; &mdash; compare against <code>a[hi]</code>, never <code>a[lo]</code></div>
 <pre><span class="k">int</span> findMin(<span class="k">int</span>[] a) {
@@ -207,7 +208,7 @@ p(i): a[i] &gt;= 5?
 <h3>3.3 &nbsp;Search on the answer</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 875 / 1011 / 410</span> &middot; Koko Bananas &middot; Ship Packages &middot; Split Array Largest Sum</span><span class="tag">MEDIUM&ndash;HARD &middot; Amazon, Google, Meta</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#66 &middot; T2</span><span class="lc">LC 875 / 1011 / 410</span> &middot; Koko Bananas &middot; Ship Packages &middot; Split Array Largest Sum</span><span class="tag">MEDIUM&ndash;HARD &middot; Amazon, Google, Meta</span></div>
   <div class="body">
     <div class="knobs"><b>the same four steps</b> from &sect;1 &mdash; only the range and the feasibility check change</div>
 <pre><span class="c">// 875 Koko    : range [1, max(piles)]      feasible(s) = sum(ceil(p/s)) &lt;= h</span>
@@ -229,7 +230,7 @@ p(i): a[i] &gt;= 5?
 <h3>3.4 &nbsp;Matrices, timestamps, and the hard one</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 74 / 240</span> &middot; Search a 2D Matrix &middot; Search a 2D Matrix II</span><span class="tag">MEDIUM &middot; Amazon, Microsoft &middot; two different problems</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#67 &middot; T2</span><span class="lc">LC 74 / 240</span> &middot; Search a 2D Matrix &middot; Search a 2D Matrix II</span><span class="tag">MEDIUM &middot; Amazon, Microsoft &middot; two different problems</span></div>
   <div class="body">
 <pre><span class="c">// 74 - rows are sorted AND each row starts after the previous ends.</span>
 <span class="c">//      Treat it as ONE sorted array of length m*n. O(log(mn)).</span>
@@ -249,7 +250,7 @@ p(i): a[i] &gt;= 5?
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 981</span> &middot; Time Based Key-Value Store</span><span class="tag">MEDIUM &middot; Amazon, Google, Uber &middot; O(log n) get</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#124 &middot; T3</span><span class="lc">LC 981</span> &middot; Time Based Key-Value Store</span><span class="tag">MEDIUM &middot; Amazon, Google, Uber &middot; O(log n) get</span></div>
   <div class="body">
     <div class="knobs"><b>&ldquo;last value at or before T&rdquo;</b> = the <em>last false</em> boundary &mdash; <code>lo - 1</code></div>
 <pre>Map&lt;String, List&lt;<span class="k">int</span>[]&gt;&gt; store;      <span class="c">// key -&gt; list of {timestamp, valueIdx}, ascending</span>
@@ -267,7 +268,7 @@ p(i): a[i] &gt;= 5?
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 4</span> &middot; Median of Two Sorted Arrays</span><span class="tag">HARD &middot; Amazon, Google, Adobe, Apple &middot; O(log min(m,n))</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#68 &middot; T2</span><span class="lc">LC 4</span> &middot; Median of Two Sorted Arrays</span><span class="tag">HARD &middot; Amazon, Google, Adobe, Apple &middot; O(log min(m,n))</span></div>
   <div class="body">
     <div class="knobs"><b>knob 1</b> &mdash; you bisect the <b>partition point</b>, not a value</div>
 <pre><span class="c">// Cut both arrays so that LEFT has exactly half the total elements, and</span>

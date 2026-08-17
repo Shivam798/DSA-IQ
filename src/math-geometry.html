@@ -138,15 +138,16 @@
 <h3>3.1 &nbsp;Matrix manipulation</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 48</span> &middot; Rotate Image</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Apple, Google &middot; O(n&sup2;) / O(1)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#113 &middot; T2</span><span class="lc">LC 48</span> &middot; Rotate Image</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Apple, Google &middot; O(n&sup2;) / O(1)</span></div>
   <div class="body">
     <div class="knobs"><b>transpose + reverse rows</b> &mdash; template and the four rotations in &sect;1</div>
     <p class="g" style="margin-bottom:0"><b>Gotcha:</b> the inner loop starts at <code>j = i</code>. Starting at 0 swaps every pair twice, which is a no-op &mdash; and it looks correct until you test. <b>Say the factoring out loud:</b> &ldquo;a 90&deg; rotation is a reflection across the diagonal followed by a horizontal flip &mdash; two easy passes instead of one four-way cyclic swap.&rdquo; <b>Follow-up:</b> counter-clockwise &rarr; reverse the <em>columns</em> instead, or reverse rows before transposing. Know both directions; they ask.</p>
+<p style="font-size:8.4pt;color:var(--mut);margin:-4px 0 10px"><span class="bdg s" style="background:var(--accent);color:#fff;font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">#40 &middot; T1</span> = on your sheet (rank &middot; tier) &mdash; <b>do these</b>. &nbsp;<span class="bdg x" style="background:#fff;color:var(--mut);border:1px solid var(--line);font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">EXTRA</span> = not on the sheet, commonly asked &mdash; optional.</p>
   </div>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 54 / 59</span> &middot; Spiral Matrix &middot; Spiral Matrix II</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Google, Uber &middot; O(mn)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#115 &middot; T2</span><span class="lc">LC 54 / 59</span> &middot; Spiral Matrix &middot; Spiral Matrix II</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Google, Uber &middot; O(mn)</span></div>
   <div class="body">
     <div class="knobs"><b>four shrinking bounds</b> &mdash; template in &sect;1 &nbsp;|&nbsp; <b>LC 59</b> is the same walk, writing instead of reading</div>
     <p class="g" style="margin-bottom:0"><b>Gotcha:</b> the two inner <code>if</code> guards before the bottom and left passes. Without them a 1&times;n matrix emits its cells twice. <b>Test 1&times;1, 1&times;n, n&times;1 and 2&times;2 out loud</b> &mdash; those four cases catch every spiral bug there is. <b>Alternative worth naming:</b> a direction-vector walk with a <code>visited</code> array and a turn-when-blocked rule &mdash; simpler to reason about, O(mn) extra space.</p>
@@ -154,7 +155,7 @@
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 73</span> &middot; Set Matrix Zeroes</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Meta &middot; O(mn) / O(1)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#114 &middot; T2</span><span class="lc">LC 73</span> &middot; Set Matrix Zeroes</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Meta &middot; O(mn) / O(1)</span></div>
   <div class="body">
     <div class="knobs"><b>knob 1</b> &mdash; the first row and column become the flag storage; procedure in &sect;1</div>
     <p class="g" style="margin-bottom:0"><b>Why the naive version fails:</b> zeroing as you scan creates new zeros that then trigger more zeroing &mdash; the whole matrix collapses. You must record first and apply second. <b>Present the ladder:</b> O(mn) extra (a copy) &rarr; O(m+n) (two boolean arrays) &rarr; O(1) (flags inside the matrix). <b>Gotcha:</b> row 0 and column 0 need their own saved booleans, and must be applied <em>last</em>, or you destroy the flags mid-sweep.</p>
@@ -164,7 +165,7 @@
 <h3>3.2 &nbsp;Number theory and arithmetic</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 50</span> &middot; Pow(x, n)</span><span class="tag">MEDIUM &middot; Amazon, Google, LinkedIn, Bloomberg &middot; O(log n)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#112 &middot; T2</span><span class="lc">LC 50</span> &middot; Pow(x, n)</span><span class="tag">MEDIUM &middot; Amazon, Google, LinkedIn, Bloomberg &middot; O(log n)</span></div>
   <div class="body">
     <div class="knobs"><b>fast exponentiation</b> &mdash; template in &sect;1 &nbsp;|&nbsp; the interview is the <code>MIN_VALUE</code> case</div>
     <p class="g" style="margin-bottom:0"><b>Gotcha:</b> widen <code>n</code> to <code>long</code> <em>before</em> negating. <code>-Integer.MIN_VALUE</code> is still <code>Integer.MIN_VALUE</code>, so the exponent stays negative and the loop never terminates. <b>Say:</b> &ldquo;n can be &minus;2&sup3;&sup1;, which has no positive <code>int</code> counterpart, so I promote to <code>long</code> first.&rdquo; That sentence is what the problem is testing. <b>Recursive alternative:</b> <code>pow(x, n/2)</code> squared, times <code>x</code> if odd &mdash; equally valid, O(log n) stack.</p>
@@ -172,7 +173,7 @@
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 202</span> &middot; Happy Number</span><span class="tag">EASY &middot; Amazon, Google, Uber &middot; O(log n) space O(1)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#139 &middot; T3</span><span class="lc">LC 202</span> &middot; Happy Number</span><span class="tag">EASY &middot; Amazon, Google, Uber &middot; O(log n) space O(1)</span></div>
   <div class="body">
     <div class="knobs"><b>digit-square sums form a linked list</b> &mdash; so it's Floyd's cycle detection (Vol XII)</div>
 <pre><span class="k">boolean</span> isHappy(<span class="k">int</span> n) {
@@ -193,7 +194,7 @@
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 43</span> &middot; Multiply Strings</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft &middot; O(m&middot;n)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#140 &middot; T3</span><span class="lc">LC 43</span> &middot; Multiply Strings</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft &middot; O(m&middot;n)</span></div>
   <div class="body">
     <div class="knobs"><b>grade-school multiplication</b> &mdash; the whole problem is the index formula</div>
 <pre>String multiply(String a, String b) {
@@ -217,7 +218,7 @@
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 7 / 9 / 66</span> &middot; Reverse Integer &middot; Palindrome Number &middot; Plus One</span><span class="tag">EASY &middot; Amazon, Apple, Google &middot; overflow drills</span></div>
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 7 / 9 / 66</span> &middot; Reverse Integer &middot; Palindrome Number &middot; Plus One</span><span class="tag">EASY &middot; Amazon, Apple, Google &middot; overflow drills</span></div>
   <div class="body">
 <pre><span class="c">// 7 Reverse Integer: check BEFORE multiplying, because after is too late.</span>
 <span class="k">int</span> res = <span class="s">0</span>;

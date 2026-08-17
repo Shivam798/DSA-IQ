@@ -120,15 +120,16 @@
 <h3>3.1 &nbsp;Furthest reach</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 55</span> &middot; Jump Game</span><span class="tag">MEDIUM &middot; Amazon, Google, Microsoft &middot; O(n) / O(1)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#48 &middot; T1</span><span class="lc">LC 55</span> &middot; Jump Game</span><span class="tag">MEDIUM &middot; Amazon, Google, Microsoft &middot; O(n) / O(1)</span></div>
   <div class="body">
     <div class="knobs"><b>shape</b> furthest reach &nbsp;|&nbsp; skeleton in &sect;1 &nbsp;|&nbsp; <b>proof</b> staying ahead</div>
     <p class="g" style="margin-bottom:0"><b>The reframe that solves it:</b> you are not choosing a route, you are tracking a frontier. <code>furthest</code> is the maximum index reachable using indices <code>0..i</code>, and no strategy can beat it &mdash; so if <code>i &gt; furthest</code>, the position is unreachable by <em>anyone</em>. <b>Also mention the backwards greedy:</b> walk from the end tracking the leftmost index that can reach the goal. Both are O(n); the forward one is easier to defend.</p>
+<p style="font-size:8.4pt;color:var(--mut);margin:-4px 0 10px"><span class="bdg s" style="background:var(--accent);color:#fff;font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">#40 &middot; T1</span> = on your sheet (rank &middot; tier) &mdash; <b>do these</b>. &nbsp;<span class="bdg x" style="background:#fff;color:var(--mut);border:1px solid var(--line);font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">EXTRA</span> = not on the sheet, commonly asked &mdash; optional.</p>
   </div>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 45</span> &middot; Jump Game II</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta &middot; O(n) / O(1)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#107 &middot; T2</span><span class="lc">LC 45</span> &middot; Jump Game II</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta &middot; O(n) / O(1)</span></div>
   <div class="body">
     <div class="knobs"><b>BFS by levels, without a queue</b> &mdash; each &ldquo;jump&rdquo; is one BFS level</div>
 <pre><span class="k">int</span> jump(<span class="k">int</span>[] a) {
@@ -149,7 +150,7 @@
 <h3>3.2 &nbsp;Running balance</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 134</span> &middot; Gas Station</span><span class="tag">MEDIUM &middot; Amazon, Google, Bloomberg &middot; O(n) / O(1)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#106 &middot; T2</span><span class="lc">LC 134</span> &middot; Gas Station</span><span class="tag">MEDIUM &middot; Amazon, Google, Bloomberg &middot; O(n) / O(1)</span></div>
   <div class="body">
     <div class="knobs"><b>two facts</b> &mdash; a global feasibility check, plus &ldquo;restart after any failure&rdquo;</div>
 <pre><span class="k">int</span> canCompleteCircuit(<span class="k">int</span>[] gas, <span class="k">int</span>[] cost) {
@@ -167,7 +168,7 @@
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 678 / 53</span> &middot; Valid Parenthesis String &middot; Maximum Subarray</span><span class="tag">MEDIUM &middot; Amazon, Meta, Bloomberg</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#4 &middot; T1</span><span class="lc">LC 678 / 53</span> &middot; Valid Parenthesis String &middot; Maximum Subarray</span><span class="tag">MEDIUM &middot; Amazon, Meta, Bloomberg</span></div>
   <div class="body">
 <pre><span class="c">// 678 with wildcards '*': track a RANGE of possible open counts instead of one value.</span>
 <span class="k">int</span> lo = <span class="s">0</span>, hi = <span class="s">0</span>;                       <span class="c">// min and max possible unmatched '('</span>
@@ -190,7 +191,7 @@
 <h3>3.3 &nbsp;Sort, then scan</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 763</span> &middot; Partition Labels</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google &middot; O(n) / O(1)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#108 &middot; T2</span><span class="lc">LC 763</span> &middot; Partition Labels</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google &middot; O(n) / O(1)</span></div>
   <div class="body">
     <div class="knobs"><b>shape</b> last occurrence &mdash; precompute where each letter last appears, then extend a window</div>
 <pre>List&lt;Integer&gt; partitionLabels(String s) {
@@ -213,7 +214,7 @@
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 846</span> &middot; Hand of Straights</span><span class="tag">MEDIUM &middot; Google, Amazon &middot; O(n log n)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#137 &middot; T3</span><span class="lc">LC 846</span> &middot; Hand of Straights</span><span class="tag">MEDIUM &middot; Google, Amazon &middot; O(n log n)</span></div>
   <div class="body">
     <div class="knobs"><b>sort key</b> value ascending &nbsp;|&nbsp; <b>rule</b> the smallest remaining card must start a group</div>
 <pre><span class="k">boolean</span> isNStraightHand(<span class="k">int</span>[] hand, <span class="k">int</span> k) {
@@ -235,7 +236,7 @@
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 406 / 122 / 1005</span> &middot; Queue Reconstruction &middot; Stock II &middot; Maximize Sum After K Negations</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; the sort-key problems</span></div>
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 406 / 122 / 1005</span> &middot; Queue Reconstruction &middot; Stock II &middot; Maximize Sum After K Negations</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; the sort-key problems</span></div>
   <div class="body">
 <pre><span class="c">// 406 Queue Reconstruction by Height: sort by height DESC, then k ASC, then</span>
 <span class="c">//   INSERT each person at index k. Works because everyone already placed is</span>

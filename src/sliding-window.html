@@ -134,7 +134,7 @@
 <h3>3.1 &nbsp;Longest window &mdash; shrink while invalid, record after</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 3</span> &middot; Longest Substring Without Repeating Characters</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta, Bloomberg &middot; O(n) / O(1)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#10 &middot; T1</span><span class="lc">LC 3</span> &middot; Longest Substring Without Repeating Characters</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta, Bloomberg &middot; O(n) / O(1)</span></div>
   <div class="body">
     <div class="knobs"><b>invalid</b> the new char is already in the window &nbsp;|&nbsp; <b>state</b> last-seen index &nbsp;|&nbsp; <b>knob 5</b> jump, don't step</div>
 <pre><span class="k">int</span> lengthOfLongestSubstring(String s) {
@@ -150,11 +150,12 @@
     <span class="k">return</span> best;
 }</pre>
     <p class="g"><b>Gotcha &mdash; the <code>Math.max</code>:</b> without it, a stale occurrence from <em>before</em> the current window drags <code>l</code> backwards, which breaks the whole pattern. Try <code>"abba"</code>: at the final <code>'a'</code>, <code>last['a'] = 0</code> would send <code>l</code> back to 1 after it had already reached 2. <b><code>l</code> must never decrease.</b> The step-by-step shrink version is equally valid and easier to defend &mdash; write that one if you're unsure.</p>
+<p style="font-size:8.4pt;color:var(--mut);margin:-4px 0 10px"><span class="bdg s" style="background:var(--accent);color:#fff;font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">#40 &middot; T1</span> = on your sheet (rank &middot; tier) &mdash; <b>do these</b>. &nbsp;<span class="bdg x" style="background:#fff;color:var(--mut);border:1px solid var(--line);font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">EXTRA</span> = not on the sheet, commonly asked &mdash; optional.</p>
   </div>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 424</span> &middot; Longest Repeating Character Replacement</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; O(n) / O(1)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#58 &middot; T2</span><span class="lc">LC 424</span> &middot; Longest Repeating Character Replacement</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; O(n) / O(1)</span></div>
   <div class="body">
     <div class="knobs"><b>invalid</b> <code>windowSize - maxFreq &gt; k</code> &nbsp;|&nbsp; <b>state</b> <code>int[26]</code> counts + running <code>maxFreq</code></div>
 <pre><span class="k">int</span> characterReplacement(String s, <span class="k">int</span> k) {
@@ -175,7 +176,7 @@
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 340 / 159 / 1004</span> &middot; At Most K Distinct &middot; At Most Two Distinct &middot; Max Consecutive Ones III</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta</span></div>
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 340 / 159 / 1004</span> &middot; At Most K Distinct &middot; At Most Two Distinct &middot; Max Consecutive Ones III</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta</span></div>
   <div class="body">
 <pre><span class="c">// 340 / 159: state = Map&lt;char,count&gt;. invalid: map.size() &gt; k.</span>
 <span class="c">//   Shrink: decrement, and REMOVE THE KEY at zero -- otherwise size() lies.</span>
@@ -195,7 +196,7 @@
 <h3>3.2 &nbsp;Shortest window &mdash; shrink while valid, record inside</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 209</span> &middot; Minimum Size Subarray Sum</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; O(n) / O(1)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#122 &middot; T3</span><span class="lc">LC 209</span> &middot; Minimum Size Subarray Sum</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; O(n) / O(1)</span></div>
   <div class="body">
     <div class="knobs"><b>valid</b> <code>sum &ge; target</code> &nbsp;|&nbsp; <b>knob 4</b> record <em>inside</em> the shrink loop &nbsp;|&nbsp; needs positive values</div>
 <pre><span class="k">int</span> minSubArrayLen(<span class="k">int</span> target, <span class="k">int</span>[] a) {
@@ -215,7 +216,7 @@
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 76</span> &middot; Minimum Window Substring</span><span class="tag">HARD &middot; Amazon, Meta, Uber, Microsoft &middot; the hardest window</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#11 &middot; T1</span><span class="lc">LC 76</span> &middot; Minimum Window Substring</span><span class="tag">HARD &middot; Amazon, Meta, Uber, Microsoft &middot; the hardest window</span></div>
   <div class="body">
     <div class="knobs"><b>valid</b> <code>required == 0</code> &nbsp;|&nbsp; <b>state</b> the have/need counter from &sect;2 &nbsp;|&nbsp; <b>record</b> inside</div>
 <pre>String minWindow(String s, String t) {
@@ -242,7 +243,7 @@
 <h3>3.3 &nbsp;Fixed window</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 567 / 438</span> &middot; Permutation in String &middot; Find All Anagrams</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Meta &middot; O(n) / O(1)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#59 &middot; T2</span><span class="lc">LC 567 / 438</span> &middot; Permutation in String &middot; Find All Anagrams</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Meta &middot; O(n) / O(1)</span></div>
   <div class="body">
     <div class="knobs"><b>fixed size</b> = <code>t.length()</code> &nbsp;|&nbsp; <b>valid</b> the frequency vectors match &nbsp;|&nbsp; track a <code>matches</code> counter</div>
 <pre><span class="k">boolean</span> checkInclusion(String t, String s) {
@@ -269,7 +270,7 @@
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 239</span> &middot; Sliding Window Maximum</span><span class="tag">HARD &middot; Amazon, Google, Uber &middot; O(n) / O(k)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#60 &middot; T2</span><span class="lc">LC 239</span> &middot; Sliding Window Maximum</span><span class="tag">HARD &middot; Amazon, Google, Uber &middot; O(n) / O(k)</span></div>
   <div class="body">
     <div class="knobs"><b>knob 6</b> monotonic deque of indices &mdash; skeleton and proof in &sect;1</div>
 <pre><span class="k">int</span>[] maxSlidingWindow(<span class="k">int</span>[] a, <span class="k">int</span> k) {

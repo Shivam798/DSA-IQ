@@ -139,7 +139,7 @@ String key = Arrays.toString(cnt);         <span class="c">// or build "1#0#2#..
 <h3>3.1 &nbsp;Lookup and membership</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 1 / 217 / 242</span> &middot; Two Sum &middot; Contains Duplicate &middot; Valid Anagram</span><span class="tag">EASY &middot; Amazon, Google, Microsoft, Meta &middot; the warm-ups</span></div>
+  <div class="head"><span class="t"><span class="bdg s">SHEET &middot; T1</span><span class="lc">LC 1 / 217 / 242</span> &middot; Two Sum &middot; Contains Duplicate &middot; Valid Anagram</span><span class="tag">EASY &middot; Amazon, Google, Microsoft, Meta &middot; the warm-ups</span></div>
   <div class="body">
 <pre><span class="c">// 1   Two Sum         : index-map, check before insert (ladder in &sect;1)</span>
 <span class="c">// 217 Contains Dup    : seen-set; return true the moment add() returns false</span>
@@ -157,11 +157,12 @@ String key = Arrays.toString(cnt);         <span class="c">// or build "1#0#2#..
     <span class="k">return</span> <span class="k">true</span>;
 }</pre>
     <p class="g"><b>Gotcha (242):</b> the length check first, and one array with <code>++</code>/<code>--</code> rather than two arrays. <b>Follow-up they always ask:</b> &ldquo;what about Unicode?&rdquo; &rarr; switch to a <code>HashMap&lt;Character,Integer&gt;</code>; <code>int[26]</code> assumes lowercase ASCII, so state the assumption before you rely on it.</p>
+<p style="font-size:8.4pt;color:var(--mut);margin:-4px 0 10px"><span class="bdg s" style="background:var(--accent);color:#fff;font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">#40 &middot; T1</span> = on your sheet (rank &middot; tier) &mdash; <b>do these</b>. &nbsp;<span class="bdg x" style="background:#fff;color:var(--mut);border:1px solid var(--line);font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">EXTRA</span> = not on the sheet, commonly asked &mdash; optional.</p>
   </div>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 49</span> &middot; Group Anagrams</span><span class="tag">MEDIUM &middot; Amazon, Uber, Microsoft, Meta &middot; O(n&middot;L)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#52 &middot; T2</span><span class="lc">LC 49</span> &middot; Group Anagrams</span><span class="tag">MEDIUM &middot; Amazon, Uber, Microsoft, Meta &middot; O(n&middot;L)</span></div>
   <div class="body">
     <div class="knobs"><b>shape</b> signature-map &nbsp;|&nbsp; <b>key</b> canonical form of the word (see &sect;2)</div>
 <pre>List&lt;List&lt;String&gt;&gt; groupAnagrams(String[] strs) {
@@ -179,7 +180,7 @@ String key = Arrays.toString(cnt);         <span class="c">// or build "1#0#2#..
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 128</span> &middot; Longest Consecutive Sequence</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta &middot; O(n) &mdash; the proof matters</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#53 &middot; T2</span><span class="lc">LC 128</span> &middot; Longest Consecutive Sequence</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta &middot; O(n) &mdash; the proof matters</span></div>
   <div class="body">
     <div class="knobs"><b>shape</b> seen-set &nbsp;|&nbsp;&nbsp;<b>the trick</b> only start counting from a sequence <em>start</em></div>
 <pre><span class="k">int</span> longestConsecutive(<span class="k">int</span>[] a) {
@@ -201,7 +202,7 @@ String key = Arrays.toString(cnt);         <span class="c">// or build "1#0#2#..
 <h3>3.2 &nbsp;Prefix sums</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 560</span> &middot; Subarray Sum Equals K</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google &middot; O(n) / O(n)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#54 &middot; T2</span><span class="lc">LC 560</span> &middot; Subarray Sum Equals K</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google &middot; O(n) / O(n)</span></div>
   <div class="body">
     <div class="knobs"><b>prefix sum + count-map</b> &mdash; skeleton in &sect;1 &nbsp;|&nbsp; works with negatives, unlike a window</div>
     <p class="g" style="margin-bottom:0"><b>Gotcha:</b> <code>count.put(0, 1)</code>. <b>The question they follow with:</b> &ldquo;why not a sliding window?&rdquo; &rarr; because negative numbers break the monotonicity a window relies on: growing the window no longer monotonically increases the sum, so shrinking on overshoot is unsound. <b>Siblings:</b> LC 523 (prefix sums mod k), LC 525 (map 0&rarr;&minus;1 and count balance), LC 974.</p>
@@ -209,7 +210,7 @@ String key = Arrays.toString(cnt);         <span class="c">// or build "1#0#2#..
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 238</span> &middot; Product of Array Except Self</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft, Apple &middot; O(n) / O(1)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#5 &middot; T1</span><span class="lc">LC 238</span> &middot; Product of Array Except Self</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft, Apple &middot; O(n) / O(1)</span></div>
   <div class="body">
     <div class="knobs"><b>prefix &amp; suffix products</b> &mdash; not hashing at all &nbsp;|&nbsp; <b>division is banned</b>, and that's the point</div>
 <pre><span class="k">int</span>[] productExceptSelf(<span class="k">int</span>[] a) {
@@ -231,7 +232,7 @@ String key = Arrays.toString(cnt);         <span class="c">// or build "1#0#2#..
 <h3>3.3 &nbsp;Counting and ordering</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 347</span> &middot; Top K Frequent Elements</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google, Uber &middot; ladder below</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#6 &middot; T1</span><span class="lc">LC 347</span> &middot; Top K Frequent Elements</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google, Uber &middot; ladder below</span></div>
   <div class="body">
 <div class="step">
   <div class="sh"><span class="sn">RUNG 1</span> Count, then sort by frequency <span class="cx">O(n log n)</span></div>
@@ -262,7 +263,7 @@ Map&lt;Integer, Integer&gt; freq = <span class="k">new</span> HashMap&lt;&gt;();
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 169</span> &middot; Majority Element</span><span class="tag">EASY &middot; Amazon, Adobe, Google &middot; O(n) / O(1)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#120 &middot; T3</span><span class="lc">LC 169</span> &middot; Majority Element</span><span class="tag">EASY &middot; Amazon, Adobe, Google &middot; O(n) / O(1)</span></div>
   <div class="body">
 <pre><span class="c">// Boyer-Moore voting: the majority element survives pairwise cancellation.</span>
 <span class="k">int</span> majorityElement(<span class="k">int</span>[] a) {
@@ -280,7 +281,7 @@ Map&lt;Integer, Integer&gt; freq = <span class="k">new</span> HashMap&lt;&gt;();
 <h3>3.4 &nbsp;Design and encoding</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 271</span> &middot; Encode and Decode Strings</span><span class="tag">MEDIUM &middot; Google, Meta, Amazon &middot; O(total length)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#121 &middot; T3</span><span class="lc">LC 271</span> &middot; Encode and Decode Strings</span><span class="tag">MEDIUM &middot; Google, Meta, Amazon &middot; O(total length)</span></div>
   <div class="body">
     <div class="knobs"><b>length-prefixed framing</b> &mdash; the only delimiter-free scheme that always works</div>
 <pre><span class="c">// encode: "4#code5#leet"     -- length, '#', then the raw bytes</span>
@@ -305,7 +306,7 @@ List&lt;String&gt; decode(String s) {
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 380 / 36 / 454 / 205</span> &middot; O(1) Random Set &middot; Valid Sudoku &middot; 4Sum II &middot; Isomorphic</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google &middot; not on the sheet, asked often</span></div>
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 380 / 36 / 454 / 205</span> &middot; O(1) Random Set &middot; Valid Sudoku &middot; 4Sum II &middot; Isomorphic</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google &middot; not on the sheet, asked often</span></div>
   <div class="body">
 <pre><span class="c">// 380 Insert/Delete/GetRandom O(1): ArrayList + Map&lt;value, index&gt;.</span>
 <span class="c">//   Remove = swap the target with the LAST element, pop, fix that element's index.</span>

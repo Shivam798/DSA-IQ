@@ -118,7 +118,7 @@ mask == (<span class="s">1</span> &lt;&lt; n) - <span class="s">1</span>   <span
 <h3>3.1 &nbsp;XOR cancellation</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 136 / 268</span> &middot; Single Number &middot; Missing Number</span><span class="tag">EASY &middot; Amazon, Google, Bloomberg, Microsoft &middot; O(n) / O(1)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">SHEET &middot; T2</span><span class="lc">LC 136 / 268</span> &middot; Single Number &middot; Missing Number</span><span class="tag">EASY &middot; Amazon, Google, Bloomberg, Microsoft &middot; O(n) / O(1)</span></div>
   <div class="body">
 <pre><span class="c">// 136: pairs cancel, the loner survives.</span>
 <span class="k">int</span> singleNumber(<span class="k">int</span>[] a) {
@@ -134,11 +134,12 @@ mask == (<span class="s">1</span> &lt;&lt; n) - <span class="s">1</span>   <span
     <span class="k">return</span> x;
 }</pre>
     <p class="g"><b>Gotcha (268):</b> seed with <code>a.length</code>, because indices run <code>0..n-1</code> while values run <code>0..n</code>. <b>Alternative:</b> the Gauss sum <code>n(n+1)/2 - actualSum</code> &mdash; equally valid, but it can overflow for large <code>n</code> where XOR cannot. <b>Say that trade-off;</b> it's why the interviewer asks for two approaches.</p>
+<p style="font-size:8.4pt;color:var(--mut);margin:-4px 0 10px"><span class="bdg s" style="background:var(--accent);color:#fff;font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">#40 &middot; T1</span> = on your sheet (rank &middot; tier) &mdash; <b>do these</b>. &nbsp;<span class="bdg x" style="background:#fff;color:var(--mut);border:1px solid var(--line);font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">EXTRA</span> = not on the sheet, commonly asked &mdash; optional.</p>
   </div>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 137 / 260</span> &middot; Single Number II &amp; III</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; where plain XOR stops working</span></div>
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 137 / 260</span> &middot; Single Number II &amp; III</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; where plain XOR stops working</span></div>
   <div class="body">
 <pre><span class="c">// 137 - everything appears THREE times except one. XOR cancels pairs, not triples.</span>
 <span class="c">//   Simple, explainable answer: count each bit position mod 3.</span>
@@ -162,7 +163,7 @@ mask == (<span class="s">1</span> &lt;&lt; n) - <span class="s">1</span>   <span
 <h3>3.2 &nbsp;Counting bits</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 191 / 231 / 338</span> &middot; Number of 1 Bits &middot; Power of Two &middot; Counting Bits</span><span class="tag">EASY &middot; Amazon, Apple, Microsoft, Google</span></div>
+  <div class="head"><span class="t"><span class="bdg s">SHEET &middot; T2</span><span class="lc">LC 191 / 231 / 338</span> &middot; Number of 1 Bits &middot; Power of Two &middot; Counting Bits</span><span class="tag">EASY &middot; Amazon, Apple, Microsoft, Google</span></div>
   <div class="body">
 <pre><span class="c">// 191: clear the lowest set bit repeatedly -- O(number of set bits).</span>
 <span class="k">int</span> hammingWeight(<span class="k">int</span> n) {
@@ -185,7 +186,7 @@ mask == (<span class="s">1</span> &lt;&lt; n) - <span class="s">1</span>   <span
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 190 / 461</span> &middot; Reverse Bits &middot; Hamming Distance</span><span class="tag">EASY &middot; Amazon, Apple &middot; O(32)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#141 &middot; T3</span><span class="lc">LC 190 / 461</span> &middot; Reverse Bits &middot; Hamming Distance</span><span class="tag">EASY &middot; Amazon, Apple &middot; O(32)</span></div>
   <div class="body">
 <pre><span class="c">// 190: pull bits off the bottom of n, push them onto the bottom of res while</span>
 <span class="c">//      shifting res left -- res ends up mirrored. ALWAYS 32 iterations.</span>
@@ -206,7 +207,7 @@ mask == (<span class="s">1</span> &lt;&lt; n) - <span class="s">1</span>   <span
 <h3>3.3 &nbsp;Arithmetic without arithmetic</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 371</span> &middot; Sum of Two Integers</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; O(32)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#142 &middot; T3</span><span class="lc">LC 371</span> &middot; Sum of Two Integers</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; O(32)</span></div>
   <div class="body">
     <div class="knobs"><b>XOR is addition without carry &nbsp;|&nbsp; AND&lt;&lt;1 is the carry</b> &mdash; loop until the carry is empty</div>
 <pre><span class="k">int</span> getSum(<span class="k">int</span> a, <span class="k">int</span> b) {
@@ -222,7 +223,7 @@ mask == (<span class="s">1</span> &lt;&lt; n) - <span class="s">1</span>   <span
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 201 / 78</span> &middot; Bitwise AND of Numbers Range &middot; Subsets via bitmask</span><span class="tag">MEDIUM &middot; Amazon, Google</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#33 &middot; T1</span><span class="lc">LC 201 / 78</span> &middot; Bitwise AND of Numbers Range &middot; Subsets via bitmask</span><span class="tag">MEDIUM &middot; Amazon, Google</span></div>
   <div class="body">
 <pre><span class="c">// 201: the AND over [left, right] is their COMMON BINARY PREFIX, zero-padded.</span>
 <span class="c">//   Any bit that changes anywhere in the range is 0 in some number, so it dies.</span>

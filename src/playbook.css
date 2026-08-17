@@ -84,6 +84,11 @@ table.mono-t td:first-child{ font-family:"SF Mono",Menlo,monospace; font-size:7.
 .prob > .head{ background:#f2f4f7; border-bottom:1px solid var(--line); padding:5px 9px; display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
 .prob > .head .t{ font-family:Helvetica,Arial,sans-serif; font-weight:700; font-size:9.6pt; }
 .prob > .head .t .lc{ color:var(--accent); }
+.prob > .head .t .bdg{ font-family:Helvetica,Arial,sans-serif; font-size:6.4pt; font-weight:700;
+        letter-spacing:.06em; padding:1px 4px; border-radius:3px; margin-right:6px;
+        position:relative; top:-1px; white-space:nowrap; }
+.prob > .head .t .bdg.s{ background:var(--accent); color:#fff; }
+.prob > .head .t .bdg.x{ background:#fff; color:var(--mut); border:1px solid var(--line); }
 .prob > .head .tag{ font-family:Helvetica,Arial,sans-serif; font-size:7.2pt; color:var(--mut); white-space:nowrap; }
 .prob > .body{ padding:7px 9px 8px; }
 .prob > .body > *:last-child{ margin-bottom:0; }

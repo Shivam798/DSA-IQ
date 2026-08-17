@@ -142,7 +142,7 @@ rightMax[n - <span class="s">1</span>] = h[n - <span class="s">1</span>];
 <h3>3.1 &nbsp;Converging on a sorted array</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 167</span> &middot; Two Sum II (sorted)</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; O(n) / O(1)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#57 &middot; T2</span><span class="lc">LC 167</span> &middot; Two Sum II (sorted)</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; O(n) / O(1)</span></div>
   <div class="body">
     <div class="knobs"><b>config</b> converging &nbsp;|&nbsp; <b>rule</b> sum too small &rarr; <code>l++</code>, too big &rarr; <code>r--</code></div>
 <pre><span class="k">int</span>[] twoSum(<span class="k">int</span>[] a, <span class="k">int</span> target) {
@@ -155,11 +155,12 @@ rightMax[n - <span class="s">1</span>] = h[n - <span class="s">1</span>];
     <span class="k">return</span> <span class="k">new</span> <span class="k">int</span>[<span class="s">0</span>];
 }</pre>
     <p class="g"><b>Gotcha:</b> the problem returns <b>1-indexed</b> positions. <b>Say:</b> &ldquo;sorted input means I don't need the hash map from LC 1 &mdash; O(1) space instead of O(n).&rdquo; That contrast is why this problem is asked right after Two Sum.</p>
+<p style="font-size:8.4pt;color:var(--mut);margin:-4px 0 10px"><span class="bdg s" style="background:var(--accent);color:#fff;font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">#40 &middot; T1</span> = on your sheet (rank &middot; tier) &mdash; <b>do these</b>. &nbsp;<span class="bdg x" style="background:#fff;color:var(--mut);border:1px solid var(--line);font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">EXTRA</span> = not on the sheet, commonly asked &mdash; optional.</p>
   </div>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 15</span> &middot; 3Sum</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft, Adobe &middot; O(n&sup2;) / O(1)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#7 &middot; T1</span><span class="lc">LC 15</span> &middot; 3Sum</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft, Adobe &middot; O(n&sup2;) / O(1)</span></div>
   <div class="body">
     <div class="knobs"><b>fix one, two-point the rest</b> &nbsp;|&nbsp; <b>knob 4</b> dedup at both levels &nbsp;|&nbsp; sort first</div>
 <pre>List&lt;List&lt;Integer&gt;&gt; threeSum(<span class="k">int</span>[] a) {
@@ -190,7 +191,7 @@ rightMax[n - <span class="s">1</span>] = h[n - <span class="s">1</span>];
 <h3>3.2 &nbsp;Converging on a monotone quantity</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 11</span> &middot; Container With Most Water</span><span class="tag">MEDIUM &middot; Amazon, Meta, Bloomberg, Google &middot; O(n) / O(1)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#8 &middot; T1</span><span class="lc">LC 11</span> &middot; Container With Most Water</span><span class="tag">MEDIUM &middot; Amazon, Meta, Bloomberg, Google &middot; O(n) / O(1)</span></div>
   <div class="body">
     <div class="knobs"><b>not sorted</b> &mdash; the monotone quantity is the <em>width</em>, which only shrinks &nbsp;|&nbsp; <b>rule</b> move the shorter wall</div>
 <pre><span class="k">int</span> maxArea(<span class="k">int</span>[] h) {
@@ -206,7 +207,7 @@ rightMax[n - <span class="s">1</span>] = h[n - <span class="s">1</span>];
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 42</span> &middot; Trapping Rain Water</span><span class="tag">HARD &middot; Amazon, Google, Goldman, Apple &middot; full ladder in &sect;1</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#9 &middot; T1</span><span class="lc">LC 42</span> &middot; Trapping Rain Water</span><span class="tag">HARD &middot; Amazon, Google, Goldman, Apple &middot; full ladder in &sect;1</span></div>
   <div class="body">
     <p class="g" style="margin-bottom:0"><b>Present all three rungs.</b> <b>A fourth approach worth naming:</b> a monotonic decreasing stack (Vol IX) fills water horizontally, layer by layer, in O(n)/O(n) &mdash; the same machinery as Largest Rectangle in Histogram. Mentioning that this problem has both a two-pointer and a monotonic-stack solution, and saying which you'd pick and why (two pointers: O(1) space), is a senior-level answer.</p>
   </div>
@@ -215,7 +216,7 @@ rightMax[n - <span class="s">1</span>] = h[n - <span class="s">1</span>];
 <h3>3.3 &nbsp;In-place rewriting</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 75</span> &middot; Sort Colors (Dutch National Flag)</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Meta &middot; one pass, O(1)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#56 &middot; T2</span><span class="lc">LC 75</span> &middot; Sort Colors (Dutch National Flag)</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Meta &middot; one pass, O(1)</span></div>
   <div class="body">
     <div class="knobs"><b>three pointers</b> &mdash; <code>low</code>, <code>mid</code>, <code>high</code> &nbsp;|&nbsp; <b>invariant</b> is the whole problem</div>
 <pre><span class="c">// INVARIANT:  [0, low)  all 0s   |  [low, mid)  all 1s</span>
@@ -233,7 +234,7 @@ rightMax[n - <span class="s">1</span>] = h[n - <span class="s">1</span>];
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 26 / 27 / 283 / 88</span> &middot; Remove Duplicates &middot; Remove Element &middot; Move Zeroes &middot; Merge Sorted Array</span><span class="tag">EASY &middot; Amazon, Meta, Microsoft, Bloomberg</span></div>
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 26 / 27 / 283 / 88</span> &middot; Remove Duplicates &middot; Remove Element &middot; Move Zeroes &middot; Merge Sorted Array</span><span class="tag">EASY &middot; Amazon, Meta, Microsoft, Bloomberg</span></div>
   <div class="body">
 <pre><span class="c">// 26 Remove Duplicates from Sorted Array: keep an element if it differs from the</span>
 <span class="c">//    last one WRITTEN, not from its neighbour.</span>
@@ -254,7 +255,7 @@ rightMax[n - <span class="s">1</span>] = h[n - <span class="s">1</span>];
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="lc">LC 125 / 977 / 5</span> &middot; Valid Palindrome &middot; Squares of a Sorted Array &middot; Longest Palindromic Substring</span><span class="tag">EASY&ndash;MEDIUM &middot; Meta, Amazon, Microsoft</span></div>
+  <div class="head"><span class="t"><span class="bdg s">SHEET &middot; T1</span><span class="lc">LC 125 / 977 / 5</span> &middot; Valid Palindrome &middot; Squares of a Sorted Array &middot; Longest Palindromic Substring</span><span class="tag">EASY&ndash;MEDIUM &middot; Meta, Amazon, Microsoft</span></div>
   <div class="body">
 <pre><span class="c">// 125 Valid Palindrome: converge, skipping non-alphanumerics on both sides.</span>
 <span class="k">while</span> (l &lt; r) {
