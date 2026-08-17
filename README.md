@@ -18,20 +18,20 @@ Every volume has the same four-section shape:
 |-----|-------|--------|
 | `DSA-Sheet.pdf` | 17 | The index — all 142 questions by pattern and by tier, with progress bars |
 | `DSA-Backtracking.pdf` | 16 | Vol I — subsets, permutations, combination sum, partitioning, grids, N-Queens |
-| `DSA-Dynamic-Programming.pdf` | 19 | Vol II — the recursion → memo → tabulate → optimise ladder; 8 DP families |
+| `DSA-Dynamic-Programming.pdf` | 27 | Vol II — the recursion → memo → tabulate → optimise ladder; 8 DP families |
 | `DSA-Graphs.pdf` | 13 | Vol III — DFS/BFS, topo sort, union-find, Dijkstra → Bellman-Ford, MST, Eulerian |
 | `DSA-Trees-and-Tries.pdf` | 12 | Vol IV — the recursive shape, traversal orders, BST, LCA, construction, tries |
 | `DSA-Arrays-and-Hashing.pdf` | 10 | Vol V — the four hash shapes, prefix sums, bucket sort |
 | `DSA-Two-Pointers.pdf` | 9 | Vol VI — converging / fast-slow / read-write, and the discard proof |
 | `DSA-Sliding-Window.pdf` | 10 | Vol VII — expand-shrink-record, longest vs shortest, monotonic deque |
-| `DSA-Binary-Search.pdf` | 9 | Vol VIII — the boundary template, rotated arrays, search on the answer |
+| `DSA-Binary-Search.pdf` | 10 | Vol VIII — the boundary template, rotated arrays, search on the answer |
 | `DSA-Stack.pdf` | 9 | Vol IX — nesting, and the monotonic stack's four variants |
 | `DSA-Heap.pdf` | 9 | Vol X — bounded top-k, quickselect, two heaps, k-way merge |
 | `DSA-Intervals.pdf` | 8 | Vol XI — sort by start vs by end, sweep line, greedy scheduling |
 | `DSA-Linked-List.pdf` | 10 | Vol XII — four primitives, Floyd's two phases, LRU |
 | `DSA-Greedy.pdf` | 9 | Vol XIII — exchange arguments, and the greedy/DP boundary |
 | `DSA-Bit-Manipulation.pdf` | 8 | Vol XIV — six primitives, XOR properties, bitmasks as sets |
-| `DSA-Math-and-Geometry.pdf` | 8 | Vol XV — coordinate transforms, boundary walks, overflow discipline |
+| `DSA-Math-and-Geometry.pdf` | 9 | Vol XV — coordinate transforms, boundary walks, overflow discipline |
 
 Volumes cross-reference each other, so a problem is explained once and pointed at
 elsewhere — Word Search II lives in Vol I even though the sheet files it under Tries;

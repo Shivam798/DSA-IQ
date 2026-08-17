@@ -245,421 +245,688 @@
 <!-- ============================ 3. QUESTIONS ============================ -->
 <section class="page-break">
 <h2><span class="num">03</span>The Questions</h2>
-<p class="lead">Each card gives the <b>state</b>, the <b>recurrence</b> and the smallest correct code. The recurrence is the thing to memorise &mdash; the code follows from it mechanically via &sect;1.</p>
+<p class="lead">Every card climbs the ladder from &sect;1: <b>recurse + memo first, then flip to bottom-up.</b> Present them in that order in the interview &mdash; the memo version proves you found the state, and the flip is then mechanical.</p>
 <p style="font-size:8.4pt;color:var(--mut);margin:-4px 0 10px"><span class="bdg s" style="background:var(--accent);color:#fff;font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">#40 &middot; T1</span> = on your sheet (rank &middot; tier) &mdash; <b>do these</b>. &nbsp;<span class="bdg x" style="background:#fff;color:var(--mut);border:1px solid var(--line);font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">EXTRA</span> = not on the sheet, commonly asked &mdash; optional.</p>
+
+<div class="box key">
+  <div class="lbl">How to read these cards</div>
+  <p style="margin-bottom:0"><b>Rung 1</b> is what you write on the board first: the recursion, with the two memo lines already in it. State the <b>state</b> and the <b>choices</b> out loud as you write the signature. <b>Rung 2</b> is the same recurrence as a loop &mdash; the only new decision is <em>iteration direction</em>, which you get from asking &ldquo;which cells does rung 1 read?&rdquo;. <b>Rung 3</b> appears only where the space collapse is worth the risk. Stop at rung 2 unless asked.</p>
+</div>
 
 <h3>3.1 &nbsp;Linear scan &mdash; state is a single index</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="bdg s">#40 &middot; T1</span><span class="lc">LC 70</span> &middot; Climbing Stairs</span><span class="tag">EASY &middot; Amazon, Google, Adobe, Apple &middot; O(n) / O(1)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#40 &middot; T1</span><span class="lc">LC 70</span> &middot; Climbing Stairs</span><span class="tag">EASY &middot; Amazon, Google, Adobe, Apple</span></div>
   <div class="body">
-    <div class="knobs"><b>state</b> i = ways to reach step i &nbsp;|&nbsp; <b>choices</b> arrive from i-1 or i-2 &nbsp;|&nbsp; <b>combine</b> +</div>
-<pre><span class="c">// dp[i] = dp[i-1] + dp[i-2],  dp[0] = dp[1] = 1     -- it is Fibonacci</span>
-<span class="k">int</span> climbStairs(<span class="k">int</span> n) {
-    <span class="k">int</span> a = <span class="s">1</span>, b = <span class="s">1</span>;                     <span class="c">// rung 4 straight away: only 2 cells are read</span>
-    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">2</span>; i &lt;= n; i++) { <span class="k">int</span> c = a + b; a = b; b = c; }
-    <span class="k">return</span> b;
+    <div class="knobs"><b>state</b> i = ways to reach the top from step i &nbsp;|&nbsp; <b>choices</b> climb 1 or 2 &nbsp;|&nbsp; <b>combine</b> +</div>
+
+    <div class="rung"><span class="n">1</span> Recurse + memo <span class="cx">O(n) time &middot; O(n) memo + O(n) stack</span></div>
+<pre><span class="k">int</span> climbStairs(<span class="k">int</span> n) {
+    <span class="k">return</span> dfs(<span class="s">0</span>, n, <span class="k">new</span> <span class="k">int</span>[n + <span class="s">1</span>]);
+}
+<span class="k">int</span> dfs(<span class="k">int</span> i, <span class="k">int</span> n, <span class="k">int</span>[] memo) {
+    <span class="k">if</span> (i == n) <span class="k">return</span> <span class="s">1</span>;                       <span class="c">// arrived: one valid way</span>
+    <span class="k">if</span> (i &gt; n)  <span class="k">return</span> <span class="s">0</span>;                       <span class="c">// overshot: dead end</span>
+    <span class="k">if</span> (memo[i] != <span class="s">0</span>) <span class="k">return</span> memo[i];             <span class="c">// 0 is safe: no state answers 0</span>
+    <span class="k">return</span> memo[i] = dfs(i + <span class="s">1</span>, n, memo) + dfs(i + <span class="s">2</span>, n, memo);
 }</pre>
-    <p class="g"><b>Gotcha:</b> still open with the recursion (<code>f(n)=f(n-1)+f(n-2)</code>) and say &ldquo;this is Fibonacci, so I'll go straight to the rolled form.&rdquo; <b>Follow-up:</b> LC 746 <em>Min Cost Climbing Stairs</em> &mdash; same shape, <code>+</code> becomes <code>min</code> and you add the step cost.</p>
+
+    <div class="rung two"><span class="n">2</span> Bottom-up <span class="cx">O(n) time &middot; O(n) space, no stack</span></div>
+<pre><span class="c">// Rung 1 reads i+1 and i+2, so fill the table BACKWARDS. The +2 padding holds</span>
+<span class="c">// the two base cases so the loop body needs no bounds check.</span>
+<span class="k">int</span>[] dp = <span class="k">new</span> <span class="k">int</span>[n + <span class="s">2</span>];
+dp[n] = <span class="s">1</span>;
+<span class="k">for</span> (<span class="k">int</span> i = n - <span class="s">1</span>; i &gt;= <span class="s">0</span>; i--) dp[i] = dp[i + <span class="s">1</span>] + dp[i + <span class="s">2</span>];
+<span class="k">return</span> dp[<span class="s">0</span>];</pre>
+
+    <div class="rung three"><span class="n">3</span> Rolled to two variables <span class="cx">O(n) time &middot; O(1) space</span></div>
+<pre><span class="k">int</span> a = <span class="s">1</span>, b = <span class="s">1</span>;                                <span class="c">// dp[i+2], dp[i+1]</span>
+<span class="k">for</span> (<span class="k">int</span> i = <span class="s">2</span>; i &lt;= n; i++) { <span class="k">int</span> c = a + b; a = b; b = c; }
+<span class="k">return</span> b;</pre>
+    <p class="g"><b>Gotcha:</b> using <code>0</code> as the &ldquo;not computed&rdquo; memo sentinel is only safe because no reachable state answers 0 &mdash; check that before relying on it, otherwise fill with <code>-1</code>. <b>Say:</b> &ldquo;this is Fibonacci, so I'd go to the rolled form &mdash; but here's the recursion so we agree on the state first.&rdquo; <b>Sibling:</b> LC 746 is the same three rungs with <code>min</code> instead of <code>+</code>, plus the step cost.</p>
   </div>
 </div>
 
 <div class="prob">
   <div class="head"><span class="t"><span class="bdg s">SHEET &middot; T1</span><span class="lc">LC 198 / 213</span> &middot; House Robber I &amp; II</span><span class="tag">MEDIUM &middot; Amazon, Google, LinkedIn, Microsoft</span></div>
   <div class="body">
-    <div class="knobs"><b>state</b> i &nbsp;|&nbsp; <b>choices</b> rob i (skip i+1) or skip i &nbsp;|&nbsp; <b>combine</b> max &nbsp;|&nbsp; full ladder in &sect;1</div>
-<pre><span class="c">// dp[i] = max(a[i] + dp[i+2], dp[i+1])</span>
+    <div class="knobs"><b>state</b> i &nbsp;|&nbsp; <b>choices</b> rob i (then skip i+1) or skip i &nbsp;|&nbsp; <b>combine</b> max</div>
+    <p style="font-size:8.8pt;margin-bottom:4px"><b>All four rungs are worked in full in &sect;1</b> &mdash; this is the reference example. Recap of the recurrence and the circular variant:</p>
+<pre><span class="c">// dp[i] = max(a[i] + dp[i+2], dp[i+1])          rungs 1-4 in &sect;1</span>
 
-<span class="c">// LC 213: houses in a CIRCLE -> first and last are adjacent -> two linear passes</span>
+<span class="c">// LC 213: houses in a CIRCLE, so the first and last are adjacent. Not a new</span>
+<span class="c">// recurrence -- run LC 198 twice on two linear windows and take the better.</span>
 <span class="k">int</span> rob2(<span class="k">int</span>[] a) {
-    <span class="k">if</span> (a.length == <span class="s">1</span>) <span class="k">return</span> a[<span class="s">0</span>];
+    <span class="k">if</span> (a.length == <span class="s">1</span>) <span class="k">return</span> a[<span class="s">0</span>];               <span class="c">// window trick needs n &gt;= 2</span>
     <span class="k">return</span> Math.max(robRange(a, <span class="s">0</span>, a.length - <span class="s">2</span>),    <span class="c">// exclude the last house</span>
                     robRange(a, <span class="s">1</span>, a.length - <span class="s">1</span>));   <span class="c">// exclude the first house</span>
 }</pre>
-    <p class="g"><b>Gotcha:</b> LC 213 is not a new recurrence &mdash; it's LC 198 run twice on two windows. <b>Say:</b> &ldquo;the circle constraint just means house 0 and house n&minus;1 can't both be robbed, so I take the better of the two linear sub-arrays.&rdquo; Don't forget the <code>n == 1</code> guard.</p>
+    <p class="g"><b>Say for 213:</b> &ldquo;the circle only means house 0 and house n&minus;1 can't both be robbed, so I take the better of two linear sub-arrays &mdash; the inner solver is unchanged.&rdquo; Recognising that you <em>reuse</em> rather than re-derive is the point of the follow-up.</p>
   </div>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="bdg s">#98 &middot; T2</span><span class="lc">LC 91</span> &middot; Decode Ways</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google, Uber &middot; O(n) / O(1)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#98 &middot; T2</span><span class="lc">LC 91</span> &middot; Decode Ways</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google, Uber</span></div>
   <div class="body">
-    <div class="knobs"><b>state</b> i = ways to decode <code>s[i..]</code> &nbsp;|&nbsp; <b>choices</b> take 1 digit, or 2 if 10&ndash;26 &nbsp;|&nbsp; <b>combine</b> +</div>
-<pre><span class="c">// dp[i] = (s[i] != '0' ? dp[i+1] : 0) + (isValid2(s[i],s[i+1]) ? dp[i+2] : 0)</span>
-<span class="k">int</span> numDecodings(String s) {
-    <span class="k">int</span> n = s.length();
-    <span class="k">int</span>[] dp = <span class="k">new</span> <span class="k">int</span>[n + <span class="s">1</span>];
-    dp[n] = <span class="s">1</span>;                                       <span class="c">// empty suffix = 1 valid decoding</span>
-    <span class="k">for</span> (<span class="k">int</span> i = n - <span class="s">1</span>; i &gt;= <span class="s">0</span>; i--) {
-        <span class="k">if</span> (s.charAt(i) == <span class="s">'0'</span>) <span class="k">continue</span>;              <span class="c">// dp[i] stays 0: no valid decode</span>
-        dp[i] = dp[i + <span class="s">1</span>];
-        <span class="k">if</span> (i + <span class="s">1</span> &lt; n &amp;&amp; Integer.parseInt(s.substring(i, i + <span class="s">2</span>)) &lt;= <span class="s">26</span>)
-            dp[i] += dp[i + <span class="s">2</span>];
-    }
-    <span class="k">return</span> dp[<span class="s">0</span>];
+    <div class="knobs"><b>state</b> i = ways to decode <code>s[i..]</code> &nbsp;|&nbsp; <b>choices</b> take 1 digit, or 2 if it lands in 10&ndash;26 &nbsp;|&nbsp; <b>combine</b> +</div>
+
+    <div class="rung"><span class="n">1</span> Recurse + memo <span class="cx">O(n) &middot; O(n)</span></div>
+<pre><span class="k">int</span> numDecodings(String s) {
+    <span class="k">int</span>[] memo = <span class="k">new</span> <span class="k">int</span>[s.length()];
+    Arrays.fill(memo, -<span class="s">1</span>);
+    <span class="k">return</span> dfs(s, <span class="s">0</span>, memo);
+}
+<span class="k">int</span> dfs(String s, <span class="k">int</span> i, <span class="k">int</span>[] memo) {
+    <span class="k">if</span> (i == s.length()) <span class="k">return</span> <span class="s">1</span>;                <span class="c">// consumed it all = 1 decoding</span>
+    <span class="k">if</span> (s.charAt(i) == <span class="s">'0'</span>) <span class="k">return</span> <span class="s">0</span>;             <span class="c">// no code starts with '0'</span>
+    <span class="k">if</span> (memo[i] != -<span class="s">1</span>) <span class="k">return</span> memo[i];
+    <span class="k">int</span> ways = dfs(s, i + <span class="s">1</span>, memo);                <span class="c">// take one digit</span>
+    <span class="k">if</span> (i + <span class="s">1</span> &lt; s.length()
+            &amp;&amp; Integer.parseInt(s.substring(i, i + <span class="s">2</span>)) &lt;= <span class="s">26</span>)
+        ways += dfs(s, i + <span class="s">2</span>, memo);                <span class="c">// take two digits</span>
+    <span class="k">return</span> memo[i] = ways;
 }</pre>
-    <p class="g"><b>Gotcha:</b> <code>'0'</code>. It can never start a code, and <code>"06"</code> is not a valid two-digit code. Every failed submission of this problem is a zero-handling bug &mdash; test <code>"0"</code>, <code>"06"</code>, <code>"100"</code>, <code>"230"</code> out loud.</p>
+
+    <div class="rung two"><span class="n">2</span> Bottom-up <span class="cx">O(n) &middot; O(n), rollable to O(1)</span></div>
+<pre><span class="k">int</span> n = s.length();
+<span class="k">int</span>[] dp = <span class="k">new</span> <span class="k">int</span>[n + <span class="s">1</span>];
+dp[n] = <span class="s">1</span>;                                       <span class="c">// the base case from rung 1</span>
+<span class="k">for</span> (<span class="k">int</span> i = n - <span class="s">1</span>; i &gt;= <span class="s">0</span>; i--) {              <span class="c">// reads i+1, i+2 -&gt; go backwards</span>
+    <span class="k">if</span> (s.charAt(i) == <span class="s">'0'</span>) <span class="k">continue</span>;              <span class="c">// dp[i] stays 0</span>
+    dp[i] = dp[i + <span class="s">1</span>];
+    <span class="k">if</span> (i + <span class="s">1</span> &lt; n &amp;&amp; Integer.parseInt(s.substring(i, i + <span class="s">2</span>)) &lt;= <span class="s">26</span>)
+        dp[i] += dp[i + <span class="s">2</span>];
+}
+<span class="k">return</span> dp[<span class="s">0</span>];</pre>
+    <p class="g"><b>Gotcha:</b> <code>'0'</code>, in both rungs. It can never start a code, and <code>"06"</code> is not a valid two-digit code. Every failed submission here is a zero bug &mdash; walk <code>"0"</code>, <code>"06"</code>, <code>"100"</code>, <code>"230"</code> out loud before you claim it works.</p>
   </div>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="bdg s">#100 &middot; T2</span><span class="lc">LC 152</span> &middot; Maximum Product Subarray</span><span class="tag">MEDIUM &middot; Amazon, LinkedIn, Google &middot; O(n) / O(1)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#100 &middot; T2</span><span class="lc">LC 152</span> &middot; Maximum Product Subarray</span><span class="tag">MEDIUM &middot; Amazon, LinkedIn, Google</span></div>
   <div class="body">
-    <div class="knobs"><b>state</b> i, but <b>two</b> values &mdash; best and worst product ending at i &nbsp;|&nbsp; <b>combine</b> max</div>
-<pre><span class="c">// A negative number swaps the roles of max and min, so you must carry both.</span>
+    <div class="knobs"><b>state</b> i, but <b>two</b> values &mdash; the best and worst product <em>ending at</em> i &nbsp;|&nbsp; <b>combine</b> max</div>
+    <div class="box warn" style="margin:0 0 7px">
+      <div class="lbl">Be honest: this one has no useful memo rung</div>
+      <p style="margin-bottom:0">The state is not &ldquo;a subproblem you look up&rdquo; but &ldquo;a running pair carried forward&rdquo;, so a top-down memo adds nothing &mdash; the recursion has no branching to collapse. <b>Say that explicitly:</b> &ldquo;this is Kadane-shaped &mdash; one pass carrying state, not a table &mdash; so I'll go straight to the scan.&rdquo; Knowing when <em>not</em> to build a memo is part of the skill.</p>
+    </div>
+    <div class="rung two"><span class="n">1</span> Running-state scan <span class="cx">O(n) &middot; O(1)</span></div>
+<pre><span class="c">// A negative value SWAPS the roles of max and min, so both must be carried.</span>
 <span class="k">int</span> maxProduct(<span class="k">int</span>[] a) {
     <span class="k">int</span> max = a[<span class="s">0</span>], min = a[<span class="s">0</span>], res = a[<span class="s">0</span>];
     <span class="k">for</span> (<span class="k">int</span> i = <span class="s">1</span>; i &lt; a.length; i++) {
-        <span class="k">int</span> x = a[i], prevMax = max;
+        <span class="k">int</span> x = a[i], <span class="hl">prevMax = max</span>;               <span class="c">// stash: the min line needs the OLD max</span>
         max = Math.max(x, Math.max(prevMax * x, min * x));
         min = Math.min(x, Math.min(prevMax * x, min * x));
         res = Math.max(res, max);
     }
     <span class="k">return</span> res;
 }</pre>
-    <p class="g"><b>Gotcha:</b> stash <code>max</code> before overwriting it &mdash; the <code>min</code> line needs the <em>old</em> max. This is Kadane's (LC 53) with the twist that the optimum isn't monotone, which is exactly the follow-up question: <em>&ldquo;why doesn't plain Kadane work here?&rdquo;</em></p>
+    <p class="g"><b>Gotcha:</b> stash <code>max</code> before overwriting it. <b>The follow-up:</b> &ldquo;why doesn't plain Kadane work?&rdquo; &rarr; because the optimum isn't monotone under multiplication &mdash; a large negative becomes a large positive, so the <em>worst</em> running product is also a candidate.</p>
   </div>
 </div>
 
-<h3>3.2 &nbsp;0/1 knapsack &mdash; each item at most once</h3>
+<h3 class="page-break">3.2 &nbsp;0/1 knapsack &mdash; each item at most once</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="bdg s">#101 &middot; T2</span><span class="lc">LC 416</span> &middot; Partition Equal Subset Sum</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta &middot; O(n&middot;S) / O(S)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#101 &middot; T2</span><span class="lc">LC 416</span> &middot; Partition Equal Subset Sum</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta</span></div>
   <div class="body">
-    <div class="knobs"><b>state</b> (i, remaining) &nbsp;|&nbsp; <b>choices</b> take a[i] or skip &nbsp;|&nbsp; <b>combine</b> <code>||</code> &nbsp;|&nbsp; <b>0/1 &rarr; t descending</b></div>
-<pre><span class="c">// "Can some subset sum to total/2?"  dp[t] = dp[t] || dp[t - a[i]]</span>
-<span class="k">boolean</span> canPartition(<span class="k">int</span>[] a) {
+    <div class="knobs"><b>state</b> (i, remaining) &nbsp;|&nbsp; <b>choices</b> take <code>a[i]</code> or skip it &nbsp;|&nbsp; <b>combine</b> <code>||</code></div>
+
+    <div class="rung"><span class="n">1</span> Recurse + memo <span class="cx">O(n &middot; S) &middot; O(n &middot; S)</span></div>
+<pre><span class="k">boolean</span> canPartition(<span class="k">int</span>[] a) {
     <span class="k">int</span> sum = <span class="s">0</span>; <span class="k">for</span> (<span class="k">int</span> x : a) sum += x;
-    <span class="k">if</span> ((sum &amp; <span class="s">1</span>) == <span class="s">1</span>) <span class="k">return</span> <span class="k">false</span>;                <span class="c">// odd total can't split evenly</span>
+    <span class="k">if</span> ((sum &amp; <span class="s">1</span>) == <span class="s">1</span>) <span class="k">return</span> <span class="k">false</span>;            <span class="c">// odd total can't split evenly</span>
     <span class="k">int</span> target = sum / <span class="s">2</span>;
-    <span class="k">boolean</span>[] dp = <span class="k">new</span> <span class="k">boolean</span>[target + <span class="s">1</span>];
-    dp[<span class="s">0</span>] = <span class="k">true</span>;
-    <span class="k">for</span> (<span class="k">int</span> x : a)
-        <span class="k">for</span> (<span class="k">int</span> t = target; t &gt;= x; t--)          <span class="c">// KNOB 4: DOWN = each item once</span>
-            dp[t] |= dp[t - x];
-    <span class="k">return</span> dp[target];
+    <span class="k">return</span> dfs(a, <span class="s">0</span>, target, <span class="k">new</span> Boolean[a.length][target + <span class="s">1</span>]);
+}
+<span class="k">boolean</span> dfs(<span class="k">int</span>[] a, <span class="k">int</span> i, <span class="k">int</span> rem, Boolean[][] memo) {
+    <span class="k">if</span> (rem == <span class="s">0</span>) <span class="k">return</span> <span class="k">true</span>;
+    <span class="k">if</span> (i == a.length || rem &lt; <span class="s">0</span>) <span class="k">return</span> <span class="k">false</span>;
+    <span class="k">if</span> (memo[i][rem] != <span class="k">null</span>) <span class="k">return</span> memo[i][rem];
+    <span class="k">return</span> memo[i][rem] = dfs(a, i + <span class="s">1</span>, rem - a[i], memo)   <span class="c">// take a[i]</span>
+                       || dfs(a, i + <span class="s">1</span>, rem, memo);          <span class="c">// skip a[i]</span>
 }</pre>
-    <p class="g"><b>Gotcha:</b> iterate <code>t</code> <em>downwards</em>. Upwards silently allows reusing an item and reports <code>true</code> for e.g. <code>[1,2,5]</code>. <b>Say:</b> &ldquo;descending, so <code>dp[t-x]</code> is still the pre-item row.&rdquo;</p>
+    <p style="font-size:8.6pt;margin:0 0 2px"><b>The <code>i + 1</code> in both branches is what makes this 0/1</b> &mdash; the item is consumed either way. Remember that; it is exactly what the loop direction encodes in rung 2.</p>
+
+    <div class="rung two"><span class="n">2</span> Bottom-up, 2-D <span class="cx">O(n &middot; S) &middot; O(n &middot; S)</span></div>
+<pre><span class="k">boolean</span>[][] dp = <span class="k">new</span> <span class="k">boolean</span>[n + <span class="s">1</span>][target + <span class="s">1</span>];
+<span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt;= n; i++) dp[i][<span class="s">0</span>] = <span class="k">true</span>;      <span class="c">// rem == 0 is always reachable</span>
+<span class="k">for</span> (<span class="k">int</span> i = n - <span class="s">1</span>; i &gt;= <span class="s">0</span>; i--)
+    <span class="k">for</span> (<span class="k">int</span> t = <span class="s">1</span>; t &lt;= target; t++)
+        dp[i][t] = dp[i + <span class="s">1</span>][t] || (t &gt;= a[i] &amp;&amp; dp[i + <span class="s">1</span>][t - a[i]]);
+<span class="k">return</span> dp[<span class="s">0</span>][target];</pre>
+
+    <div class="rung three"><span class="n">3</span> Rolled to 1-D <span class="cx">O(n &middot; S) &middot; O(S)</span></div>
+<pre><span class="k">boolean</span>[] dp = <span class="k">new</span> <span class="k">boolean</span>[target + <span class="s">1</span>];
+dp[<span class="s">0</span>] = <span class="k">true</span>;
+<span class="k">for</span> (<span class="k">int</span> x : a)
+    <span class="k">for</span> (<span class="k">int</span> t = target; t &gt;= x; <span class="hl">t--</span>)             <span class="c">// DESCENDING = each item once</span>
+        dp[t] |= dp[t - x];
+<span class="k">return</span> dp[target];</pre>
+    <p class="g"><b>Gotcha &mdash; why <code>t</code> descends:</b> going down, <code>dp[t-x]</code> still holds the value from <em>before</em> this item existed, which is the row-<code>i+1</code> read in rung 2. Ascending would read a cell already updated with <code>x</code>, silently allowing reuse &mdash; and <code>[1,2,5]</code> would wrongly report <code>true</code>. <b>Point at rung 2 when you explain it;</b> the direction is not a trick, it's which row you're reading.</p>
   </div>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="bdg s">#136 &middot; T3</span><span class="lc">LC 494</span> &middot; Target Sum</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google &middot; O(n&middot;S) / O(S)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#136 &middot; T3</span><span class="lc">LC 494</span> &middot; Target Sum</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google</span></div>
   <div class="body">
-    <div class="knobs"><b>state</b> (i, runningSum) &nbsp;|&nbsp; <b>choices</b> <code>+a[i]</code> or <code>-a[i]</code> &nbsp;|&nbsp; <b>combine</b> + &nbsp;|&nbsp; then reduce to 0/1 subset count</div>
-<pre><span class="c">// Rung 1: dfs(i,sum) = dfs(i+1,sum+a[i]) + dfs(i+1,sum-a[i])   -- memo on (i,sum)</span>
-<span class="c">// Rung 3+: let P = the '+' subset. P - N = target, P + N = sum  =&gt;  P = (sum+target)/2</span>
-<span class="c">//          "how many subsets sum to (sum+target)/2" -- plain 0/1 counting.</span>
+    <div class="knobs"><b>state</b> (i, runningSum) &nbsp;|&nbsp; <b>choices</b> <code>+a[i]</code> or <code>&minus;a[i]</code> &nbsp;|&nbsp; <b>combine</b> +</div>
+
+    <div class="rung"><span class="n">1</span> Recurse + memo <span class="cx">O(n &middot; sumRange) &middot; same</span></div>
+<pre><span class="c">// Pick/skip becomes plus/minus. sum can go negative, so key the memo on a map</span>
+<span class="c">// (or offset an array by `sum` to keep the index non-negative).</span>
+<span class="k">int</span> findTargetSumWays(<span class="k">int</span>[] a, <span class="k">int</span> target) {
+    <span class="k">return</span> dfs(a, <span class="s">0</span>, <span class="s">0</span>, target, <span class="k">new</span> HashMap&lt;&gt;());
+}
+<span class="k">int</span> dfs(<span class="k">int</span>[] a, <span class="k">int</span> i, <span class="k">int</span> sum, <span class="k">int</span> target, Map&lt;String, Integer&gt; memo) {
+    <span class="k">if</span> (i == a.length) <span class="k">return</span> sum == target ? <span class="s">1</span> : <span class="s">0</span>;
+    String key = i + <span class="s">","</span> + sum;                     <span class="c">// the state, verbatim</span>
+    Integer hit = memo.get(key);
+    <span class="k">if</span> (hit != <span class="k">null</span>) <span class="k">return</span> hit;
+    <span class="k">int</span> res = dfs(a, i + <span class="s">1</span>, sum + a[i], target, memo)
+            + dfs(a, i + <span class="s">1</span>, sum - a[i], target, memo);
+    memo.put(key, res);
+    <span class="k">return</span> res;
+}</pre>
+
+    <div class="rung two"><span class="n">2</span> Bottom-up, after an algebraic reduction <span class="cx">O(n &middot; S) &middot; O(S)</span></div>
+<pre><span class="c">// Let P = the subset given '+', N = the subset given '-'.</span>
+<span class="c">//   P - N = target  and  P + N = sum   =&gt;   P = (sum + target) / 2</span>
+<span class="c">// So: "how many subsets sum to (sum+target)/2" -- plain 0/1 subset COUNTING.</span>
 <span class="k">int</span> findTargetSumWays(<span class="k">int</span>[] a, <span class="k">int</span> target) {
     <span class="k">int</span> sum = <span class="s">0</span>; <span class="k">for</span> (<span class="k">int</span> x : a) sum += x;
     <span class="k">if</span> (Math.abs(target) &gt; sum || ((sum + target) &amp; <span class="s">1</span>) == <span class="s">1</span>) <span class="k">return</span> <span class="s">0</span>;
-    <span class="k">int</span> s = (sum + target) / <span class="s">2</span>;
-    <span class="k">int</span>[] dp = <span class="k">new</span> <span class="k">int</span>[s + <span class="s">1</span>];  dp[<span class="s">0</span>] = <span class="s">1</span>;
+    <span class="k">int</span> S = (sum + target) / <span class="s">2</span>;
+    <span class="k">int</span>[] dp = <span class="k">new</span> <span class="k">int</span>[S + <span class="s">1</span>];  dp[<span class="s">0</span>] = <span class="s">1</span>;
     <span class="k">for</span> (<span class="k">int</span> x : a)
-        <span class="k">for</span> (<span class="k">int</span> t = s; t &gt;= x; t--) dp[t] += dp[t - x];
-    <span class="k">return</span> dp[s];
+        <span class="k">for</span> (<span class="k">int</span> t = S; t &gt;= x; t--) dp[t] += dp[t - x];   <span class="c">// 0/1 -&gt; descending</span>
+    <span class="k">return</span> dp[S];
 }</pre>
-    <p class="g"><b>Gotcha:</b> the parity guard. If <code>sum + target</code> is odd there is no integer subset sum, and without the check you index a half-integer. <b>Interview path:</b> recursion &rarr; memo on <code>(i,sum)</code> &rarr; <em>then</em> offer the algebraic reduction. Jumping straight to the algebra looks memorised.</p>
+    <p class="g"><b>Order matters in the room:</b> give rung 1, then say &ldquo;there's also an algebraic reduction that turns this into subset-sum counting&rdquo; and derive it. Opening with the algebra reads as memorised. <b>Gotcha:</b> the parity guard &mdash; if <code>sum + target</code> is odd there is no integer subset sum, and without the check you index a half value.</p>
   </div>
 </div>
 
 <h3>3.3 &nbsp;Unbounded knapsack &mdash; items reusable</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="bdg s">#41 &middot; T1</span><span class="lc">LC 322</span> &middot; Coin Change</span><span class="tag">MEDIUM &middot; Amazon, Google, Uber, Microsoft &middot; O(n&middot;T) / O(T)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#41 &middot; T1</span><span class="lc">LC 322</span> &middot; Coin Change</span><span class="tag">MEDIUM &middot; Amazon, Google, Uber, Microsoft</span></div>
   <div class="body">
-    <div class="knobs"><b>state</b> remaining amount &nbsp;|&nbsp; <b>choices</b> every coin &nbsp;|&nbsp; <b>combine</b> min &nbsp;|&nbsp; <b>unbounded &rarr; t ascending</b></div>
-<pre><span class="c">// RUNG 1-2 (what you write first):</span>
-<span class="c">// dfs(rem) = 1 + min over coins of dfs(rem - coin);  dfs(0)=0;  rem&lt;0 -&gt; infinity</span>
+    <div class="knobs"><b>state</b> remaining amount (1-D &mdash; order is irrelevant for a <em>minimum</em>) &nbsp;|&nbsp; <b>combine</b> min</div>
 
-<span class="c">// RUNG 3: dp[t] = min(dp[t], dp[t - coin] + 1)</span>
+    <div class="rung"><span class="n">1</span> Recurse + memo <span class="cx">O(amount &middot; coins) &middot; O(amount)</span></div>
+<pre><span class="k">static</span> <span class="k">final</span> <span class="k">int</span> INF = Integer.MAX_VALUE - <span class="s">1</span>;      <span class="c">// -1 leaves room for +1</span>
+
 <span class="k">int</span> coinChange(<span class="k">int</span>[] coins, <span class="k">int</span> amount) {
-    <span class="k">int</span>[] dp = <span class="k">new</span> <span class="k">int</span>[amount + <span class="s">1</span>];
-    Arrays.fill(dp, amount + <span class="s">1</span>);                    <span class="c">// sentinel "unreachable", not MAX_VALUE</span>
-    dp[<span class="s">0</span>] = <span class="s">0</span>;
-    <span class="k">for</span> (<span class="k">int</span> t = <span class="s">1</span>; t &lt;= amount; t++)
-        <span class="k">for</span> (<span class="k">int</span> c : coins)
-            <span class="k">if</span> (c &lt;= t) dp[t] = Math.min(dp[t], dp[t - c] + <span class="s">1</span>);
-    <span class="k">return</span> dp[amount] &gt; amount ? -<span class="s">1</span> : dp[amount];
+    <span class="k">int</span>[] memo = <span class="k">new</span> <span class="k">int</span>[amount + <span class="s">1</span>];
+    Arrays.fill(memo, -<span class="s">1</span>);
+    <span class="k">int</span> r = dfs(coins, amount, memo);
+    <span class="k">return</span> r &gt;= INF ? -<span class="s">1</span> : r;
+}
+<span class="k">int</span> dfs(<span class="k">int</span>[] coins, <span class="k">int</span> rem, <span class="k">int</span>[] memo) {
+    <span class="k">if</span> (rem == <span class="s">0</span>) <span class="k">return</span> <span class="s">0</span>;
+    <span class="k">if</span> (rem &lt; <span class="s">0</span>)  <span class="k">return</span> INF;
+    <span class="k">if</span> (memo[rem] != -<span class="s">1</span>) <span class="k">return</span> memo[rem];
+    <span class="k">int</span> best = INF;
+    <span class="k">for</span> (<span class="k">int</span> c : coins)                                <span class="c">// no index: any coin, any time</span>
+        best = Math.min(best, dfs(coins, rem - c, memo) + <span class="s">1</span>);
+    <span class="k">return</span> memo[rem] = best;
 }</pre>
-    <p class="g"><b>Gotcha:</b> use <code>amount+1</code> as the &ldquo;infinity&rdquo; sentinel, not <code>Integer.MAX_VALUE</code> &mdash; <code>MAX_VALUE + 1</code> overflows to negative and quietly produces wrong minima. <b>Note:</b> for a <em>minimum</em> either loop order works; the order only matters when counting (knob 5).</p>
+    <p style="font-size:8.6pt;margin:0 0 2px"><b>Notice there is no <code>i</code> in the state.</b> Every coin stays available at every step &mdash; that <em>is</em> what &ldquo;unbounded&rdquo; means, and it is why rung 2 iterates the amount upwards.</p>
+
+    <div class="rung two"><span class="n">2</span> Bottom-up <span class="cx">O(amount &middot; coins) &middot; O(amount)</span></div>
+<pre><span class="k">int</span>[] dp = <span class="k">new</span> <span class="k">int</span>[amount + <span class="s">1</span>];
+Arrays.fill(dp, amount + <span class="s">1</span>);                        <span class="c">// domain sentinel, NOT MAX_VALUE</span>
+dp[<span class="s">0</span>] = <span class="s">0</span>;
+<span class="k">for</span> (<span class="k">int</span> t = <span class="s">1</span>; t &lt;= amount; t++)
+    <span class="k">for</span> (<span class="k">int</span> c : coins)
+        <span class="k">if</span> (c &lt;= t) dp[t] = Math.min(dp[t], dp[t - c] + <span class="s">1</span>);
+<span class="k">return</span> dp[amount] &gt; amount ? -<span class="s">1</span> : dp[amount];</pre>
+    <p class="g"><b>Gotcha:</b> use <code>amount + 1</code> as infinity, not <code>Integer.MAX_VALUE</code> &mdash; <code>MAX_VALUE + 1</code> overflows negative and wins the <code>min</code>. Any answer needs at most <code>amount</code> coins, so <code>amount + 1</code> is unreachable and safe. <b>Note:</b> for a <em>minimum</em> either loop order works; order only matters when <b>counting</b> (next card).</p>
   </div>
 </div>
 
 <div class="prob">
   <div class="head"><span class="t"><span class="bdg s">#103 &middot; T2</span><span class="lc">LC 518 / 377</span> &middot; Coin Change II &amp; Combination Sum IV</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; the loop-order pair</span></div>
   <div class="body">
-    <div class="knobs"><b>state</b> amount &nbsp;|&nbsp; <b>combine</b> + &nbsp;|&nbsp; <b>knob 5 decides everything</b></div>
-<pre><span class="c">// LC 518 - COMBINATIONS: {1,1,2} counted once      -- ITEM in the outer loop</span>
-<span class="k">int</span> change(<span class="k">int</span> amount, <span class="k">int</span>[] coins) {
-    <span class="k">int</span>[] dp = <span class="k">new</span> <span class="k">int</span>[amount + <span class="s">1</span>];  dp[<span class="s">0</span>] = <span class="s">1</span>;
-    <span class="k">for</span> (<span class="k">int</span> c : coins)
-        <span class="k">for</span> (<span class="k">int</span> t = c; t &lt;= amount; t++) dp[t] += dp[t - c];
-    <span class="k">return</span> dp[amount];
+    <div class="knobs"><b>combine</b> + &nbsp;|&nbsp; <b>the states differ</b>, and that difference <em>is</em> combinations vs permutations</div>
+
+    <div class="rung"><span class="n">1</span> Recurse + memo &mdash; look at the two signatures <span class="cx">O(n &middot; amount) vs O(amount)</span></div>
+<pre><span class="c">// LC 518 COMBINATIONS -- state is (i, rem). The index is REQUIRED: it stops you</span>
+<span class="c">// going back to an earlier coin, which is what makes {1,1,2} and {2,1,1} one answer.</span>
+<span class="k">int</span> dfs518(<span class="k">int</span>[] coins, <span class="k">int</span> i, <span class="k">int</span> rem, <span class="k">int</span>[][] memo) {
+    <span class="k">if</span> (rem == <span class="s">0</span>) <span class="k">return</span> <span class="s">1</span>;
+    <span class="k">if</span> (i == coins.length || rem &lt; <span class="s">0</span>) <span class="k">return</span> <span class="s">0</span>;
+    <span class="k">if</span> (memo[i][rem] != -<span class="s">1</span>) <span class="k">return</span> memo[i][rem];
+    <span class="k">return</span> memo[i][rem] = dfs518(coins, <span class="hl">i</span>, rem - coins[i], memo)   <span class="c">// reuse coin i</span>
+                        + dfs518(coins, <span class="hl">i + <span class="s">1</span></span>, rem, memo);        <span class="c">// retire coin i</span>
 }
 
-<span class="c">// LC 377 - PERMUTATIONS: {1,1,2},{1,2,1},{2,1,1} all counted -- TARGET in the outer loop</span>
-<span class="k">int</span> combinationSum4(<span class="k">int</span>[] nums, <span class="k">int</span> target) {
-    <span class="k">int</span>[] dp = <span class="k">new</span> <span class="k">int</span>[target + <span class="s">1</span>];  dp[<span class="s">0</span>] = <span class="s">1</span>;
-    <span class="k">for</span> (<span class="k">int</span> t = <span class="s">1</span>; t &lt;= target; t++)
-        <span class="k">for</span> (<span class="k">int</span> x : nums) <span class="k">if</span> (x &lt;= t) dp[t] += dp[t - x];
-    <span class="k">return</span> dp[target];
+<span class="c">// LC 377 PERMUTATIONS -- state is just rem. No index, so every number is</span>
+<span class="c">// available at every step and orderings are counted separately.</span>
+<span class="k">int</span> dfs377(<span class="k">int</span>[] nums, <span class="k">int</span> rem, <span class="k">int</span>[] memo) {
+    <span class="k">if</span> (rem == <span class="s">0</span>) <span class="k">return</span> <span class="s">1</span>;
+    <span class="k">if</span> (memo[rem] != -<span class="s">1</span>) <span class="k">return</span> memo[rem];
+    <span class="k">int</span> ways = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">int</span> x : nums) <span class="k">if</span> (x &lt;= rem) ways += dfs377(nums, rem - x, memo);
+    <span class="k">return</span> memo[rem] = ways;
 }</pre>
-    <p class="g"><b>Gotcha:</b> LC 377 is misnamed &mdash; it counts permutations. Learn these two side by side; interviewers ask &ldquo;what changes if order matters?&rdquo; precisely because swapping two loops is the entire answer.</p>
+
+    <div class="rung two"><span class="n">2</span> Bottom-up &mdash; the state shape becomes the loop order <span class="cx">O(n &middot; amount) &middot; O(amount)</span></div>
+<pre><span class="c">// 518: coin OUTER  -- collapses the (i, rem) table one coin-row at a time</span>
+<span class="k">int</span>[] dp = <span class="k">new</span> <span class="k">int</span>[amount + <span class="s">1</span>];  dp[<span class="s">0</span>] = <span class="s">1</span>;
+<span class="k">for</span> (<span class="k">int</span> c : coins)
+    <span class="k">for</span> (<span class="k">int</span> t = c; t &lt;= amount; t++) dp[t] += dp[t - c];
+
+<span class="c">// 377: target OUTER -- mirrors the index-free 1-D state</span>
+<span class="k">int</span>[] dp = <span class="k">new</span> <span class="k">int</span>[target + <span class="s">1</span>];  dp[<span class="s">0</span>] = <span class="s">1</span>;
+<span class="k">for</span> (<span class="k">int</span> t = <span class="s">1</span>; t &lt;= target; t++)
+    <span class="k">for</span> (<span class="k">int</span> x : nums) <span class="k">if</span> (x &lt;= t) dp[t] += dp[t - x];</pre>
+    <p class="g"><b>This is the best card in the volume for showing why rung 1 matters.</b> The famous &ldquo;swap two loops&rdquo; rule looks arbitrary in the bottom-up form &mdash; but in rung 1 it is obvious: <b>518 needs an index in its state and 377 doesn't.</b> The outer loop is just where that index went. <b>Say it that way</b> and you will never mix them up again. <b>Gotcha:</b> LC 377 is misnamed &mdash; it counts permutations.</p>
   </div>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="bdg s">#45 &middot; T1</span><span class="lc">LC 139</span> &middot; Word Break</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta, Uber &middot; O(n&sup2;&middot;L) / O(n)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#45 &middot; T1</span><span class="lc">LC 139</span> &middot; Word Break</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta, Uber</span></div>
   <div class="body">
     <div class="knobs"><b>state</b> i = &ldquo;is <code>s[i..]</code> breakable?&rdquo; &nbsp;|&nbsp; <b>choices</b> every prefix cut &nbsp;|&nbsp; <b>combine</b> <code>||</code></div>
-<pre><span class="c">// RUNG 1-2: dfs(i) = OR over j of (s[i..j) in dict && dfs(j));  memo on i</span>
-<span class="k">boolean</span> wordBreak(String s, List&lt;String&gt; wordDict) {
-    Set&lt;String&gt; dict = <span class="k">new</span> HashSet&lt;&gt;(wordDict);       <span class="c">// O(1) lookups</span>
-    <span class="k">int</span> n = s.length();
-    <span class="k">boolean</span>[] dp = <span class="k">new</span> <span class="k">boolean</span>[n + <span class="s">1</span>];
-    dp[n] = <span class="k">true</span>;                                       <span class="c">// empty suffix is breakable</span>
-    <span class="k">for</span> (<span class="k">int</span> i = n - <span class="s">1</span>; i &gt;= <span class="s">0</span>; i--)
-        <span class="k">for</span> (<span class="k">int</span> j = i + <span class="s">1</span>; j &lt;= n; j++)
-            <span class="k">if</span> (dp[j] &amp;&amp; dict.contains(s.substring(i, j))) { dp[i] = <span class="k">true</span>; <span class="k">break</span>; }
-    <span class="k">return</span> dp[<span class="s">0</span>];
+
+    <div class="rung"><span class="n">1</span> Recurse + memo <span class="cx">O(n&sup2; &middot; L) &middot; O(n)</span></div>
+<pre><span class="k">boolean</span> wordBreak(String s, List&lt;String&gt; wordDict) {
+    <span class="k">return</span> dfs(s, <span class="s">0</span>, <span class="k">new</span> HashSet&lt;&gt;(wordDict), <span class="k">new</span> Boolean[s.length()]);
+}
+<span class="k">boolean</span> dfs(String s, <span class="k">int</span> i, Set&lt;String&gt; dict, Boolean[] memo) {
+    <span class="k">if</span> (i == s.length()) <span class="k">return</span> <span class="k">true</span>;              <span class="c">// consumed the whole string</span>
+    <span class="k">if</span> (memo[i] != <span class="k">null</span>) <span class="k">return</span> memo[i];
+    <span class="k">for</span> (<span class="k">int</span> j = i + <span class="s">1</span>; j &lt;= s.length(); j++)
+        <span class="k">if</span> (dict.contains(s.substring(i, j)) &amp;&amp; dfs(s, j, dict, memo))
+            <span class="k">return</span> memo[i] = <span class="k">true</span>;
+    <span class="k">return</span> memo[i] = <span class="k">false</span>;
 }</pre>
-    <p class="g"><b>Gotcha:</b> the dictionary <b>must</b> be a <code>HashSet</code> &mdash; a <code>List.contains</code> makes it O(n&sup2;&middot;m). <b>Follow-up:</b> LC 140 <em>Word Break II</em> asks for all sentences &rarr; that flips to backtracking + memo (see Vol. I: &ldquo;list them all&rdquo; means enumeration).</p>
+
+    <div class="rung two"><span class="n">2</span> Bottom-up <span class="cx">O(n&sup2; &middot; L) &middot; O(n)</span></div>
+<pre><span class="k">int</span> n = s.length();
+<span class="k">boolean</span>[] dp = <span class="k">new</span> <span class="k">boolean</span>[n + <span class="s">1</span>];
+dp[n] = <span class="k">true</span>;
+<span class="k">for</span> (<span class="k">int</span> i = n - <span class="s">1</span>; i &gt;= <span class="s">0</span>; i--)                  <span class="c">// rung 1 reads j &gt; i -&gt; backwards</span>
+    <span class="k">for</span> (<span class="k">int</span> j = i + <span class="s">1</span>; j &lt;= n; j++)
+        <span class="k">if</span> (dp[j] &amp;&amp; dict.contains(s.substring(i, j))) { dp[i] = <span class="k">true</span>; <span class="k">break</span>; }
+<span class="k">return</span> dp[<span class="s">0</span>];</pre>
+    <p class="g"><b>Gotcha:</b> the dictionary <b>must</b> be a <code>HashSet</code> &mdash; <code>List.contains</code> makes it O(n&sup2;&middot;m). <b>Follow-up:</b> LC 140 <em>Word Break II</em> asks for every sentence, which flips it to backtracking + memo (Vol I: &ldquo;list them all&rdquo; means enumeration, and the memo then caches <em>lists</em> of results).</p>
   </div>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 279</span> &middot; Perfect Squares</span><span class="tag">MEDIUM &middot; Amazon, Google &middot; O(n&radic;n) / O(n)</span></div>
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 279</span> &middot; Perfect Squares</span><span class="tag">MEDIUM &middot; Amazon, Google</span></div>
   <div class="body">
-    <div class="knobs"><b>state</b> n &nbsp;|&nbsp; <b>choices</b> subtract any square &nbsp;|&nbsp; <b>combine</b> min &mdash; Coin Change with coins = {1,4,9,16,&hellip;}</div>
-<pre><span class="k">int</span> numSquares(<span class="k">int</span> n) {
-    <span class="k">int</span>[] dp = <span class="k">new</span> <span class="k">int</span>[n + <span class="s">1</span>];
-    Arrays.fill(dp, Integer.MAX_VALUE);  dp[<span class="s">0</span>] = <span class="s">0</span>;
-    <span class="k">for</span> (<span class="k">int</span> t = <span class="s">1</span>; t &lt;= n; t++)
-        <span class="k">for</span> (<span class="k">int</span> j = <span class="s">1</span>; j * j &lt;= t; j++)
-            dp[t] = Math.min(dp[t], dp[t - j * j] + <span class="s">1</span>);
-    <span class="k">return</span> dp[n];
+    <div class="knobs"><b>state</b> n &nbsp;|&nbsp; <b>choices</b> subtract any square &nbsp;|&nbsp; <b>combine</b> min &mdash; Coin Change with coins <code>{1,4,9,&hellip;}</code></div>
+
+    <div class="rung"><span class="n">1</span> Recurse + memo <span class="cx">O(n&radic;n) &middot; O(n)</span></div>
+<pre><span class="k">int</span> dfs(<span class="k">int</span> n, <span class="k">int</span>[] memo) {
+    <span class="k">if</span> (n == <span class="s">0</span>) <span class="k">return</span> <span class="s">0</span>;
+    <span class="k">if</span> (memo[n] != <span class="s">0</span>) <span class="k">return</span> memo[n];
+    <span class="k">int</span> best = Integer.MAX_VALUE;
+    <span class="k">for</span> (<span class="k">int</span> j = <span class="s">1</span>; j * j &lt;= n; j++)
+        best = Math.min(best, dfs(n - j * j, memo) + <span class="s">1</span>);
+    <span class="k">return</span> memo[n] = best;
 }</pre>
-    <p class="g"><b>Gotcha:</b> recognising it as Coin Change is the whole point &mdash; say so. <code>MAX_VALUE</code> is safe here only because <code>dp[t - j*j]</code> is always already reachable (1 is a square).</p>
+
+    <div class="rung two"><span class="n">2</span> Bottom-up <span class="cx">O(n&radic;n) &middot; O(n)</span></div>
+<pre><span class="k">int</span>[] dp = <span class="k">new</span> <span class="k">int</span>[n + <span class="s">1</span>];
+Arrays.fill(dp, Integer.MAX_VALUE);  dp[<span class="s">0</span>] = <span class="s">0</span>;
+<span class="k">for</span> (<span class="k">int</span> t = <span class="s">1</span>; t &lt;= n; t++)
+    <span class="k">for</span> (<span class="k">int</span> j = <span class="s">1</span>; j * j &lt;= t; j++)
+        dp[t] = Math.min(dp[t], dp[t - j * j] + <span class="s">1</span>);
+<span class="k">return</span> dp[n];</pre>
+    <p class="g"><b>Say the recognition out loud:</b> &ldquo;this is Coin Change with the coin set <code>{1,4,9,16,&hellip;}</code>&rdquo; &mdash; that sentence is worth more than the code. <code>MAX_VALUE</code> is safe here only because 1 is a square, so every state is reachable and the sentinel never survives into a <code>+1</code>.</p>
   </div>
 </div>
 
 <h3 class="page-break">3.4 &nbsp;LIS family &mdash; &ldquo;best subsequence ending at i&rdquo;</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="bdg s">#43 &middot; T1</span><span class="lc">LC 300</span> &middot; Longest Increasing Subsequence</span><span class="tag">MEDIUM &middot; Amazon, Google, Microsoft &middot; O(n&sup2;) &rarr; O(n log n)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#43 &middot; T1</span><span class="lc">LC 300</span> &middot; Longest Increasing Subsequence</span><span class="tag">MEDIUM &middot; Amazon, Google, Microsoft</span></div>
   <div class="body">
-    <div class="knobs"><b>state</b> i = length of the best LIS <em>ending exactly at</em> i &nbsp;|&nbsp; <b>choices</b> every j &lt; i with a[j] &lt; a[i]</div>
-<pre><span class="c">// APPROACH 1 - the one you must produce: dp[i] = 1 + max(dp[j]) for j&lt;i, a[j]&lt;a[i]</span>
-<span class="k">int</span> lengthOfLIS(<span class="k">int</span>[] a) {
-    <span class="k">int</span>[] dp = <span class="k">new</span> <span class="k">int</span>[a.length];
-    Arrays.fill(dp, <span class="s">1</span>);
-    <span class="k">int</span> best = <span class="s">1</span>;
-    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">1</span>; i &lt; a.length; i++) {
-        <span class="k">for</span> (<span class="k">int</span> j = <span class="s">0</span>; j &lt; i; j++)
-            <span class="k">if</span> (a[j] &lt; a[i]) dp[i] = Math.max(dp[i], dp[j] + <span class="s">1</span>);
-        best = Math.max(best, dp[i]);
-    }
-    <span class="k">return</span> best;                                     <span class="c">// answer is max(dp), NOT dp[n-1]</span>
-}
+    <div class="knobs"><b>state</b> i &nbsp;|&nbsp; <b>choices</b> every <code>j</code> after <code>i</code> with a bigger value &nbsp;|&nbsp; <b>combine</b> max</div>
 
-<span class="c">// APPROACH 2 - patience sorting, O(n log n). tails[k] = smallest tail of an LIS</span>
-<span class="c">// of length k+1. Not a subsequence itself -- only its LENGTH is meaningful.</span>
-<span class="k">int</span> lengthOfLIS2(<span class="k">int</span>[] a) {
-    <span class="k">int</span>[] tails = <span class="k">new</span> <span class="k">int</span>[a.length];
-    <span class="k">int</span> size = <span class="s">0</span>;
-    <span class="k">for</span> (<span class="k">int</span> x : a) {
-        <span class="k">int</span> lo = <span class="s">0</span>, hi = size;
-        <span class="k">while</span> (lo &lt; hi) {                            <span class="c">// lower_bound: first tail &gt;= x</span>
-            <span class="k">int</span> mid = (lo + hi) &gt;&gt;&gt; <span class="s">1</span>;
-            <span class="k">if</span> (tails[mid] &lt; x) lo = mid + <span class="s">1</span>; <span class="k">else</span> hi = mid;
-        }
-        tails[lo] = x;                               <span class="c">// replace, or append if lo == size</span>
-        <span class="k">if</span> (lo == size) size++;
-    }
-    <span class="k">return</span> size;
+    <div class="rung"><span class="n">1</span> Recurse + memo <span class="cx">O(n&sup2;) &middot; O(n)</span></div>
+<pre><span class="c">// State = "length of the longest increasing subsequence STARTING at i".</span>
+<span class="c">// Anchoring at an index is what makes the state one-dimensional.</span>
+<span class="k">int</span> lengthOfLIS(<span class="k">int</span>[] a) {
+    <span class="k">int</span>[] memo = <span class="k">new</span> <span class="k">int</span>[a.length];
+    <span class="k">int</span> best = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; a.length; i++) best = Math.max(best, dfs(a, i, memo));
+    <span class="k">return</span> best;                                   <span class="c">// max over starts, not a[0]</span>
+}
+<span class="k">int</span> dfs(<span class="k">int</span>[] a, <span class="k">int</span> i, <span class="k">int</span>[] memo) {
+    <span class="k">if</span> (memo[i] != <span class="s">0</span>) <span class="k">return</span> memo[i];
+    <span class="k">int</span> best = <span class="s">1</span>;                                 <span class="c">// the element itself</span>
+    <span class="k">for</span> (<span class="k">int</span> j = i + <span class="s">1</span>; j &lt; a.length; j++)
+        <span class="k">if</span> (a[j] &gt; a[i]) best = Math.max(best, <span class="s">1</span> + dfs(a, j, memo));
+    <span class="k">return</span> memo[i] = best;
 }</pre>
-    <p class="g"><b>Gotcha:</b> the answer is <code>max(dp)</code>, not <code>dp[n-1]</code> &mdash; the LIS need not end at the last element. <b>For the O(n log n):</b> be explicit that <code>tails</code> is <em>not</em> a valid LIS, only its length is correct; if they want the actual subsequence you must keep parent pointers. Strictly-increasing uses <code>lower_bound</code>; non-decreasing uses <code>upper_bound</code>.</p>
+
+    <div class="rung two"><span class="n">2</span> Bottom-up <span class="cx">O(n&sup2;) &middot; O(n)</span></div>
+<pre><span class="c">// Flipped to the more familiar "ending at i" form; both are correct.</span>
+<span class="k">int</span>[] dp = <span class="k">new</span> <span class="k">int</span>[a.length];
+Arrays.fill(dp, <span class="s">1</span>);
+<span class="k">int</span> best = <span class="s">1</span>;
+<span class="k">for</span> (<span class="k">int</span> i = <span class="s">1</span>; i &lt; a.length; i++) {
+    <span class="k">for</span> (<span class="k">int</span> j = <span class="s">0</span>; j &lt; i; j++)
+        <span class="k">if</span> (a[j] &lt; a[i]) dp[i] = Math.max(dp[i], dp[j] + <span class="s">1</span>);
+    best = Math.max(best, dp[i]);
+}
+<span class="k">return</span> best;                                       <span class="c">// max(dp), NOT dp[n-1]</span></pre>
+
+    <div class="rung three"><span class="n">3</span> Patience sorting &mdash; a different algorithm, not a flip <span class="cx">O(n log n) &middot; O(n)</span></div>
+<pre><span class="c">// tails[k] = the smallest possible tail of an increasing subsequence of length k+1.</span>
+<span class="c">// NOT itself a valid subsequence -- only its LENGTH is meaningful.</span>
+<span class="k">int</span>[] tails = <span class="k">new</span> <span class="k">int</span>[a.length];
+<span class="k">int</span> size = <span class="s">0</span>;
+<span class="k">for</span> (<span class="k">int</span> x : a) {
+    <span class="k">int</span> lo = <span class="s">0</span>, hi = size;
+    <span class="k">while</span> (lo &lt; hi) {                              <span class="c">// lower_bound: first tail &gt;= x</span>
+        <span class="k">int</span> mid = (lo + hi) &gt;&gt;&gt; <span class="s">1</span>;
+        <span class="k">if</span> (tails[mid] &lt; x) lo = mid + <span class="s">1</span>; <span class="k">else</span> hi = mid;
+    }
+    tails[lo] = x;
+    <span class="k">if</span> (lo == size) size++;                        <span class="c">// appended -&gt; LIS grew</span>
+}
+<span class="k">return</span> size;</pre>
+    <p class="g"><b>Gotcha:</b> the answer is <code>max(dp)</code>, not <code>dp[n-1]</code> &mdash; the LIS need not end at the last element. <b>Be clear that rung 3 is not a flip of rung 2</b> but a separate algorithm; presenting it as &ldquo;the optimised DP&rdquo; invites a question you can't answer. <b>If asked for the actual subsequence</b>, you need parent pointers &mdash; <code>tails</code> alone cannot reconstruct it. Strictly increasing uses <code>lower_bound</code>; non-decreasing uses <code>upper_bound</code>.</p>
   </div>
 </div>
 
 <h3>3.5 &nbsp;Grid DP &mdash; state is a cell</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="bdg s">#104 &middot; T2</span><span class="lc">LC 62 / 63 / 64</span> &middot; Unique Paths &middot; with Obstacles &middot; Min Path Sum</span><span class="tag">MEDIUM &middot; Amazon, Google, Bloomberg &middot; O(mn) / O(n)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#104 &middot; T2</span><span class="lc">LC 62 / 63 / 64</span> &middot; Unique Paths &middot; with Obstacles &middot; Min Path Sum</span><span class="tag">MEDIUM &middot; Amazon, Google, Bloomberg</span></div>
   <div class="body">
-    <div class="knobs"><b>state</b> (r,c) &nbsp;|&nbsp; <b>choices</b> arrive from above or from the left &nbsp;|&nbsp; <b>combine</b> + (62/63) or min (64)</div>
-<pre><span class="c">// 62: dp[r][c] = dp[r-1][c] + dp[r][c-1]       base: whole first row/col = 1</span>
-<span class="c">// 63: same, but dp[r][c] = 0 wherever grid[r][c] == 1 (an obstacle)</span>
-<span class="c">// 64: dp[r][c] = grid[r][c] + min(dp[r-1][c], dp[r][c-1])</span>
+    <div class="knobs"><b>state</b> (r, c) &nbsp;|&nbsp; <b>choices</b> move down or right &nbsp;|&nbsp; <b>combine</b> + (62/63) or min (64)</div>
 
-<span class="k">int</span> uniquePaths(<span class="k">int</span> m, <span class="k">int</span> n) {                 <span class="c">// rolled to one row: O(n) space</span>
-    <span class="k">int</span>[] dp = <span class="k">new</span> <span class="k">int</span>[n];
-    Arrays.fill(dp, <span class="s">1</span>);                            <span class="c">// first row</span>
-    <span class="k">for</span> (<span class="k">int</span> r = <span class="s">1</span>; r &lt; m; r++)
-        <span class="k">for</span> (<span class="k">int</span> c = <span class="s">1</span>; c &lt; n; c++)
-            dp[c] += dp[c - <span class="s">1</span>];                     <span class="c">// dp[c] = above, dp[c-1] = left</span>
-    <span class="k">return</span> dp[n - <span class="s">1</span>];
-}</pre>
-    <p class="g"><b>Gotcha (LC 62 follow-up):</b> the closed form is <code>C(m+n-2, m-1)</code> &mdash; mention it, it's a real answer. <b>Gotcha (LC 63):</b> if the start cell itself is an obstacle the answer is 0; and once a first-row cell is blocked, every cell after it in that row is unreachable.</p>
+    <div class="rung"><span class="n">1</span> Recurse + memo <span class="cx">O(mn) &middot; O(mn)</span></div>
+<pre><span class="k">int</span> uniquePaths(<span class="k">int</span> m, <span class="k">int</span> n) {
+    <span class="k">return</span> dfs(<span class="s">0</span>, <span class="s">0</span>, m, n, <span class="k">new</span> <span class="k">int</span>[m][n]);
+}
+<span class="k">int</span> dfs(<span class="k">int</span> r, <span class="k">int</span> c, <span class="k">int</span> m, <span class="k">int</span> n, <span class="k">int</span>[][] memo) {
+    <span class="k">if</span> (r == m - <span class="s">1</span> &amp;&amp; c == n - <span class="s">1</span>) <span class="k">return</span> <span class="s">1</span>;         <span class="c">// arrived</span>
+    <span class="k">if</span> (r &gt;= m || c &gt;= n) <span class="k">return</span> <span class="s">0</span>;                  <span class="c">// walked off the grid</span>
+    <span class="k">if</span> (memo[r][c] != <span class="s">0</span>) <span class="k">return</span> memo[r][c];
+    <span class="k">return</span> memo[r][c] = dfs(r + <span class="s">1</span>, c, m, n, memo)      <span class="c">// down</span>
+                      + dfs(r, c + <span class="s">1</span>, m, n, memo);     <span class="c">// right</span>
+}
+<span class="c">// LC 63: add  if (grid[r][c] == 1) return 0;   before the memo check</span>
+<span class="c">// LC 64: return grid[r][c] + Math.min(down, right), base = grid[m-1][n-1]</span></pre>
+
+    <div class="rung two"><span class="n">2</span> Bottom-up, 2-D <span class="cx">O(mn) &middot; O(mn)</span></div>
+<pre><span class="c">// 62: dp[r][c] = dp[r-1][c] + dp[r][c-1], first row and column all 1</span>
+<span class="c">// 63: same, but dp[r][c] = 0 wherever the grid has an obstacle</span>
+<span class="c">// 64: dp[r][c] = grid[r][c] + min(dp[r-1][c], dp[r][c-1])</span></pre>
+
+    <div class="rung three"><span class="n">3</span> Rolled to one row <span class="cx">O(mn) &middot; O(n)</span></div>
+<pre><span class="k">int</span>[] dp = <span class="k">new</span> <span class="k">int</span>[n];
+Arrays.fill(dp, <span class="s">1</span>);                              <span class="c">// the first row</span>
+<span class="k">for</span> (<span class="k">int</span> r = <span class="s">1</span>; r &lt; m; r++)
+    <span class="k">for</span> (<span class="k">int</span> c = <span class="s">1</span>; c &lt; n; c++)
+        dp[c] += dp[c - <span class="s">1</span>];                        <span class="c">// dp[c]=above, dp[c-1]=left</span>
+<span class="k">return</span> dp[n - <span class="s">1</span>];</pre>
+    <p class="g"><b>Rung 3 reads beautifully once you see it:</b> before the assignment <code>dp[c]</code> still holds row <code>r-1</code> (&ldquo;above&rdquo;) and <code>dp[c-1]</code> already holds row <code>r</code> (&ldquo;left&rdquo;), so <code>+=</code> is exactly the recurrence. <b>Gotcha (63):</b> if the start cell is blocked the answer is 0, and once a first-row cell is blocked every cell after it in that row is unreachable. <b>Follow-up (62):</b> the closed form is <code>C(m+n-2, m-1)</code> &mdash; mention it.</p>
   </div>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 221</span> &middot; Maximal Square</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google &middot; O(mn) / O(n)</span></div>
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 221</span> &middot; Maximal Square</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google</span></div>
   <div class="body">
-    <div class="knobs"><b>state</b> (r,c) = side of the largest square whose <b>bottom-right corner</b> is (r,c) &nbsp;|&nbsp; <b>combine</b> min</div>
-<pre><span class="c">// dp[r][c] = grid[r][c]=='1' ? 1 + min(dp[r-1][c], dp[r][c-1], dp[r-1][c-1]) : 0</span>
-<span class="c">// answer = max(dp)^2.  The min of three neighbours is the limiting side.</span></pre>
-    <p class="g"><b>Gotcha:</b> defining the state as &ldquo;square ending <em>at</em> this corner&rdquo; is the insight &mdash; without the anchor there is no recurrence. Same trick as LIS (&ldquo;ending at i&rdquo;) and Kadane. <b>Follow-up:</b> LC 85 <em>Maximal Rectangle</em>, which is this problem's histogram cousin (monotonic stack per row).</p>
+    <div class="knobs"><b>state</b> (r,c) = side of the largest square <b>anchored at</b> (r,c) &nbsp;|&nbsp; <b>combine</b> min of three neighbours</div>
+
+    <div class="rung"><span class="n">1</span> Recurse + memo &mdash; anchored at the TOP-LEFT <span class="cx">O(mn) &middot; O(mn)</span></div>
+<pre><span class="k">int</span> dfs(<span class="k">char</span>[][] g, <span class="k">int</span> r, <span class="k">int</span> c, <span class="k">int</span>[][] memo) {
+    <span class="k">if</span> (r &gt;= g.length || c &gt;= g[<span class="s">0</span>].length) <span class="k">return</span> <span class="s">0</span>;
+    <span class="k">if</span> (memo[r][c] != -<span class="s">1</span>) <span class="k">return</span> memo[r][c];
+    <span class="k">int</span> side = <span class="s">0</span>;
+    <span class="k">if</span> (g[r][c] == <span class="s">'1'</span>)
+        side = <span class="s">1</span> + Math.min(dfs(g, r + <span class="s">1</span>, c, memo),
+                     Math.min(dfs(g, r, c + <span class="s">1</span>, memo),
+                              dfs(g, r + <span class="s">1</span>, c + <span class="s">1</span>, memo)));
+    <span class="k">return</span> memo[r][c] = side;
+}   <span class="c">// answer = (max over all cells)^2</span></pre>
+
+    <div class="rung two"><span class="n">2</span> Bottom-up &mdash; anchored at the BOTTOM-RIGHT <span class="cx">O(mn) &middot; O(mn), rollable to O(n)</span></div>
+<pre><span class="c">// dp[r][c] = g[r][c]=='1' ? 1 + min(dp[r-1][c], dp[r][c-1], dp[r-1][c-1]) : 0</span>
+<span class="c">// The +1 padding row/column removes every boundary check. answer = max(dp)^2.</span></pre>
+    <p class="g"><b>Note the anchor flips between rungs</b> &mdash; top-left going down-right in rung 1, bottom-right reading up-left in rung 2. Both are valid; just don't mix them mid-solution. <b>The insight either way:</b> the state must be &ldquo;square <em>anchored at</em> this cell&rdquo;. Without an anchor there is no recurrence &mdash; the same trick as LIS's &ldquo;ending at i&rdquo; and Kadane's. <b>Follow-up:</b> LC 85 <em>Maximal Rectangle</em> &mdash; a histogram per row plus a monotonic stack (Vol IX).</p>
   </div>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="bdg s">#105 &middot; T2</span><span class="lc">LC 329</span> &middot; Longest Increasing Path in a Matrix</span><span class="tag">HARD &middot; Amazon, Google, Meta &middot; O(mn) / O(mn)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#105 &middot; T2</span><span class="lc">LC 329</span> &middot; Longest Increasing Path in a Matrix</span><span class="tag">HARD &middot; Amazon, Google, Meta</span></div>
   <div class="body">
-    <div class="knobs"><b>state</b> (r,c) &nbsp;|&nbsp; <b>choices</b> 4 strictly-increasing neighbours &nbsp;|&nbsp; <b>top-down only</b> &mdash; no natural fill order</div>
+    <div class="knobs"><b>state</b> (r,c) &nbsp;|&nbsp; <b>choices</b> the 4 strictly-larger neighbours &nbsp;|&nbsp; <b>rung 1 only</b> &mdash; and that's the lesson</div>
+
+    <div class="rung"><span class="n">1</span> Recurse + memo <span class="cx">O(mn) &middot; O(mn)</span></div>
 <pre><span class="k">int</span> dfs(<span class="k">int</span>[][] g, <span class="k">int</span> r, <span class="k">int</span> c, <span class="k">int</span>[][] memo) {
     <span class="k">if</span> (memo[r][c] != <span class="s">0</span>) <span class="k">return</span> memo[r][c];
     <span class="k">int</span> best = <span class="s">1</span>;
     <span class="k">for</span> (<span class="k">int</span>[] d : <span class="k">new</span> <span class="k">int</span>[][]{{<span class="s">1</span>,<span class="s">0</span>},{-<span class="s">1</span>,<span class="s">0</span>},{<span class="s">0</span>,<span class="s">1</span>},{<span class="s">0</span>,-<span class="s">1</span>}}) {
         <span class="k">int</span> nr = r + d[<span class="s">0</span>], nc = c + d[<span class="s">1</span>];
         <span class="k">if</span> (nr &lt; <span class="s">0</span> || nr &gt;= g.length || nc &lt; <span class="s">0</span> || nc &gt;= g[<span class="s">0</span>].length) <span class="k">continue</span>;
-        <span class="k">if</span> (g[nr][nc] &lt;= g[r][c]) <span class="k">continue</span>;             <span class="c">// must strictly increase</span>
+        <span class="k">if</span> (g[nr][nc] &lt;= g[r][c]) <span class="k">continue</span>;               <span class="c">// must strictly increase</span>
         best = Math.max(best, <span class="s">1</span> + dfs(g, nr, nc, memo));
     }
     <span class="k">return</span> memo[r][c] = best;
-}   <span class="c">// answer = max over all start cells</span></pre>
-    <p class="g"><b>Gotcha:</b> <b>no <code>visited</code> array is needed</b>, and that surprises people. The strict-increase rule makes cycles impossible, so the memo alone is safe. <b>Say:</b> &ldquo;this is DP on a DAG &mdash; the increasing constraint is what makes it acyclic, so memoised DFS is well-defined.&rdquo; It is also the clearest example of a problem where <b>only top-down works naturally</b>, because there is no obvious row order to fill.</p>
+}   <span class="c">// answer = max over every start cell</span></pre>
+
+    <div class="rung two"><span class="n">2</span> Bottom-up &mdash; requires sorting the cells first <span class="cx">O(mn log(mn))</span></div>
+<pre><span class="c">// There is no row or column order that fills dependencies correctly, because a</span>
+<span class="c">// cell can depend on any of its four neighbours. To go bottom-up you must first</span>
+<span class="c">// sort all cells by VALUE DESCENDING, then relax in that order -- which costs an</span>
+<span class="c">// extra log factor and buys nothing. So: STOP AT RUNG 1 and say why.</span></pre>
+    <p class="g"><b>This card exists to teach the exception:</b> the flip to bottom-up is not always available or worthwhile. Say &ldquo;this is DP on a DAG &mdash; the strict-increase rule is what makes it acyclic, so memoised DFS is well-defined and <b>no <code>visited</code> array is needed</b>. There's no natural fill order, so I'll stay top-down.&rdquo; <b>The missing <code>visited</code> surprises people</b> &mdash; be ready to justify it: you can never revisit a cell on one path because values must strictly rise.</p>
   </div>
 </div>
 
-<h3>3.6 &nbsp;String 2-D DP &mdash; two cursors</h3>
+<h3 class="page-break">3.6 &nbsp;String 2-D DP &mdash; two cursors</h3>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="bdg s">#46 &middot; T1</span><span class="lc">LC 1143</span> &middot; Longest Common Subsequence</span><span class="tag">MEDIUM &middot; Amazon, Google, Microsoft &middot; full ladder in &sect;1</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#46 &middot; T1</span><span class="lc">LC 1143</span> &middot; Longest Common Subsequence</span><span class="tag">MEDIUM &middot; Amazon, Google, Microsoft</span></div>
   <div class="body">
-    <div class="knobs"><b>state</b> (i,j) &nbsp;|&nbsp; match &rarr; <code>1 + dp[i+1][j+1]</code> &nbsp;|&nbsp; else <code>max(dp[i+1][j], dp[i][j+1])</code></div>
-    <p class="g" style="margin-bottom:0"><b>The template problem for this whole family.</b> Learn it as the diagonal-on-match / max-of-two-neighbours-otherwise shape, and 72, 97, 115, 583 and 1092 all fall out of it. <b>Follow-up:</b> reconstruct the subsequence by walking the table back from <code>(0,0)</code>, which needs the full O(mn) table &mdash; a good reason to <em>not</em> space-optimise.</p>
+    <div class="knobs"><b>state</b> (i, j) &nbsp;|&nbsp; match &rarr; diagonal &nbsp;|&nbsp; else max of the two neighbours</div>
+    <p class="g" style="margin-bottom:0"><b>All four rungs are worked in full in &sect;1</b> &mdash; this is the 2-D reference example. Learn it as <em>&ldquo;diagonal on match, otherwise max of dropping one character from either side&rdquo;</em>, and LC 72, 97, 115, 583 and 1092 all fall out of the same shape. <b>Follow-up:</b> to return the subsequence itself, walk the full table back from <code>(0,0)</code> &mdash; a good reason <em>not</em> to space-optimise.</p>
   </div>
 </div>
 
 <div class="prob">
-  <div class="head"><span class="t"><span class="bdg s">#47 &middot; T1</span><span class="lc">LC 72</span> &middot; Edit Distance</span><span class="tag">HARD &middot; Amazon, Google, Microsoft, Uber &middot; O(mn) / O(n)</span></div>
+  <div class="head"><span class="t"><span class="bdg s">#47 &middot; T1</span><span class="lc">LC 72</span> &middot; Edit Distance</span><span class="tag">HARD &middot; Amazon, Google, Microsoft, Uber</span></div>
   <div class="body">
-    <div class="knobs"><b>state</b> (i,j) = cost to convert <code>a[i..]</code> into <code>b[j..]</code> &nbsp;|&nbsp; <b>choices</b> insert, delete, replace &nbsp;|&nbsp; <b>combine</b> min</div>
-<pre><span class="c">// match  -> dp[i][j] = dp[i+1][j+1]                       (free)</span>
-<span class="c">// else   -> 1 + min( dp[i+1][j+1],   // replace</span>
-<span class="c">//                    dp[i][j+1],     // insert b[j] into a</span>
-<span class="c">//                    dp[i+1][j] )    // delete a[i]</span>
-<span class="k">int</span> minDistance(String a, String b) {
-    <span class="k">int</span> m = a.length(), n = b.length();
-    <span class="k">int</span>[][] dp = <span class="k">new</span> <span class="k">int</span>[m + <span class="s">1</span>][n + <span class="s">1</span>];
-    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt;= m; i++) dp[i][n] = m - i;     <span class="c">// delete the rest of a</span>
-    <span class="k">for</span> (<span class="k">int</span> j = <span class="s">0</span>; j &lt;= n; j++) dp[m][j] = n - j;     <span class="c">// insert the rest of b</span>
-    <span class="k">for</span> (<span class="k">int</span> i = m - <span class="s">1</span>; i &gt;= <span class="s">0</span>; i--)
-        <span class="k">for</span> (<span class="k">int</span> j = n - <span class="s">1</span>; j &gt;= <span class="s">0</span>; j--)
-            dp[i][j] = a.charAt(i) == b.charAt(j)
-                     ? dp[i + <span class="s">1</span>][j + <span class="s">1</span>]
-                     : <span class="s">1</span> + Math.min(dp[i + <span class="s">1</span>][j + <span class="s">1</span>],
-                               Math.min(dp[i][j + <span class="s">1</span>], dp[i + <span class="s">1</span>][j]));
-    <span class="k">return</span> dp[<span class="s">0</span>][<span class="s">0</span>];
+    <div class="knobs"><b>state</b> (i,j) = cost to turn <code>a[i..]</code> into <code>b[j..]</code> &nbsp;|&nbsp; <b>choices</b> insert, delete, replace &nbsp;|&nbsp; <b>combine</b> min</div>
+
+    <div class="rung"><span class="n">1</span> Recurse + memo <span class="cx">O(mn) &middot; O(mn)</span></div>
+<pre><span class="k">int</span> minDistance(String a, String b) {
+    <span class="k">int</span>[][] memo = <span class="k">new</span> <span class="k">int</span>[a.length() + <span class="s">1</span>][b.length() + <span class="s">1</span>];
+    <span class="k">for</span> (<span class="k">int</span>[] row : memo) Arrays.fill(row, -<span class="s">1</span>);
+    <span class="k">return</span> dfs(a, b, <span class="s">0</span>, <span class="s">0</span>, memo);
+}
+<span class="k">int</span> dfs(String a, String b, <span class="k">int</span> i, <span class="k">int</span> j, <span class="k">int</span>[][] memo) {
+    <span class="k">if</span> (i == a.length()) <span class="k">return</span> b.length() - j;      <span class="c">// insert the rest of b</span>
+    <span class="k">if</span> (j == b.length()) <span class="k">return</span> a.length() - i;      <span class="c">// delete the rest of a</span>
+    <span class="k">if</span> (memo[i][j] != -<span class="s">1</span>) <span class="k">return</span> memo[i][j];
+    <span class="k">if</span> (a.charAt(i) == b.charAt(j))
+        <span class="k">return</span> memo[i][j] = dfs(a, b, i + <span class="s">1</span>, j + <span class="s">1</span>, memo);   <span class="c">// free match</span>
+    <span class="k">return</span> memo[i][j] = <span class="s">1</span> + Math.min(dfs(a, b, i + <span class="s">1</span>, j + <span class="s">1</span>, memo),   <span class="c">// replace</span>
+                        Math.min(dfs(a, b, i,     j + <span class="s">1</span>, memo),   <span class="c">// insert</span>
+                                 dfs(a, b, i + <span class="s">1</span>, j,     memo)));  <span class="c">// delete</span>
 }</pre>
-    <p class="g"><b>Gotcha:</b> the base cases are <em>not</em> zero &mdash; if one string is exhausted you still pay for every remaining character of the other. Getting the two base loops right is most of this problem. <b>Say which neighbour is which operation</b> as you write it; interviewers check that you understand the table rather than recite it.</p>
+
+    <div class="rung two"><span class="n">2</span> Bottom-up <span class="cx">O(mn) &middot; O(mn), rollable to O(n)</span></div>
+<pre><span class="k">int</span> m = a.length(), n = b.length();
+<span class="k">int</span>[][] dp = <span class="k">new</span> <span class="k">int</span>[m + <span class="s">1</span>][n + <span class="s">1</span>];
+<span class="hl"><span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt;= m; i++) dp[i][n] = m - i;</span>      <span class="c">// the two base cases from</span>
+<span class="hl"><span class="k">for</span> (<span class="k">int</span> j = <span class="s">0</span>; j &lt;= n; j++) dp[m][j] = n - j;</span>      <span class="c">// rung 1 -- NOT zeros</span>
+<span class="k">for</span> (<span class="k">int</span> i = m - <span class="s">1</span>; i &gt;= <span class="s">0</span>; i--)
+    <span class="k">for</span> (<span class="k">int</span> j = n - <span class="s">1</span>; j &gt;= <span class="s">0</span>; j--)
+        dp[i][j] = a.charAt(i) == b.charAt(j)
+                 ? dp[i + <span class="s">1</span>][j + <span class="s">1</span>]
+                 : <span class="s">1</span> + Math.min(dp[i + <span class="s">1</span>][j + <span class="s">1</span>],
+                           Math.min(dp[i][j + <span class="s">1</span>], dp[i + <span class="s">1</span>][j]));
+<span class="k">return</span> dp[<span class="s">0</span>][<span class="s">0</span>];</pre>
+    <p class="g"><b>Gotcha &mdash; the base cases are not zero.</b> If one string runs out you still pay for every remaining character of the other, and rung 1 makes that obvious (<code>return b.length() - j</code>) in a way the bare table does not. <b>This is the strongest argument for writing rung 1 first:</b> candidates who start with the table almost always initialise the borders to 0 and then cannot see why the answer is too small. <b>Name each neighbour as you write it</b> &mdash; diagonal is replace, right is insert, down is delete.</p>
   </div>
 </div>
 
 <div class="prob">
   <div class="head"><span class="t"><span class="bdg s">#135 &middot; T3</span><span class="lc">LC 97 / 115 / 10</span> &middot; Interleaving String &middot; Distinct Subsequences &middot; Regex Match</span><span class="tag">MED&ndash;HARD &middot; Amazon, Google, Meta</span></div>
   <div class="body">
-<pre><span class="c">// 97 Interleaving: state (i,j); k = i+j is implied, NOT a third dimension.</span>
-<span class="c">//   dp[i][j] = (s1[i]==s3[i+j] &amp;&amp; dp[i+1][j]) || (s2[j]==s3[i+j] &amp;&amp; dp[i][j+1])</span>
+    <div class="rung"><span class="n">1</span> Recurse + memo &mdash; all three share the two-cursor shape <span class="cx">O(mn)</span></div>
+<pre><span class="c">// LC 97 Interleaving. State is (i, j); k = i + j is IMPLIED, not a third dimension.</span>
+<span class="k">boolean</span> dfs(String s1, String s2, String s3, <span class="k">int</span> i, <span class="k">int</span> j, Boolean[][] memo) {
+    <span class="k">if</span> (i == s1.length() &amp;&amp; j == s2.length()) <span class="k">return</span> <span class="k">true</span>;
+    <span class="k">if</span> (memo[i][j] != <span class="k">null</span>) <span class="k">return</span> memo[i][j];
+    <span class="k">int</span> k = i + j;
+    <span class="k">boolean</span> ok =
+        (i &lt; s1.length() &amp;&amp; s1.charAt(i) == s3.charAt(k) &amp;&amp; dfs(s1,s2,s3,i+<span class="s">1</span>,j,memo))
+     || (j &lt; s2.length() &amp;&amp; s2.charAt(j) == s3.charAt(k) &amp;&amp; dfs(s1,s2,s3,i,j+<span class="s">1</span>,memo));
+    <span class="k">return</span> memo[i][j] = ok;
+}   <span class="c">// reject up front if s1.length() + s2.length() != s3.length()</span>
 
-<span class="c">// 115 Distinct Subsequences: how many ways does t appear inside s?</span>
-<span class="c">//   dp[i][j] = dp[i+1][j] + (s[i]==t[j] ? dp[i+1][j+1] : 0)      // skip + take</span>
+<span class="c">// LC 115 Distinct Subsequences -- how many times does t appear inside s?</span>
+<span class="c">//   dfs(i,j) = dfs(i+1, j) + (s[i]==t[j] ? dfs(i+1, j+1) : 0)      // skip + take</span>
+<span class="c">//   base: j == t.length() -&gt; 1   |   i == s.length() -&gt; 0</span>
 
-<span class="c">// 10 Regex ('.' and '*'): the '*' branch is the whole problem.</span>
-<span class="c">//   if p[j+1]=='*' -> dp[i][j] = dp[i][j+2]                      // use the star 0 times</span>
-<span class="c">//                              || (match(i,j) &amp;&amp; dp[i+1][j])     // use it once more</span>
-<span class="c">//   else           -> dp[i][j] = match(i,j) &amp;&amp; dp[i+1][j+1]</span></pre>
-    <p class="g"><b>Gotcha (97):</b> the classic wrong turn is a 3-D <code>dp[i][j][k]</code>. Since you must consume exactly <code>i+j</code> characters of <code>s3</code>, <code>k</code> is derivable &mdash; and shrinking a state dimension is exactly what knob 1 asks for. Also reject immediately when <code>s1.length + s2.length != s3.length</code>. <b>Gotcha (10):</b> <code>'*'</code> binds to the <em>preceding</em> character, so you must look at <code>p[j+1]</code>, not <code>p[j]</code>.</p>
+<span class="c">// LC 10 Regex -- the '*' branch IS the problem. '*' binds to the PRECEDING char,</span>
+<span class="c">// so you must look ahead at p[j+1]:</span>
+<span class="c">//   if (j+1 &lt; p.length() &amp;&amp; p.charAt(j+1) == '*')</span>
+<span class="c">//        return dfs(i, j+2)                       // use the star ZERO times</span>
+<span class="c">//            || (matches(i,j) &amp;&amp; dfs(i+1, j));    // consume one more char</span>
+<span class="c">//   else return matches(i,j) &amp;&amp; dfs(i+1, j+1);</span></pre>
+
+    <div class="rung two"><span class="n">2</span> Bottom-up <span class="cx">O(mn) &middot; O(mn)</span></div>
+<pre><span class="c">// All three flip the same way: iterate i and j DOWNWARDS (rung 1 reads i+1, j+1),</span>
+<span class="c">// pad with one extra row and column for the base cases, and read off dp[0][0].</span>
+<span class="c">//   97 : dp[m][n] = true</span>
+<span class="c">//   115: dp[*][n] = 1     (empty t is matched exactly once by any suffix of s)</span>
+<span class="c">//   10 : dp[m][n] = true, and dp[m][j] must still allow trailing "x*" pairs</span></pre>
+    <p class="g"><b>Gotcha (97):</b> the classic wrong turn is a 3-D <code>dp[i][j][k]</code>. Because you must consume exactly <code>i+j</code> characters of <code>s3</code>, <code>k</code> is derivable &mdash; and shrinking a state dimension is exactly what knob 1 asks for. <b>Gotcha (10):</b> the <code>dp[m][j]</code> base row is not all-false; a pattern like <code>"a*b*"</code> matches the empty string, so that row needs its own loop.</p>
   </div>
 </div>
 
-<h3 class="page-break">3.7 &nbsp;Interval DP &mdash; state is a range</h3>
+<h3>3.7 &nbsp;Interval DP &mdash; state is a range</h3>
 
 <div class="prob">
   <div class="head"><span class="t"><span class="bdg s">SHEET &middot; T1</span><span class="lc">LC 5 / 647</span> &middot; Longest Palindromic Substring &middot; Palindromic Substrings</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Adobe, Meta</span></div>
   <div class="body">
-    <div class="knobs"><b>two valid answers</b> &mdash; expand-around-centre O(n&sup2;)/O(1), or interval DP O(n&sup2;)/O(n&sup2;)</div>
-<pre><span class="c">// PREFERRED: expand around centre. 2n-1 centres (n chars + n-1 gaps), O(1) space.</span>
-<span class="k">int</span> expand(String s, <span class="k">int</span> l, <span class="k">int</span> r) {              <span class="c">// returns count of palindromes here</span>
+    <div class="box warn" style="margin:0 0 7px">
+      <div class="lbl">Here the DP is <em>not</em> the answer you should lead with</div>
+      <p style="margin-bottom:0">Expand-around-centre is O(n&sup2;) time and <b>O(1) space</b>, beating the interval table's O(n&sup2;) space. So lead with it and offer the table only when a later step needs <code>pal[i][j]</code> lookups (LC 132). <b>Recognising that DP isn't always the best tool for a DP-shaped problem is worth saying.</b></p>
+    </div>
+    <div class="rung two"><span class="n">1</span> Expand around centre <span class="cx">O(n&sup2;) &middot; O(1)</span></div>
+<pre><span class="c">// 2n-1 centres: n single characters and n-1 gaps between them.</span>
+<span class="k">int</span> expand(String s, <span class="k">int</span> l, <span class="k">int</span> r) {                <span class="c">// count of palindromes here</span>
     <span class="k">int</span> count = <span class="s">0</span>;
-    <span class="k">while</span> (l &gt;= <span class="s">0</span> &amp;&amp; r &lt; s.length() &amp;&amp; s.charAt(l) == s.charAt(r)) { l--; r++; count++; }
+    <span class="k">while</span> (l &gt;= <span class="s">0</span> &amp;&amp; r &lt; s.length() &amp;&amp; s.charAt(l) == s.charAt(r)) {
+        l--; r++; count++;
+    }
     <span class="k">return</span> count;
 }
-<span class="c">// LC 647: sum expand(i,i) + expand(i,i+1) over all i.</span>
-<span class="c">// LC 5:   track the widest (l+1, r-1) window seen.</span>
+<span class="c">// LC 647: sum expand(i,i) + expand(i,i+1) over every i</span>
+<span class="c">// LC 5  : track the widest (l+1, r-1) window seen</span></pre>
 
-<span class="c">// ALTERNATIVE: interval DP -- needed when you must REUSE the palindrome table (e.g. LC 132)</span>
-<span class="c">// pal[i][j] = s[i]==s[j] &amp;&amp; (j - i &lt; 2 || pal[i+1][j-1])   -- fill by increasing length</span></pre>
-    <p class="g"><b>Gotcha:</b> the odd/even centre split. Forgetting <code>expand(i, i+1)</code> loses every even-length palindrome, and the sample tests often don't catch it. <b>Say:</b> &ldquo;expand-around-centre is O(1) space so I'd default to it; I'd switch to the interval table only if a later part needs <code>pal[i][j]</code> lookups.&rdquo;</p>
+    <div class="rung three"><span class="n">2</span> Interval table &mdash; when you need it reusable <span class="cx">O(n&sup2;) &middot; O(n&sup2;)</span></div>
+<pre><span class="c">// pal[i][j] = s[i]==s[j] &amp;&amp; (j - i &lt; 2 || pal[i+1][j-1])</span>
+<span class="c">// FILL BY INCREASING LENGTH -- pal[i][j] depends on the shorter pal[i+1][j-1],</span>
+<span class="c">// which is the standard loop shape for every interval DP:</span>
+<span class="k">for</span> (<span class="k">int</span> len = <span class="s">1</span>; len &lt;= n; len++)
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i + len - <span class="s">1</span> &lt; n; i++) { <span class="k">int</span> j = i + len - <span class="s">1</span>; <span class="c">/* ... */</span> }</pre>
+    <p class="g"><b>Gotcha:</b> the odd/even centre split. Forgetting <code>expand(i, i+1)</code> loses every even-length palindrome and the sample tests often don't catch it. <b>Remember the interval loop shape</b> &mdash; outer loop over <em>length</em>, inner over the left edge &mdash; it is the same for 516, 132 and 312.</p>
   </div>
 </div>
 
 <div class="prob">
   <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 516 / 132 / 312</span> &middot; Longest Palin. Subsequence &middot; Min Cut &middot; Burst Balloons</span><span class="tag">MED&ndash;HARD &middot; Amazon, Google</span></div>
   <div class="body">
-<pre><span class="c">// 516 LPSubsequence: dp[i][j] over the range i..j</span>
-<span class="c">//   s[i]==s[j] -&gt; 2 + dp[i+1][j-1]   else max(dp[i+1][j], dp[i][j-1])</span>
-<span class="c">//   Shortcut worth naming: LPS(s) == LCS(s, reverse(s)).</span>
+    <div class="rung"><span class="n">1</span> Recurse + memo on the range <span class="cx">O(n&sup2;) / O(n&sup3;)</span></div>
+<pre><span class="c">// LC 516 Longest Palindromic Subsequence -- state is the range (i, j)</span>
+<span class="k">int</span> dfs(String s, <span class="k">int</span> i, <span class="k">int</span> j, <span class="k">int</span>[][] memo) {
+    <span class="k">if</span> (i &gt; j)  <span class="k">return</span> <span class="s">0</span>;
+    <span class="k">if</span> (i == j) <span class="k">return</span> <span class="s">1</span>;
+    <span class="k">if</span> (memo[i][j] != <span class="s">0</span>) <span class="k">return</span> memo[i][j];
+    <span class="k">if</span> (s.charAt(i) == s.charAt(j))
+        <span class="k">return</span> memo[i][j] = <span class="s">2</span> + dfs(s, i + <span class="s">1</span>, j - <span class="s">1</span>, memo);
+    <span class="k">return</span> memo[i][j] = Math.max(dfs(s, i + <span class="s">1</span>, j, memo), dfs(s, i, j - <span class="s">1</span>, memo));
+}   <span class="c">// shortcut worth naming: LPS(s) == LCS(s, reverse(s))</span>
 
-<span class="c">// 132 Min Cut: precompute pal[i][j], then cuts[i] = min over j of 1 + cuts[j+1]</span>
-<span class="c">//   for every j where s[i..j] is a palindrome.  cuts[n] = -1 so a full palindrome = 0.</span>
+<span class="c">// LC 312 Burst Balloons -- choose the balloon burst LAST in the range (i, j).</span>
+<span class="k">int</span> dfs(<span class="k">int</span>[] a, <span class="k">int</span> i, <span class="k">int</span> j, <span class="k">int</span>[][] memo) {      <span class="c">// exclusive ends, 1s padded</span>
+    <span class="k">if</span> (i + <span class="s">1</span> &gt;= j) <span class="k">return</span> <span class="s">0</span>;
+    <span class="k">if</span> (memo[i][j] != <span class="s">0</span>) <span class="k">return</span> memo[i][j];
+    <span class="k">int</span> best = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">int</span> k = i + <span class="s">1</span>; k &lt; j; k++)                   <span class="c">// k is burst LAST</span>
+        best = Math.max(best, a[i] * a[k] * a[j]
+                            + dfs(a, i, k, memo) + dfs(a, k, j, memo));
+    <span class="k">return</span> memo[i][j] = best;
+}</pre>
 
-<span class="c">// 312 Burst Balloons: think BACKWARDS -- pick the balloon burst LAST in the range.</span>
-<span class="c">//   dp[i][j] = max over k in (i,j) of  a[i]*a[k]*a[j] + dp[i][k] + dp[k][j]</span>
-<span class="c">//   with 1s padded at both ends. Fill by increasing range length. O(n^3).</span></pre>
-    <p class="g"><b>Gotcha (312):</b> the &ldquo;burst first&rdquo; framing has no recurrence, because bursting splits the array into halves whose neighbours you can no longer name. Choosing the <em>last</em> balloon in the range keeps <code>i</code> and <code>j</code> intact as its neighbours. That inversion is the entire problem, and it generalises: <b>when a choice destroys the subproblem boundary, invert the order.</b> <b>Loop shape for all interval DP:</b> outer loop over <em>length</em>, inner over the left edge.</p>
+    <div class="rung two"><span class="n">2</span> Bottom-up &mdash; outer loop over LENGTH <span class="cx">O(n&sup2;) / O(n&sup3;)</span></div>
+<pre><span class="c">// A range depends on strictly SHORTER ranges, so length must be the outer loop.</span>
+<span class="c">// 516: s[i]==s[j] ? 2 + dp[i+1][j-1] : max(dp[i+1][j], dp[i][j-1])</span>
+<span class="c">// 312: dp[i][j] = max over k of a[i]*a[k]*a[j] + dp[i][k] + dp[k][j]</span>
+<span class="c">// 132: cuts[i] = min over j of 1 + cuts[j+1] for every palindromic s[i..j];</span>
+<span class="c">//      cuts[n] = -1 so a fully palindromic string costs 0 cuts</span></pre>
+    <p class="g"><b>Gotcha (312) &mdash; the inversion is the whole problem.</b> &ldquo;Which balloon do I burst <em>first</em>&rdquo; has no recurrence, because bursting splits the array into halves whose neighbours you can no longer name. Choosing the balloon burst <b>last</b> keeps <code>i</code> and <code>j</code> intact as its neighbours, so the two sides are independent. <b>The general lesson:</b> when a choice destroys the subproblem boundary, invert the order of the decision. <b>Gotcha (132):</b> precompute <code>pal[i][j]</code> first or the inner check makes it O(n&sup3;).</p>
   </div>
 </div>
 
-<h3>3.8 &nbsp;State machine DP &mdash; state is (index, mode)</h3>
+<h3 class="page-break">3.8 &nbsp;State machine DP &mdash; state is (index, mode)</h3>
 
 <div class="prob">
   <div class="head"><span class="t"><span class="bdg s">SHEET &middot; T1</span><span class="lc">LC 121 &rarr; 122 &rarr; 309 &rarr; 714 &rarr; 188</span> &middot; The stock series</span><span class="tag">EASY&ndash;HARD &middot; Amazon, Meta, Google, Bloomberg</span></div>
   <div class="body">
-    <div class="knobs"><b>state</b> (day, holding?) and sometimes (day, holding?, transactionsLeft) &nbsp;|&nbsp; <b>combine</b> max</div>
-<pre><span class="c">// The one model that solves all five. Two modes: holding a share, or free.</span>
-<span class="c">//   hold[i] = max(hold[i-1],  free[i-1] - price[i])    // keep, or buy today</span>
-<span class="c">//   free[i] = max(free[i-1],  hold[i-1] + price[i])    // keep, or sell today</span>
+    <div class="knobs"><b>state</b> (day, holding?) &mdash; and (day, holding?, tradesLeft) for LC 188 &nbsp;|&nbsp; <b>combine</b> max</div>
 
-<span class="k">int</span> maxProfit(<span class="k">int</span>[] p) {                          <span class="c">// LC 122, unlimited transactions</span>
+    <div class="rung"><span class="n">1</span> Recurse + memo &mdash; write this once, get five problems <span class="cx">O(n &middot; modes) &middot; same</span></div>
+<pre><span class="c">// LC 122, unlimited transactions. `holding` is the second state dimension.</span>
+<span class="k">int</span> maxProfit(<span class="k">int</span>[] p) {
+    <span class="k">int</span>[][] memo = <span class="k">new</span> <span class="k">int</span>[p.length][<span class="s">2</span>];
+    <span class="k">for</span> (<span class="k">int</span>[] row : memo) Arrays.fill(row, -<span class="s">1</span>);
+    <span class="k">return</span> dfs(p, <span class="s">0</span>, <span class="s">0</span>, memo);
+}
+<span class="k">int</span> dfs(<span class="k">int</span>[] p, <span class="k">int</span> i, <span class="k">int</span> holding, <span class="k">int</span>[][] memo) {
+    <span class="k">if</span> (i == p.length) <span class="k">return</span> <span class="s">0</span>;                     <span class="c">// market closed</span>
+    <span class="k">if</span> (memo[i][holding] != -<span class="s">1</span>) <span class="k">return</span> memo[i][holding];
+    <span class="k">int</span> skip = dfs(p, i + <span class="s">1</span>, holding, memo);          <span class="c">// do nothing today</span>
+    <span class="k">int</span> act  = holding == <span class="s">1</span>
+             ? p[i] + dfs(p, i + <span class="s">1</span>, <span class="s">0</span>, memo)             <span class="c">// SELL</span>
+             : -p[i] + dfs(p, i + <span class="s">1</span>, <span class="s">1</span>, memo);            <span class="c">// BUY</span>
+    <span class="k">return</span> memo[i][holding] = Math.max(skip, act);
+}</pre>
+    <p style="font-size:8.6pt;margin:0 0 2px"><b>Every variant is a small edit to rung 1</b>, which is exactly why you should write it: <br>
+    <b>121</b> one transaction &rarr; buying recurses into a &ldquo;done&rdquo; mode instead of mode 0. &nbsp; <b>309</b> cooldown &rarr; selling jumps to <code>i + 2</code>. &nbsp; <b>714</b> fee &rarr; subtract it on the sell line. &nbsp; <b>188</b> at most k trades &rarr; add a third state dimension and decrement it on sell.</p>
+
+    <div class="rung two"><span class="n">2</span> Bottom-up, rolled to two variables <span class="cx">O(n) &middot; O(1)</span></div>
+<pre><span class="c">//   hold[i] = max(hold[i-1],  free[i-1] - p[i])     // keep holding, or buy today</span>
+<span class="c">//   free[i] = max(free[i-1],  hold[i-1] + p[i])     // stay out, or sell today</span>
+<span class="k">int</span> maxProfit(<span class="k">int</span>[] p) {
     <span class="k">int</span> hold = Integer.MIN_VALUE, free = <span class="s">0</span>;
     <span class="k">for</span> (<span class="k">int</span> price : p) {
-        <span class="k">int</span> prevFree = free;
+        <span class="hl"><span class="k">int</span> prevFree = free;</span>                          <span class="c">// yesterday's value</span>
         free = Math.max(free, hold + price);
         hold = Math.max(hold, prevFree - price);
     }
-    <span class="k">return</span> free;
-}
-<span class="c">// 121 one transaction   : buying uses 0, not prevFree  -&gt; hold = max(hold, -price)</span>
-<span class="c">// 309 cooldown          : buy from free[i-2], so carry one extra previous free</span>
-<span class="c">// 714 fee               : subtract the fee on the sell line</span>
-<span class="c">// 188 at most k trades  : add a third dimension, hold[k] / free[k], loop k inside</span></pre>
-    <p class="g"><b>Gotcha:</b> stash <code>free</code> before updating it &mdash; the <code>hold</code> line needs yesterday's value, and using today's silently permits buy-and-sell on the same day. <b>Say:</b> &ldquo;I'll model this as a two-state machine; every variant in this series is the same two lines with one extra term.&rdquo; That single sentence covers five LeetCode problems.</p>
+    <span class="k">return</span> free;                                     <span class="c">// never end holding a share</span>
+}</pre>
+    <p class="g"><b>Gotcha:</b> stash <code>free</code> before updating it &mdash; the <code>hold</code> line needs <em>yesterday's</em> value, and using today's silently permits buying and selling on the same day. <b>Gotcha:</b> <code>hold</code> starts at <code>MIN_VALUE</code> (you cannot begin already holding), and the answer is <code>free</code>, never <code>hold</code>. <b>Say:</b> &ldquo;I'll model this as a two-state machine &mdash; all five problems in the series are these two lines with one extra term.&rdquo;</p>
   </div>
 </div>
 
 <h3>3.9 &nbsp;Also worth knowing</h3>
 <table>
-<tr><th style="width:26%">Problem</th><th style="width:34%">State &amp; recurrence</th><th style="width:40%">Note</th></tr>
-<tr><td><b>LC 53</b> Maximum Subarray</td><td><code>cur = max(x, cur + x)</code></td><td>Kadane &mdash; the ancestor of &ldquo;best ending at i&rdquo;. Also solvable by divide &amp; conquer, which is the usual follow-up.</td></tr>
-<tr><td><b>LC 746</b> Min Cost Climbing Stairs</td><td><code>dp[i] = cost[i] + min(dp[i+1], dp[i+2])</code></td><td>LC 70 with <code>min</code> instead of <code>+</code>. You may start at step 0 or 1.</td></tr>
-<tr><td><b>LC 96</b> Unique BSTs</td><td><code>dp[n] = &Sigma; dp[k]&middot;dp[n-1-k]</code></td><td>Catalan numbers. Pick each value as the root; left and right subtrees are independent.</td></tr>
+<tr><th style="width:24%">Problem</th><th style="width:38%">State &amp; recurrence</th><th style="width:38%">Note</th></tr>
+<tr><td><b>LC 53</b> Maximum Subarray</td><td><code>cur = max(x, cur + x)</code></td><td>Kadane &mdash; ancestor of every &ldquo;best ending at i&rdquo; state. No memo rung: it's a running scan. Divide &amp; conquer is the usual follow-up.</td></tr>
+<tr><td><b>LC 746</b> Min Cost Climbing Stairs</td><td><code>dp[i] = cost[i] + min(dp[i+1], dp[i+2])</code></td><td>LC 70's three rungs with <code>min</code> for <code>+</code>. You may start at step 0 or 1.</td></tr>
+<tr><td><b>LC 96</b> Unique BSTs</td><td><code>dp[n] = &Sigma; dp[k]&middot;dp[n-1-k]</code></td><td>Catalan. Pick each value as root; the two subtrees are independent.</td></tr>
 <tr><td><b>LC 983</b> Min Cost For Tickets</td><td><code>dp[d] = min(dp[d-1]+c1, dp[d-7]+c7, dp[d-30]+c30)</code></td><td>Knapsack over a calendar; only travel days branch.</td></tr>
-<tr><td><b>LC 1137</b> Tribonacci</td><td><code>dp[i] = dp[i-1]+dp[i-2]+dp[i-3]</code></td><td>Warm-up. Go straight to three rolling variables.</td></tr>
-<tr><td><b>LC 1235</b> Max Profit Job Scheduling</td><td><code>dp[i] = max(dp[i+1], profit + dp[nextNonOverlap])</code></td><td>Sort by start, binary-search the next compatible job. DP + binary search &mdash; a common senior-level combo.</td></tr>
+<tr><td><b>LC 1235</b> Max Profit Job Scheduling</td><td><code>dp[i] = max(dp[i+1], profit + dp[next])</code></td><td>Sort by start, binary-search the next compatible job. DP + binary search &mdash; a common senior combo.</td></tr>
 <tr><td><b>LC 918</b> Max Circular Subarray</td><td>Kadane max, and Kadane min</td><td><code>max(bestNormal, total - bestMin)</code>, guarding the all-negative case. Same circle trick as LC 213.</td></tr>
+<tr><td><b>LC 1137</b> Tribonacci</td><td><code>dp[i] = dp[i-1]+dp[i-2]+dp[i-3]</code></td><td>Warm-up. Three rolling variables.</td></tr>
 </table>
 </section>
 

@@ -99,6 +99,19 @@ table.mono-t td:first-child{ font-family:"SF Mono",Menlo,monospace; font-size:7.
 .g{ font-size:8.6pt; margin-bottom:0; }
 .g b{ color:var(--red); }
 
+/* ---------- rung label inside a problem card ---------- */
+.prob .rung{ font-family:Helvetica,Arial,sans-serif; font-size:7.1pt; font-weight:700;
+        letter-spacing:.09em; text-transform:uppercase; color:var(--accent);
+        margin:8px 0 -2px; display:flex; gap:8px; align-items:baseline; }
+.prob .rung .cx{ margin-left:auto; font-weight:400; text-transform:none; letter-spacing:0;
+        color:var(--mut); font-family:"SF Mono",Menlo,monospace; font-size:7pt; }
+.prob .rung.two{ color:#7a4fbf; }
+.prob .rung.three{ color:var(--green); }
+.prob .rung .n{ background:var(--accent); color:#fff; border-radius:2px; padding:0 4px;
+        font-size:6.6pt; }
+.prob .rung.two   .n{ background:#7a4fbf; }
+.prob .rung.three .n{ background:var(--green); }
+
 /* ---------- approach ladder (brute -> optimal) ---------- */
 .step{ border-left:3px solid var(--accent); padding:0 0 0 10px; margin:9px 0; page-break-inside:avoid; }
 .step > .sh{ font-family:Helvetica,Arial,sans-serif; font-weight:700; font-size:9.4pt; margin-bottom:3px; display:flex; gap:8px; align-items:baseline; }
