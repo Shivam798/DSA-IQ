@@ -1,143 +1,143 @@
 Rank,Question,Pattern,Difficulty,Tier,Done,Companies,Key Technique,Playbook
-1,Best Time to Buy & Sell Stock (LC 121),Arrays & Hashing,Easy,1,Yes,"Amazon, Meta, Google, Bloomberg",Track running min / max profit,Vol V
-2,Contains Duplicate (LC 217),Arrays & Hashing,Easy,1,Yes,"Amazon, Google, Apple",HashSet membership,Vol V
-3,Two Sum (LC 1),Arrays & Hashing,Easy,1,Yes,"Amazon, Google, Microsoft, Meta",HashMap complement lookup,Vol V
-4,Maximum Subarray - Kadane (LC 53),Arrays & Hashing,Medium,1,Yes,"Amazon, Microsoft, LinkedIn, Bloomberg",Kadane's DP running sum,Vol V
-5,Product of Array Except Self (LC 238),Arrays & Hashing,Medium,1,Yes,"Amazon, Meta, Microsoft, Apple",Prefix & suffix products,Vol V
-6,Top K Frequent Elements (LC 347),Arrays & Hashing,Medium,1,Yes,"Amazon, Meta, Google, Uber",HashMap + bucket sort / heap,Vol V
-7,3Sum (LC 15),Two Pointers,Medium,1,Yes,"Amazon, Meta, Microsoft, Adobe","Sort + two-pointer, skip dups",Vol VI
-8,Container With Most Water (LC 11),Two Pointers,Medium,1,Yes,"Amazon, Meta, Bloomberg, Google",Shrink from wider side,Vol VI
-9,Trapping Rain Water (LC 42),Two Pointers,Hard,1,Yes,"Amazon, Google, Goldman, Apple",Two-pointer max-left/right,Vol VI
-10,Longest Substring Without Repeating (LC 3),Sliding Window,Medium,1,Yes,"Amazon, Google, Meta, Bloomberg",Variable window + last-seen map,Vol VII
-11,Minimum Window Substring (LC 76),Sliding Window,Hard,1,Yes,"Amazon, Meta, Uber, Microsoft",Need/window count expand-shrink,Vol VII
-12,Valid Parentheses (LC 20),Stack,Easy,1,Yes,"Amazon, Google, Meta, Microsoft",Matching-bracket stack,Vol IX
-13,Daily Temperatures (LC 739),Stack,Medium,1,Yes,"Amazon, Google, Uber",Monotonic decreasing stack,Vol IX
-14,Binary Search (LC 704),Binary Search,Easy,1,Yes,"Amazon, Google, Microsoft",Classic lo/hi mid,Vol VIII
-15,Search in Rotated Sorted Array (LC 33),Binary Search,Medium,1,Yes,"Amazon, Meta, Microsoft, Uber",Find sorted half,Vol VIII
-16,Linked List Cycle (LC 141),Linked List,Easy,1,Yes,"Amazon, Microsoft, Bloomberg",Floyd fast/slow,Vol XII
-17,Merge Two Sorted Lists (LC 21),Linked List,Easy,1,Yes,"Amazon, Microsoft, Apple",Dummy head merge,Vol XII
-18,Reverse Linked List (LC 206),Linked List,Easy,1,Yes,"Amazon, Meta, Microsoft, Apple",Iterative pointer reversal,Vol XII
-19,LRU Cache (LC 146),Linked List,Medium,1,Yes,"Amazon, Meta, Microsoft, Uber, Google",HashMap + doubly linked list,Vol XII
-20,Merge k Sorted Lists (LC 23),Linked List,Hard,1,Yes,"Amazon, Meta, Google, Uber",Min-heap / divide & conquer,Vol XII
-21,Invert Binary Tree (LC 226),Trees,Easy,1,Yes,"Google, Amazon, Meta",Recursive swap,Vol IV
-22,Maximum Depth of Binary Tree (LC 104),Trees,Easy,1,Yes,"Amazon, Google, LinkedIn",DFS depth,Vol IV
-23,Binary Tree Level Order Traversal (LC 102),Trees,Medium,1,Yes,"Amazon, Meta, Microsoft, Bloomberg",BFS queue by level,Vol IV
-24,Lowest Common Ancestor of BT (LC 236),Trees,Medium,1,Yes,"Amazon, Meta, Microsoft, LinkedIn",Post-order LCA,Vol IV
-25,Validate Binary Search Tree (LC 98),Trees,Medium,1,Yes,"Amazon, Meta, Microsoft, Bloomberg",Min/max bounds DFS,Vol IV
-26,Binary Tree Max Path Sum (LC 124),Trees,Hard,1,Yes,"Amazon, Meta, Microsoft, DE Shaw","DFS gain, global max",Vol IV
-27,Serialize & Deserialize Binary Tree (LC 297),Trees,Hard,1,Yes,"Amazon, Meta, Google, LinkedIn",Pre-order with null markers,Vol IV
-28,Implement Trie / Prefix Tree (LC 208),Tries,Medium,1,Yes,"Amazon, Google, Microsoft, Uber",Trie node children map,Vol IV
-29,Kth Largest Element in Array (LC 215),Heap / Priority Queue,Medium,1,Yes,"Amazon, Meta, Google, Microsoft",Min-heap size k / quickselect,Vol X
-30,Find Median from Data Stream (LC 295),Heap / Priority Queue,Hard,1,Yes,"Amazon, Google, Microsoft, Uber",Two heaps balance,Vol X
-31,Combination Sum (LC 39),Backtracking,Medium,1,Yes,"Amazon, Uber, Meta, Bloomberg",DFS with reuse index,Vol I
-32,Permutations (LC 46),Backtracking,Medium,1,Yes,"Amazon, Meta, Microsoft",Used-array swap DFS,Vol I
-33,Subsets (LC 78),Backtracking,Medium,1,Yes,"Amazon, Meta, Google, Bloomberg",Include/exclude recursion,Vol I
-34,Word Search (LC 79),Backtracking,Medium,1,Yes,"Amazon, Meta, Microsoft, Bloomberg",Grid DFS + visited,Vol I
-35,Clone Graph (LC 133),Graphs,Medium,1,Yes,"Amazon, Meta, Google, Uber",DFS/BFS + visited map,Vol III
-36,Course Schedule (LC 207),Graphs,Medium,1,Yes,"Amazon, Meta, Google, Uber, Microsoft",Topo sort / cycle detect,Vol III
-37,Number of Islands (LC 200),Graphs,Medium,1,Yes,"Amazon, Meta, Google, Microsoft, Uber",Flood-fill DFS/BFS,Vol III
-38,Rotting Oranges (LC 994),Graphs,Medium,1,Yes,"Amazon, Google, Microsoft",Multi-source BFS,Vol III
-39,Alien Dictionary (LC 269),Advanced Graphs,Hard,1,Yes,"Amazon, Meta, Google, Airbnb",Build graph + topo sort,Vol III
-40,Climbing Stairs (LC 70),1-D DP,Easy,1,Yes,"Amazon, Google, Adobe, Apple",Fibonacci DP,Vol II
-41,Coin Change (LC 322),1-D DP,Medium,1,Yes,"Amazon, Google, Uber, Microsoft",Unbounded knapsack min,Vol II
-42,House Robber (LC 198),1-D DP,Medium,1,Yes,"Amazon, Google, LinkedIn",Rob/skip DP,Vol II
-43,Longest Increasing Subsequence (LC 300),1-D DP,Medium,1,Yes,"Amazon, Google, Microsoft",DP O(n^2) / patience O(n log n),Vol II
-44,Longest Palindromic Substring (LC 5),1-D DP,Medium,1,Yes,"Amazon, Microsoft, Adobe",Expand around center / DP,Vol II
-45,Word Break (LC 139),1-D DP,Medium,1,Yes,"Amazon, Google, Meta, Uber",DP + dictionary set,Vol II
-46,Longest Common Subsequence (LC 1143),2-D DP,Medium,1,Yes,"Amazon, Google, Microsoft",2D grid DP,Vol II
-47,Edit Distance (LC 72),2-D DP,Hard,1,Yes,"Amazon, Google, Microsoft, Uber",Levenshtein 2D DP,Vol II
-48,Jump Game (LC 55),Greedy,Medium,1,Yes,"Amazon, Google, Microsoft",Furthest-reach greedy,Vol XIII
-49,Meeting Rooms II (LC 253),Intervals,Medium,1,Yes,"Amazon, Meta, Google, Uber, Bloomberg",Min-heap of end times,Vol XI
-50,Merge Intervals (LC 56),Intervals,Medium,1,Yes,"Amazon, Meta, Google, Microsoft, Bloomberg",Sort by start + merge,Vol XI
-51,Valid Anagram (LC 242),Arrays & Hashing,Easy,2,No,"Amazon, Google, Bloomberg",Char frequency count,Vol V
-52,Group Anagrams (LC 49),Arrays & Hashing,Medium,2,No,"Amazon, Uber, Microsoft, Meta",Sorted-key / count-key hashing,Vol V
-53,Longest Consecutive Sequence (LC 128),Arrays & Hashing,Medium,2,No,"Amazon, Google, Meta",HashSet sequence-start check,Vol V
-54,Subarray Sum Equals K (LC 560),Arrays & Hashing,Medium,2,No,"Amazon, Meta, Google",Prefix sum + HashMap,Vol V
-55,Valid Palindrome (LC 125),Two Pointers,Easy,2,No,"Meta, Amazon, Microsoft",Converging pointers,Vol VI
-56,Sort Colors - Dutch Flag (LC 75),Two Pointers,Medium,2,No,"Amazon, Microsoft, Meta",3-way partition,Vol VI
-57,Two Sum II - Sorted (LC 167),Two Pointers,Medium,2,No,"Amazon, Google",Converging pointers on sorted,Vol VI
-58,Longest Repeating Char Replacement (LC 424),Sliding Window,Medium,2,No,"Amazon, Google",Window - maxFreq <= k,Vol VII
-59,Permutation in String (LC 567),Sliding Window,Medium,2,No,"Amazon, Microsoft, Meta",Fixed window freq match,Vol VII
-60,Sliding Window Maximum (LC 239),Sliding Window,Hard,2,No,"Amazon, Google, Uber",Monotonic deque,Vol VII
-61,Decode String (LC 394),Stack,Medium,2,No,"Amazon, Google, Bloomberg",Nested count/string stacks,Vol IX
-62,Evaluate Reverse Polish Notation (LC 150),Stack,Medium,2,No,"Amazon, LinkedIn, Google",Operand stack,Vol IX
-63,Min Stack (LC 155),Stack,Medium,2,No,"Amazon, Bloomberg, Google",Aux min stack / pairs,Vol IX
-64,Largest Rectangle in Histogram (LC 84),Stack,Hard,2,No,"Amazon, Google, Meta",Monotonic stack widths,Vol IX
-65,Find Minimum in Rotated Sorted (LC 153),Binary Search,Medium,2,No,"Amazon, Microsoft, Google",Pivot search,Vol VIII
-66,Koko Eating Bananas (LC 875),Binary Search,Medium,2,No,"Amazon, Google, Meta",Binary search on answer,Vol VIII
-67,Search a 2D Matrix (LC 74),Binary Search,Medium,2,No,"Amazon, Microsoft",Flattened index BS,Vol VIII
-68,Median of Two Sorted Arrays (LC 4),Binary Search,Hard,2,No,"Amazon, Google, Adobe, Apple",Partition binary search,Vol VIII
-69,Add Two Numbers (LC 2),Linked List,Medium,2,No,"Amazon, Microsoft, Bloomberg, Adobe",Digit-by-digit carry,Vol XII
-70,Copy List with Random Pointer (LC 138),Linked List,Medium,2,No,"Amazon, Meta, Microsoft, Bloomberg",Interleave / HashMap clone,Vol XII
-71,Find the Duplicate Number (LC 287),Linked List,Medium,2,No,"Amazon, Google, Microsoft",Floyd cycle on indices,Vol XII
-72,Remove Nth Node From End (LC 19),Linked List,Medium,2,No,"Amazon, Meta, Microsoft",Two-pointer gap,Vol XII
-73,Reorder List (LC 143),Linked List,Medium,2,No,"Amazon, Meta, Microsoft",Find mid + reverse + merge,Vol XII
-74,Balanced Binary Tree (LC 110),Trees,Easy,2,No,"Amazon, Google, Bloomberg",Height with -1 short-circuit,Vol IV
-75,Diameter of Binary Tree (LC 543),Trees,Easy,2,No,"Amazon, Meta, Google",DFS height + global max,Vol IV
-76,Same Tree (LC 100),Trees,Easy,2,No,"Amazon, Google",Parallel DFS,Vol IV
-77,Subtree of Another Tree (LC 572),Trees,Easy,2,No,"Amazon, Meta, Google",isSame at each node,Vol IV
-78,Binary Tree Right Side View (LC 199),Trees,Medium,2,No,"Amazon, Meta, Bloomberg",BFS last-per-level,Vol IV
-79,Construct BT from Preorder+Inorder (LC 105),Trees,Medium,2,No,"Amazon, Microsoft, Bloomberg",Recursion + index map,Vol IV
-80,Kth Smallest Element in BST (LC 230),Trees,Medium,2,No,"Amazon, Meta, Google",In-order traversal,Vol IV
-81,Lowest Common Ancestor of BST (LC 235),Trees,Medium,2,No,"Amazon, Meta, LinkedIn",BST property walk,Vol IV
-82,Design Add & Search Words (LC 211),Tries,Medium,2,No,"Amazon, Meta, Google",Trie + wildcard DFS,Vol IV
-83,Word Search II (LC 212),Tries,Hard,2,No,"Amazon, Google, Microsoft, Uber",Trie + grid backtracking,Vol I
-84,K Closest Points to Origin (LC 973),Heap / Priority Queue,Medium,2,No,"Amazon, Meta, Uber, Google",Max-heap size k / quickselect,Vol X
-85,Task Scheduler (LC 621),Heap / Priority Queue,Medium,2,No,"Amazon, Meta, Uber, Google",Greedy freq + cooldown,Vol X
-86,Letter Combinations of Phone No. (LC 17),Backtracking,Medium,2,No,"Amazon, Meta, Google, Uber",Digit->letters DFS,Vol I
-87,Palindrome Partitioning (LC 131),Backtracking,Medium,2,No,"Amazon, Google",DFS + palindrome check,Vol I
-88,Subsets II (LC 90),Backtracking,Medium,2,Yes,"Amazon, Meta",Sort + skip dups,Vol I
-89,Course Schedule II (LC 210),Graphs,Medium,2,Yes,"Amazon, Meta, Google",Kahn's topo order,Vol III
-90,Graph Valid Tree (LC 261),Graphs,Medium,2,No,"Amazon, Meta, Google",Union-Find cycle + count,Vol III
-91,Number of Connected Components (LC 323),Graphs,Medium,2,No,"Amazon, Google, Uber",Union-Find / DFS,Vol III
-92,Pacific Atlantic Water Flow (LC 417),Graphs,Medium,2,No,"Amazon, Google, Meta",Reverse DFS from borders,Vol III
-93,Redundant Connection (LC 684),Graphs,Medium,2,No,"Amazon, Google",Union-Find first cycle edge,Vol III
-94,Word Ladder (LC 127),Graphs,Hard,2,No,"Amazon, Meta, Google, Uber",BFS shortest transform,Vol III
-95,Cheapest Flights Within K Stops (LC 787),Advanced Graphs,Medium,2,No,"Amazon, Google, Uber",Bellman-Ford / BFS layers,Vol III
-96,Min Cost to Connect All Points (LC 1584),Advanced Graphs,Medium,2,No,"Amazon, Google",Prim's MST,Vol III
-97,Network Delay Time (LC 743),Advanced Graphs,Medium,2,No,"Amazon, Google, Uber",Dijkstra shortest path,Vol III
-98,Decode Ways (LC 91),1-D DP,Medium,2,No,"Amazon, Meta, Google, Uber",DP on valid 1/2-digit,Vol II
-99,House Robber II (LC 213),1-D DP,Medium,2,No,"Amazon, Google, Microsoft",Two linear passes (circle),Vol II
-100,Maximum Product Subarray (LC 152),1-D DP,Medium,2,No,"Amazon, LinkedIn, Google",Track min & max,Vol II
-101,Partition Equal Subset Sum (LC 416),1-D DP,Medium,2,No,"Amazon, Google, Meta",0/1 knapsack subset,Vol II
-102,Best Time Buy/Sell with Cooldown (LC 309),2-D DP,Medium,2,No,"Amazon, Google",State machine DP,Vol II
-103,Coin Change II (LC 518),2-D DP,Medium,2,Yes,"Amazon, Google",Unbounded knapsack count,Vol II
-104,Unique Paths (LC 62),2-D DP,Medium,2,No,"Amazon, Google, Bloomberg",Grid path counting DP,Vol II
-105,Longest Increasing Path in Matrix (LC 329),2-D DP,Hard,2,No,"Amazon, Google, Meta",DFS + memoization,Vol II
-106,Gas Station (LC 134),Greedy,Medium,2,No,"Amazon, Google, Bloomberg",Total + running tank greedy,Vol XIII
-107,Jump Game II (LC 45),Greedy,Medium,2,No,"Amazon, Google, Meta",BFS-like level greedy,Vol XIII
-108,Partition Labels (LC 763),Greedy,Medium,2,No,"Amazon, Meta, Google",Last-index window,Vol XIII
-109,Meeting Rooms (LC 252),Intervals,Easy,2,No,"Amazon, Meta, Google",Sort + overlap check,Vol XI
-110,Insert Interval (LC 57),Intervals,Medium,2,No,"Amazon, Google, Meta, LinkedIn",3-phase merge,Vol XI
-111,Non-overlapping Intervals (LC 435),Intervals,Medium,2,No,"Amazon, Google",Greedy earliest end,Vol XI
-112,"Pow(x, n) (LC 50)",Math & Geometry,Medium,2,No,"Amazon, Google, LinkedIn, Bloomberg",Fast exponentiation,Vol XV
-113,Rotate Image (LC 48),Math & Geometry,Medium,2,No,"Amazon, Microsoft, Apple, Google",Transpose + reverse,Vol XV
-114,Set Matrix Zeroes (LC 73),Math & Geometry,Medium,2,No,"Amazon, Microsoft, Meta",First row/col as markers,Vol XV
-115,Spiral Matrix (LC 54),Math & Geometry,Medium,2,No,"Amazon, Microsoft, Google, Uber",Boundary shrink walk,Vol XV
-116,Counting Bits (LC 338),Bit Manipulation,Easy,2,No,"Amazon, Google",DP i>>1 + i&1,Vol XIV
-117,Missing Number (LC 268),Bit Manipulation,Easy,2,No,"Amazon, Microsoft, Bloomberg",XOR / sum formula,Vol XIV
-118,Number of 1 Bits (LC 191),Bit Manipulation,Easy,2,No,"Amazon, Apple, Microsoft",n & (n-1) trick,Vol XIV
-119,Single Number (LC 136),Bit Manipulation,Easy,2,No,"Amazon, Google, Bloomberg",XOR cancellation,Vol XIV
-120,Majority Element - Boyer-Moore (LC 169),Arrays & Hashing,Easy,3,No,"Amazon, Adobe, Google",Boyer-Moore voting,Vol V
-121,Encode and Decode Strings (LC 271),Arrays & Hashing,Medium,3,No,"Google, Meta, Amazon",Length-prefixed serialization,Vol V
-122,Minimum Size Subarray Sum (LC 209),Sliding Window,Medium,3,No,"Amazon, Google",Shrinking window on sum,Vol VII
-123,Car Fleet (LC 853),Stack,Medium,3,No,"Google, Amazon",Sort by pos + monotonic time,Vol IX
-124,Time Based Key-Value Store (LC 981),Binary Search,Medium,3,No,"Amazon, Google, Uber",BS on timestamps,Vol VIII
-125,Count Good Nodes in Binary Tree (LC 1448),Trees,Medium,3,No,"Amazon, Microsoft",DFS carry max-so-far,Vol IV
-126,Kth Largest Element in a Stream (LC 703),Heap / Priority Queue,Easy,3,No,"Amazon, Google",Min-heap of size k,Vol X
-127,Last Stone Weight (LC 1046),Heap / Priority Queue,Easy,3,No,"Amazon, Google",Max-heap simulation,Vol X
-128,Combination Sum II (LC 40),Backtracking,Medium,3,No,"Amazon, Microsoft","Sort + skip dups, no reuse",Vol I
-129,N-Queens (LC 51),Backtracking,Hard,3,No,"Amazon, Google, Adobe",Column/diagonal sets DFS,Vol I
-130,Max Area of Island (LC 695),Graphs,Medium,3,No,"Amazon, Google, Meta",DFS area count,Vol III
-131,Surrounded Regions (LC 130),Graphs,Medium,3,No,"Amazon, Google",Border DFS mark-safe,Vol III
-132,Reconstruct Itinerary (LC 332),Advanced Graphs,Hard,3,No,"Amazon, Google, Uber",Hierholzer Eulerian path,Vol III
-133,Swim in Rising Water (LC 778),Advanced Graphs,Hard,3,No,"Amazon, Google",Dijkstra / BS + DFS,Vol III
-134,Palindromic Substrings (LC 647),1-D DP,Medium,3,No,"Amazon, Meta",Expand around center,Vol II
-135,Interleaving String (LC 97),2-D DP,Medium,3,No,"Amazon, Google",2D boolean DP,Vol II
-136,Target Sum (LC 494),2-D DP,Medium,3,No,"Amazon, Meta, Google",Subset-sum transform,Vol II
-137,Hand of Straights (LC 846),Greedy,Medium,3,No,"Google, Amazon",Sorted + freq map greedy,Vol XIII
-138,Minimum Interval to Include Query (LC 1851),Intervals,Hard,3,No,"Amazon, Google",Sort + heap by size,Vol XI
-139,Happy Number (LC 202),Math & Geometry,Easy,3,No,"Amazon, Google, Uber",Cycle detect on digit-squares,Vol XV
-140,Multiply Strings (LC 43),Math & Geometry,Medium,3,No,"Amazon, Meta, Microsoft",Grade-school multiply,Vol XV
-141,Reverse Bits (LC 190),Bit Manipulation,Easy,3,No,"Amazon, Apple",Bit-by-bit shift,Vol XIV
-142,Sum of Two Integers (LC 371),Bit Manipulation,Medium,3,No,"Amazon, Google",XOR sum + carry shift,Vol XIV
+1,Best Time to Buy & Sell Stock (LC 121),Arrays & Hashing,Easy,1,Yes,"Amazon, Meta, Google, Bloomberg",Track running min / max profit,Vol I
+2,Contains Duplicate (LC 217),Arrays & Hashing,Easy,1,Yes,"Amazon, Google, Apple",HashSet membership,Vol I
+3,Two Sum (LC 1),Arrays & Hashing,Easy,1,Yes,"Amazon, Google, Microsoft, Meta",HashMap complement lookup,Vol I
+4,Maximum Subarray - Kadane (LC 53),Arrays & Hashing,Medium,1,Yes,"Amazon, Microsoft, LinkedIn, Bloomberg",Kadane's DP running sum,Vol I
+5,Product of Array Except Self (LC 238),Arrays & Hashing,Medium,1,Yes,"Amazon, Meta, Microsoft, Apple",Prefix & suffix products,Vol I
+6,Top K Frequent Elements (LC 347),Arrays & Hashing,Medium,1,Yes,"Amazon, Meta, Google, Uber",HashMap + bucket sort / heap,Vol I
+7,3Sum (LC 15),Two Pointers,Medium,1,Yes,"Amazon, Meta, Microsoft, Adobe","Sort + two-pointer, skip dups",Vol II
+8,Container With Most Water (LC 11),Two Pointers,Medium,1,Yes,"Amazon, Meta, Bloomberg, Google",Shrink from wider side,Vol II
+9,Trapping Rain Water (LC 42),Two Pointers,Hard,1,Yes,"Amazon, Google, Goldman, Apple",Two-pointer max-left/right,Vol II
+10,Longest Substring Without Repeating (LC 3),Sliding Window,Medium,1,Yes,"Amazon, Google, Meta, Bloomberg",Variable window + last-seen map,Vol III
+11,Minimum Window Substring (LC 76),Sliding Window,Hard,1,Yes,"Amazon, Meta, Uber, Microsoft",Need/window count expand-shrink,Vol III
+12,Valid Parentheses (LC 20),Stack,Easy,1,Yes,"Amazon, Google, Meta, Microsoft",Matching-bracket stack,Vol IV
+13,Daily Temperatures (LC 739),Stack,Medium,1,Yes,"Amazon, Google, Uber",Monotonic decreasing stack,Vol IV
+14,Binary Search (LC 704),Binary Search,Easy,1,Yes,"Amazon, Google, Microsoft",Classic lo/hi mid,Vol V
+15,Search in Rotated Sorted Array (LC 33),Binary Search,Medium,1,Yes,"Amazon, Meta, Microsoft, Uber",Find sorted half,Vol V
+16,Linked List Cycle (LC 141),Linked List,Easy,1,Yes,"Amazon, Microsoft, Bloomberg",Floyd fast/slow,Vol VI
+17,Merge Two Sorted Lists (LC 21),Linked List,Easy,1,Yes,"Amazon, Microsoft, Apple",Dummy head merge,Vol VI
+18,Reverse Linked List (LC 206),Linked List,Easy,1,Yes,"Amazon, Meta, Microsoft, Apple",Iterative pointer reversal,Vol VI
+19,LRU Cache (LC 146),Linked List,Medium,1,Yes,"Amazon, Meta, Microsoft, Uber, Google",HashMap + doubly linked list,Vol VI
+20,Merge k Sorted Lists (LC 23),Linked List,Hard,1,Yes,"Amazon, Meta, Google, Uber",Min-heap / divide & conquer,Vol VI
+21,Invert Binary Tree (LC 226),Trees,Easy,1,Yes,"Google, Amazon, Meta",Recursive swap,Vol VII
+22,Maximum Depth of Binary Tree (LC 104),Trees,Easy,1,Yes,"Amazon, Google, LinkedIn",DFS depth,Vol VII
+23,Binary Tree Level Order Traversal (LC 102),Trees,Medium,1,Yes,"Amazon, Meta, Microsoft, Bloomberg",BFS queue by level,Vol VII
+24,Lowest Common Ancestor of BT (LC 236),Trees,Medium,1,Yes,"Amazon, Meta, Microsoft, LinkedIn",Post-order LCA,Vol VII
+25,Validate Binary Search Tree (LC 98),Trees,Medium,1,Yes,"Amazon, Meta, Microsoft, Bloomberg",Min/max bounds DFS,Vol VII
+26,Binary Tree Max Path Sum (LC 124),Trees,Hard,1,Yes,"Amazon, Meta, Microsoft, DE Shaw","DFS gain, global max",Vol VII
+27,Serialize & Deserialize Binary Tree (LC 297),Trees,Hard,1,Yes,"Amazon, Meta, Google, LinkedIn",Pre-order with null markers,Vol VII
+28,Implement Trie / Prefix Tree (LC 208),Tries,Medium,1,Yes,"Amazon, Google, Microsoft, Uber",Trie node children map,Vol VII
+29,Kth Largest Element in Array (LC 215),Heap / Priority Queue,Medium,1,Yes,"Amazon, Meta, Google, Microsoft",Min-heap size k / quickselect,Vol VIII
+30,Find Median from Data Stream (LC 295),Heap / Priority Queue,Hard,1,Yes,"Amazon, Google, Microsoft, Uber",Two heaps balance,Vol VIII
+31,Combination Sum (LC 39),Backtracking,Medium,1,Yes,"Amazon, Uber, Meta, Bloomberg",DFS with reuse index,Vol IX
+32,Permutations (LC 46),Backtracking,Medium,1,Yes,"Amazon, Meta, Microsoft",Used-array swap DFS,Vol IX
+33,Subsets (LC 78),Backtracking,Medium,1,Yes,"Amazon, Meta, Google, Bloomberg",Include/exclude recursion,Vol IX
+34,Word Search (LC 79),Backtracking,Medium,1,Yes,"Amazon, Meta, Microsoft, Bloomberg",Grid DFS + visited,Vol IX
+35,Clone Graph (LC 133),Graphs,Medium,1,Yes,"Amazon, Meta, Google, Uber",DFS/BFS + visited map,Vol X
+36,Course Schedule (LC 207),Graphs,Medium,1,Yes,"Amazon, Meta, Google, Uber, Microsoft",Topo sort / cycle detect,Vol X
+37,Number of Islands (LC 200),Graphs,Medium,1,Yes,"Amazon, Meta, Google, Microsoft, Uber",Flood-fill DFS/BFS,Vol X
+38,Rotting Oranges (LC 994),Graphs,Medium,1,Yes,"Amazon, Google, Microsoft",Multi-source BFS,Vol X
+39,Alien Dictionary (LC 269),Advanced Graphs,Hard,1,Yes,"Amazon, Meta, Google, Airbnb",Build graph + topo sort,Vol X
+40,Climbing Stairs (LC 70),1-D DP,Easy,1,Yes,"Amazon, Google, Adobe, Apple",Fibonacci DP,Vol XI
+41,Coin Change (LC 322),1-D DP,Medium,1,Yes,"Amazon, Google, Uber, Microsoft",Unbounded knapsack min,Vol XI
+42,House Robber (LC 198),1-D DP,Medium,1,Yes,"Amazon, Google, LinkedIn",Rob/skip DP,Vol XI
+43,Longest Increasing Subsequence (LC 300),1-D DP,Medium,1,Yes,"Amazon, Google, Microsoft",DP O(n^2) / patience O(n log n),Vol XI
+44,Longest Palindromic Substring (LC 5),1-D DP,Medium,1,Yes,"Amazon, Microsoft, Adobe",Expand around center / DP,Vol XI
+45,Word Break (LC 139),1-D DP,Medium,1,Yes,"Amazon, Google, Meta, Uber",DP + dictionary set,Vol XI
+46,Longest Common Subsequence (LC 1143),2-D DP,Medium,1,Yes,"Amazon, Google, Microsoft",2D grid DP,Vol XI
+47,Edit Distance (LC 72),2-D DP,Hard,1,Yes,"Amazon, Google, Microsoft, Uber",Levenshtein 2D DP,Vol XI
+48,Jump Game (LC 55),Greedy,Medium,1,Yes,"Amazon, Google, Microsoft",Furthest-reach greedy,Vol XII
+49,Meeting Rooms II (LC 253),Intervals,Medium,1,Yes,"Amazon, Meta, Google, Uber, Bloomberg",Min-heap of end times,Vol XIII
+50,Merge Intervals (LC 56),Intervals,Medium,1,Yes,"Amazon, Meta, Google, Microsoft, Bloomberg",Sort by start + merge,Vol XIII
+51,Valid Anagram (LC 242),Arrays & Hashing,Easy,2,No,"Amazon, Google, Bloomberg",Char frequency count,Vol I
+52,Group Anagrams (LC 49),Arrays & Hashing,Medium,2,No,"Amazon, Uber, Microsoft, Meta",Sorted-key / count-key hashing,Vol I
+53,Longest Consecutive Sequence (LC 128),Arrays & Hashing,Medium,2,No,"Amazon, Google, Meta",HashSet sequence-start check,Vol I
+54,Subarray Sum Equals K (LC 560),Arrays & Hashing,Medium,2,No,"Amazon, Meta, Google",Prefix sum + HashMap,Vol I
+55,Valid Palindrome (LC 125),Two Pointers,Easy,2,No,"Meta, Amazon, Microsoft",Converging pointers,Vol II
+56,Sort Colors - Dutch Flag (LC 75),Two Pointers,Medium,2,No,"Amazon, Microsoft, Meta",3-way partition,Vol II
+57,Two Sum II - Sorted (LC 167),Two Pointers,Medium,2,No,"Amazon, Google",Converging pointers on sorted,Vol II
+58,Longest Repeating Char Replacement (LC 424),Sliding Window,Medium,2,No,"Amazon, Google",Window - maxFreq <= k,Vol III
+59,Permutation in String (LC 567),Sliding Window,Medium,2,No,"Amazon, Microsoft, Meta",Fixed window freq match,Vol III
+60,Sliding Window Maximum (LC 239),Sliding Window,Hard,2,No,"Amazon, Google, Uber",Monotonic deque,Vol III
+61,Decode String (LC 394),Stack,Medium,2,No,"Amazon, Google, Bloomberg",Nested count/string stacks,Vol IV
+62,Evaluate Reverse Polish Notation (LC 150),Stack,Medium,2,No,"Amazon, LinkedIn, Google",Operand stack,Vol IV
+63,Min Stack (LC 155),Stack,Medium,2,No,"Amazon, Bloomberg, Google",Aux min stack / pairs,Vol IV
+64,Largest Rectangle in Histogram (LC 84),Stack,Hard,2,No,"Amazon, Google, Meta",Monotonic stack widths,Vol IV
+65,Find Minimum in Rotated Sorted (LC 153),Binary Search,Medium,2,No,"Amazon, Microsoft, Google",Pivot search,Vol V
+66,Koko Eating Bananas (LC 875),Binary Search,Medium,2,No,"Amazon, Google, Meta",Binary search on answer,Vol V
+67,Search a 2D Matrix (LC 74),Binary Search,Medium,2,No,"Amazon, Microsoft",Flattened index BS,Vol V
+68,Median of Two Sorted Arrays (LC 4),Binary Search,Hard,2,No,"Amazon, Google, Adobe, Apple",Partition binary search,Vol V
+69,Add Two Numbers (LC 2),Linked List,Medium,2,No,"Amazon, Microsoft, Bloomberg, Adobe",Digit-by-digit carry,Vol VI
+70,Copy List with Random Pointer (LC 138),Linked List,Medium,2,No,"Amazon, Meta, Microsoft, Bloomberg",Interleave / HashMap clone,Vol VI
+71,Find the Duplicate Number (LC 287),Linked List,Medium,2,No,"Amazon, Google, Microsoft",Floyd cycle on indices,Vol VI
+72,Remove Nth Node From End (LC 19),Linked List,Medium,2,No,"Amazon, Meta, Microsoft",Two-pointer gap,Vol VI
+73,Reorder List (LC 143),Linked List,Medium,2,No,"Amazon, Meta, Microsoft",Find mid + reverse + merge,Vol VI
+74,Balanced Binary Tree (LC 110),Trees,Easy,2,No,"Amazon, Google, Bloomberg",Height with -1 short-circuit,Vol VII
+75,Diameter of Binary Tree (LC 543),Trees,Easy,2,No,"Amazon, Meta, Google",DFS height + global max,Vol VII
+76,Same Tree (LC 100),Trees,Easy,2,No,"Amazon, Google",Parallel DFS,Vol VII
+77,Subtree of Another Tree (LC 572),Trees,Easy,2,No,"Amazon, Meta, Google",isSame at each node,Vol VII
+78,Binary Tree Right Side View (LC 199),Trees,Medium,2,No,"Amazon, Meta, Bloomberg",BFS last-per-level,Vol VII
+79,Construct BT from Preorder+Inorder (LC 105),Trees,Medium,2,No,"Amazon, Microsoft, Bloomberg",Recursion + index map,Vol VII
+80,Kth Smallest Element in BST (LC 230),Trees,Medium,2,No,"Amazon, Meta, Google",In-order traversal,Vol VII
+81,Lowest Common Ancestor of BST (LC 235),Trees,Medium,2,No,"Amazon, Meta, LinkedIn",BST property walk,Vol VII
+82,Design Add & Search Words (LC 211),Tries,Medium,2,No,"Amazon, Meta, Google",Trie + wildcard DFS,Vol VII
+83,Word Search II (LC 212),Tries,Hard,2,No,"Amazon, Google, Microsoft, Uber",Trie + grid backtracking,Vol IX
+84,K Closest Points to Origin (LC 973),Heap / Priority Queue,Medium,2,No,"Amazon, Meta, Uber, Google",Max-heap size k / quickselect,Vol VIII
+85,Task Scheduler (LC 621),Heap / Priority Queue,Medium,2,No,"Amazon, Meta, Uber, Google",Greedy freq + cooldown,Vol VIII
+86,Letter Combinations of Phone No. (LC 17),Backtracking,Medium,2,No,"Amazon, Meta, Google, Uber",Digit->letters DFS,Vol IX
+87,Palindrome Partitioning (LC 131),Backtracking,Medium,2,No,"Amazon, Google",DFS + palindrome check,Vol IX
+88,Subsets II (LC 90),Backtracking,Medium,2,Yes,"Amazon, Meta",Sort + skip dups,Vol IX
+89,Course Schedule II (LC 210),Graphs,Medium,2,Yes,"Amazon, Meta, Google",Kahn's topo order,Vol X
+90,Graph Valid Tree (LC 261),Graphs,Medium,2,No,"Amazon, Meta, Google",Union-Find cycle + count,Vol X
+91,Number of Connected Components (LC 323),Graphs,Medium,2,No,"Amazon, Google, Uber",Union-Find / DFS,Vol X
+92,Pacific Atlantic Water Flow (LC 417),Graphs,Medium,2,No,"Amazon, Google, Meta",Reverse DFS from borders,Vol X
+93,Redundant Connection (LC 684),Graphs,Medium,2,No,"Amazon, Google",Union-Find first cycle edge,Vol X
+94,Word Ladder (LC 127),Graphs,Hard,2,No,"Amazon, Meta, Google, Uber",BFS shortest transform,Vol X
+95,Cheapest Flights Within K Stops (LC 787),Advanced Graphs,Medium,2,No,"Amazon, Google, Uber",Bellman-Ford / BFS layers,Vol X
+96,Min Cost to Connect All Points (LC 1584),Advanced Graphs,Medium,2,No,"Amazon, Google",Prim's MST,Vol X
+97,Network Delay Time (LC 743),Advanced Graphs,Medium,2,No,"Amazon, Google, Uber",Dijkstra shortest path,Vol X
+98,Decode Ways (LC 91),1-D DP,Medium,2,No,"Amazon, Meta, Google, Uber",DP on valid 1/2-digit,Vol XI
+99,House Robber II (LC 213),1-D DP,Medium,2,No,"Amazon, Google, Microsoft",Two linear passes (circle),Vol XI
+100,Maximum Product Subarray (LC 152),1-D DP,Medium,2,No,"Amazon, LinkedIn, Google",Track min & max,Vol XI
+101,Partition Equal Subset Sum (LC 416),1-D DP,Medium,2,No,"Amazon, Google, Meta",0/1 knapsack subset,Vol XI
+102,Best Time Buy/Sell with Cooldown (LC 309),2-D DP,Medium,2,No,"Amazon, Google",State machine DP,Vol XI
+103,Coin Change II (LC 518),2-D DP,Medium,2,Yes,"Amazon, Google",Unbounded knapsack count,Vol XI
+104,Unique Paths (LC 62),2-D DP,Medium,2,No,"Amazon, Google, Bloomberg",Grid path counting DP,Vol XI
+105,Longest Increasing Path in Matrix (LC 329),2-D DP,Hard,2,No,"Amazon, Google, Meta",DFS + memoization,Vol XI
+106,Gas Station (LC 134),Greedy,Medium,2,No,"Amazon, Google, Bloomberg",Total + running tank greedy,Vol XII
+107,Jump Game II (LC 45),Greedy,Medium,2,No,"Amazon, Google, Meta",BFS-like level greedy,Vol XII
+108,Partition Labels (LC 763),Greedy,Medium,2,No,"Amazon, Meta, Google",Last-index window,Vol XII
+109,Meeting Rooms (LC 252),Intervals,Easy,2,No,"Amazon, Meta, Google",Sort + overlap check,Vol XIII
+110,Insert Interval (LC 57),Intervals,Medium,2,No,"Amazon, Google, Meta, LinkedIn",3-phase merge,Vol XIII
+111,Non-overlapping Intervals (LC 435),Intervals,Medium,2,No,"Amazon, Google",Greedy earliest end,Vol XIII
+112,"Pow(x, n) (LC 50)",Math & Geometry,Medium,2,No,"Amazon, Google, LinkedIn, Bloomberg",Fast exponentiation,Vol XIV
+113,Rotate Image (LC 48),Math & Geometry,Medium,2,No,"Amazon, Microsoft, Apple, Google",Transpose + reverse,Vol XIV
+114,Set Matrix Zeroes (LC 73),Math & Geometry,Medium,2,No,"Amazon, Microsoft, Meta",First row/col as markers,Vol XIV
+115,Spiral Matrix (LC 54),Math & Geometry,Medium,2,No,"Amazon, Microsoft, Google, Uber",Boundary shrink walk,Vol XIV
+116,Counting Bits (LC 338),Bit Manipulation,Easy,2,No,"Amazon, Google",DP i>>1 + i&1,Vol XV
+117,Missing Number (LC 268),Bit Manipulation,Easy,2,No,"Amazon, Microsoft, Bloomberg",XOR / sum formula,Vol XV
+118,Number of 1 Bits (LC 191),Bit Manipulation,Easy,2,No,"Amazon, Apple, Microsoft",n & (n-1) trick,Vol XV
+119,Single Number (LC 136),Bit Manipulation,Easy,2,No,"Amazon, Google, Bloomberg",XOR cancellation,Vol XV
+120,Majority Element - Boyer-Moore (LC 169),Arrays & Hashing,Easy,3,No,"Amazon, Adobe, Google",Boyer-Moore voting,Vol I
+121,Encode and Decode Strings (LC 271),Arrays & Hashing,Medium,3,No,"Google, Meta, Amazon",Length-prefixed serialization,Vol I
+122,Minimum Size Subarray Sum (LC 209),Sliding Window,Medium,3,No,"Amazon, Google",Shrinking window on sum,Vol III
+123,Car Fleet (LC 853),Stack,Medium,3,No,"Google, Amazon",Sort by pos + monotonic time,Vol IV
+124,Time Based Key-Value Store (LC 981),Binary Search,Medium,3,No,"Amazon, Google, Uber",BS on timestamps,Vol V
+125,Count Good Nodes in Binary Tree (LC 1448),Trees,Medium,3,No,"Amazon, Microsoft",DFS carry max-so-far,Vol VII
+126,Kth Largest Element in a Stream (LC 703),Heap / Priority Queue,Easy,3,No,"Amazon, Google",Min-heap of size k,Vol VIII
+127,Last Stone Weight (LC 1046),Heap / Priority Queue,Easy,3,No,"Amazon, Google",Max-heap simulation,Vol VIII
+128,Combination Sum II (LC 40),Backtracking,Medium,3,No,"Amazon, Microsoft","Sort + skip dups, no reuse",Vol IX
+129,N-Queens (LC 51),Backtracking,Hard,3,No,"Amazon, Google, Adobe",Column/diagonal sets DFS,Vol IX
+130,Max Area of Island (LC 695),Graphs,Medium,3,No,"Amazon, Google, Meta",DFS area count,Vol X
+131,Surrounded Regions (LC 130),Graphs,Medium,3,No,"Amazon, Google",Border DFS mark-safe,Vol X
+132,Reconstruct Itinerary (LC 332),Advanced Graphs,Hard,3,No,"Amazon, Google, Uber",Hierholzer Eulerian path,Vol X
+133,Swim in Rising Water (LC 778),Advanced Graphs,Hard,3,No,"Amazon, Google",Dijkstra / BS + DFS,Vol X
+134,Palindromic Substrings (LC 647),1-D DP,Medium,3,No,"Amazon, Meta",Expand around center,Vol XI
+135,Interleaving String (LC 97),2-D DP,Medium,3,No,"Amazon, Google",2D boolean DP,Vol XI
+136,Target Sum (LC 494),2-D DP,Medium,3,No,"Amazon, Meta, Google",Subset-sum transform,Vol XI
+137,Hand of Straights (LC 846),Greedy,Medium,3,No,"Google, Amazon",Sorted + freq map greedy,Vol XII
+138,Minimum Interval to Include Query (LC 1851),Intervals,Hard,3,No,"Amazon, Google",Sort + heap by size,Vol XIII
+139,Happy Number (LC 202),Math & Geometry,Easy,3,No,"Amazon, Google, Uber",Cycle detect on digit-squares,Vol XIV
+140,Multiply Strings (LC 43),Math & Geometry,Medium,3,No,"Amazon, Meta, Microsoft",Grade-school multiply,Vol XIV
+141,Reverse Bits (LC 190),Bit Manipulation,Easy,3,No,"Amazon, Apple",Bit-by-bit shift,Vol XV
+142,Sum of Two Integers (LC 371),Bit Manipulation,Medium,3,No,"Amazon, Google",XOR sum + carry shift,Vol XV

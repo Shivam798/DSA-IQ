@@ -9,7 +9,7 @@
 
 <!-- ============================ COVER ============================ -->
 <section class="cover">
-  <div class="kicker">DSA Pattern Playbook &middot; Volume IV</div>
+  <div class="kicker">DSA Pattern Playbook &middot; Volume VII</div>
   <h1>Trees &amp; Tries</h1>
   <div class="rule"></div>
   <div class="sub">Every tree problem is one question: what should this function return about the subtree below me? Get that sentence right and the code is four lines.</div>
@@ -21,7 +21,7 @@
     <div class="row"><div class="n">04</div><div class="t">Reference</div><div class="d">Complexity, top bugs, a narration script, a practice ladder.</div></div>
   </div>
 
-  <div class="meta">Java &nbsp;&middot;&nbsp; Covers the sheet's Trees and Tries sections. Word Search II (LC 212) lives in Vol I.</div>
+  <div class="meta">Java &nbsp;&middot;&nbsp; Covers the sheet's Trees and Tries sections. Word Search II (LC 212) lives in Vol IX.</div>
 </section>
 
 <!-- ============================ 1. TEMPLATE ============================ -->
@@ -129,7 +129,7 @@ postorder : left, right, node    &rarr; AGGREGATE UP / DELETE. You have both chi
 "level / row / right side / zigzag / width"      &rarr; BFS with the size snapshot
 "BST" appears anywhere                           &rarr; exploit ordering: inorder or O(h) walk
 "validate / is it a X"                           &rarr; usually top-down with bounds passed down
-"all root-to-leaf paths"                         &rarr; backtracking (Vol I): add, recurse, remove
+"all root-to-leaf paths"                         &rarr; backtracking (Vol IX): add, recurse, remove
 "lowest common ancestor"                         &rarr; postorder, return the node itself
 "build a tree from arrays"                       &rarr; preorder: make the root, split, recurse
 "serialize / deserialize"                        &rarr; preorder with explicit null markers</pre>
@@ -375,7 +375,7 @@ TreeNode des(Deque&lt;String&gt; tokens) {
     <span class="k">return</span> hasPathSum(n.left, t - n.val) || hasPathSum(n.right, t - n.val);
 }
 
-<span class="c">// 113 "list all such paths" -- backtracking (Vol I): add, recurse, REMOVE</span>
+<span class="c">// 113 "list all such paths" -- backtracking (Vol IX): add, recurse, REMOVE</span>
 
 <span class="c">// 437 "count paths summing to target, starting/ending ANYWHERE (downward only)"</span>
 <span class="c">//     = prefix sums + a HashMap, exactly like Subarray Sum Equals K on an array.</span>
@@ -399,10 +399,10 @@ TreeNode des(Deque&lt;String&gt; tokens) {
 <span class="c">//   dfs(n, maxSoFar): count += (n.val &gt;= maxSoFar); recurse with max(maxSoFar, n.val)</span>
 
 <span class="c">// 863 All Nodes Distance K: a tree question that is really a GRAPH question.</span>
-<span class="c">//   Add parent pointers (one DFS), then BFS k levels from the target. Vol III.</span>
+<span class="c">//   Add parent pointers (one DFS), then BFS k levels from the target. Vol X.</span>
 
 <span class="c">// 108 Sorted Array to BST: mid = (lo+hi)/2 becomes the root -&gt; balanced by</span>
-<span class="c">//   construction. Same split as binary search (Vol VIII).</span>
+<span class="c">//   construction. Same split as binary search (Vol V).</span>
 
 <span class="c">// 114 Flatten to a Linked List: reverse preorder (right, left, node), keeping a</span>
 <span class="c">//   `prev` pointer: n.right = prev; n.left = null; prev = n.</span></pre>
@@ -457,7 +457,7 @@ TreeNode des(Deque&lt;String&gt; tokens) {
         <span class="k">if</span> (child != <span class="k">null</span> &amp;&amp; search(w, i + <span class="s">1</span>, child)) <span class="k">return</span> <span class="k">true</span>;
     <span class="k">return</span> <span class="k">false</span>;
 }</pre>
-    <p class="g"><b>Gotcha:</b> once a <code>'.'</code> appears the operation is no longer a walk but a DFS, so worst case is O(26&#7488;) for an all-dots query. Say the bound rather than claiming O(L). <b>LC 212 Word Search II</b> combines this trie with grid backtracking &mdash; it lives in <b>Vol I &sect;3.3</b>.</p>
+    <p class="g"><b>Gotcha:</b> once a <code>'.'</code> appears the operation is no longer a walk but a DFS, so worst case is O(26&#7488;) for an all-dots query. Say the bound rather than claiming O(L). <b>LC 212 Word Search II</b> combines this trie with grid backtracking &mdash; it lives in <b>Vol IX &sect;3.3</b>.</p>
   </div>
 </div>
 </section>
@@ -530,7 +530,7 @@ TreeNode des(Deque&lt;String&gt; tokens) {
   </ul>
 </div>
 
-<p class="foot">DSA Pattern Playbook Vol. IV &middot; Trees &amp; Tries &middot; LC 98, 100, 102, 103, 104, 105, 106, 108, 110, 112, 113, 114, 124, 173, 199, 208, 211, 226, 230, 235, 236, 297, 437, 543, 572, 863, 1448</p>
+<p class="foot">DSA Pattern Playbook Vol. VII &middot; Trees &amp; Tries &middot; LC 98, 100, 102, 103, 104, 105, 106, 108, 110, 112, 113, 114, 124, 173, 199, 208, 211, 226, 230, 235, 236, 297, 437, 543, 572, 863, 1448</p>
 </section>
 
 </body>

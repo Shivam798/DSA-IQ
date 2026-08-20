@@ -9,7 +9,7 @@
 
 <!-- ============================ COVER ============================ -->
 <section class="cover">
-  <div class="kicker">DSA Pattern Playbook &middot; Volume VI</div>
+  <div class="kicker">DSA Pattern Playbook &middot; Volume II</div>
   <h1>Two Pointers</h1>
   <div class="rule"></div>
   <div class="sub">Three pointer configurations cover the whole pattern. The interview is always the same question: which pointer moves, and how do you know you lost nothing?</div>
@@ -21,7 +21,7 @@
     <div class="row"><div class="n">04</div><div class="t">Reference</div><div class="d">Complexity, top bugs, a narration script, a practice ladder.</div></div>
   </div>
 
-  <div class="meta">Java &nbsp;&middot;&nbsp; Sliding window is the close cousin &mdash; Vol VII. Fast/slow on lists is Vol XII.</div>
+  <div class="meta">Java &nbsp;&middot;&nbsp; Sliding window is the close cousin &mdash; Vol III. Fast/slow on lists is Vol VI.</div>
 </section>
 
 <!-- ============================ 1. TEMPLATE ============================ -->
@@ -42,7 +42,7 @@
 <p style="font-size:8.8pt"><b>The discard argument:</b> if <code>a[l] + a[r] &lt; target</code>, then <code>a[l]</code> paired with <em>anything</em> still available (all &le; <code>a[r]</code>) is also too small. So <code>a[l]</code> is dead and moving <code>l</code> loses nothing. That is the proof template &mdash; reuse it for every converging problem.</p>
 
 <h3>Configuration B &mdash; fast / slow (same direction)</h3>
-<pre><span class="c">// Cycle detection, midpoint, nth-from-end. Detailed treatment in Vol XII.</span>
+<pre><span class="c">// Cycle detection, midpoint, nth-from-end. Detailed treatment in Vol VI.</span>
 <span class="k">while</span> (fast != <span class="k">null</span> &amp;&amp; fast.next != <span class="k">null</span>) {
     slow = slow.next;            <span class="c">// 1 step</span>
     fast = fast.next.next;       <span class="c">// 2 steps -&gt; slow lands on the middle</span>
@@ -184,7 +184,7 @@ rightMax[n - <span class="s">1</span>] = h[n - <span class="s">1</span>];
     }
     <span class="k">return</span> res;
 }</pre>
-    <p class="g"><b>Gotcha &mdash; there are THREE dedups</b> and missing any one gives duplicate triples: the fixed element (<code>i &gt; 0 &amp;&amp; a[i]==a[i-1]</code>, exactly the guard from Vol I), then <code>l</code> and <code>r</code> after recording a hit. <b>Note the shape:</b> fix one element and reduce to the 2-sum case &mdash; that generalises to <b>LC 18 4Sum</b> (fix two, two-point the rest, O(n&sup3;)) and to k-sum by recursion. <b>LC 16 3Sum Closest</b> is the same loop tracking the minimum <code>|sum - target|</code> with no dedup needed.</p>
+    <p class="g"><b>Gotcha &mdash; there are THREE dedups</b> and missing any one gives duplicate triples: the fixed element (<code>i &gt; 0 &amp;&amp; a[i]==a[i-1]</code>, exactly the guard from Vol IX), then <code>l</code> and <code>r</code> after recording a hit. <b>Note the shape:</b> fix one element and reduce to the 2-sum case &mdash; that generalises to <b>LC 18 4Sum</b> (fix two, two-point the rest, O(n&sup3;)) and to k-sum by recursion. <b>LC 16 3Sum Closest</b> is the same loop tracking the minimum <code>|sum - target|</code> with no dedup needed.</p>
   </div>
 </div>
 
@@ -209,7 +209,7 @@ rightMax[n - <span class="s">1</span>] = h[n - <span class="s">1</span>];
 <div class="prob">
   <div class="head"><span class="t"><span class="bdg s">#9 &middot; T1</span><span class="lc">LC 42</span> &middot; Trapping Rain Water</span><span class="tag">HARD &middot; Amazon, Google, Goldman, Apple &middot; full ladder in &sect;1</span></div>
   <div class="body">
-    <p class="g" style="margin-bottom:0"><b>Present all three rungs.</b> <b>A fourth approach worth naming:</b> a monotonic decreasing stack (Vol IX) fills water horizontally, layer by layer, in O(n)/O(n) &mdash; the same machinery as Largest Rectangle in Histogram. Mentioning that this problem has both a two-pointer and a monotonic-stack solution, and saying which you'd pick and why (two pointers: O(1) space), is a senior-level answer.</p>
+    <p class="g" style="margin-bottom:0"><b>Present all three rungs.</b> <b>A fourth approach worth naming:</b> a monotonic decreasing stack (Vol IV) fills water horizontally, layer by layer, in O(n)/O(n) &mdash; the same machinery as Largest Rectangle in Histogram. Mentioning that this problem has both a two-pointer and a monotonic-stack solution, and saying which you'd pick and why (two pointers: O(1) space), is a senior-level answer.</p>
   </div>
 </div>
 
@@ -269,7 +269,7 @@ rightMax[n - <span class="s">1</span>] = h[n - <span class="s">1</span>];
 <span class="c">//     square big). Converge and fill the output array BACKWARDS. O(n), no sort.</span>
 
 <span class="c">// 5 Longest Palindromic Substring: pointers moving OUTWARD from a centre.</span>
-<span class="c">//     2n-1 centres; expand while the ends match. See Vol II &sect;3.7.</span></pre>
+<span class="c">//     2n-1 centres; expand while the ends match. See Vol XI &sect;3.7.</span></pre>
     <p class="g"><b>Gotcha (125):</b> the inner skip loops need their own <code>l &lt; r</code> guard or a string of all punctuation runs off the end. <b>Gotcha (977):</b> filling forwards requires knowing the smallest first, which is in the middle &mdash; backwards from the largest is the natural direction. <b>Note (5):</b> pointers can also move <em>apart</em>, not only together &mdash; that's still this pattern.</p>
   </div>
 </div>
@@ -287,7 +287,7 @@ rightMax[n - <span class="s">1</span>] = h[n - <span class="s">1</span>];
 <tr><td>Fix one + two pointers (3Sum)</td><td>O(n&sup2;)</td><td>O(1)</td><td>Excluding the output list</td></tr>
 <tr><td>Fix two + two pointers (4Sum)</td><td>O(n&sup3;)</td><td>O(1)</td><td>k-sum is O(n^(k-1))</td></tr>
 <tr><td>Read/write in place</td><td>O(n)</td><td>O(1)</td><td>Never shift &mdash; shifting is O(n&sup2;)</td></tr>
-<tr><td>Fast/slow cycle detection</td><td>O(n)</td><td>O(1)</td><td>Floyd; see Vol XII</td></tr>
+<tr><td>Fast/slow cycle detection</td><td>O(n)</td><td>O(1)</td><td>Floyd; see Vol VI</td></tr>
 <tr><td>Expand around centre</td><td>O(n&sup2;)</td><td>O(1)</td><td>2n&minus;1 centres, O(n) each</td></tr>
 </table>
 
@@ -335,11 +335,11 @@ rightMax[n - <span class="s">1</span>] = h[n - <span class="s">1</span>];
     <li>Derive LC 42's two-pointer solution from the brute force rather than recalling it.</li>
     <li>Write Dutch National Flag correctly first time, including why <code>mid</code> doesn't advance on a 2.</li>
     <li>Say why LC 88 merges backwards without being prompted.</li>
-    <li>Recognise when the input isn't sorted and decide between sorting and hashing (Vol V).</li>
+    <li>Recognise when the input isn't sorted and decide between sorting and hashing (Vol I).</li>
   </ul>
 </div>
 
-<p class="foot">DSA Pattern Playbook Vol. VI &middot; Two Pointers &middot; LC 5, 11, 15, 16, 18, 26, 27, 42, 75, 88, 125, 167, 283, 977</p>
+<p class="foot">DSA Pattern Playbook Vol. II &middot; Two Pointers &middot; LC 5, 11, 15, 16, 18, 26, 27, 42, 75, 88, 125, 167, 283, 977</p>
 </section>
 
 </body>

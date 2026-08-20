@@ -9,7 +9,7 @@
 
 <!-- ============================ COVER ============================ -->
 <section class="cover">
-  <div class="kicker">DSA Pattern Playbook &middot; Volume X</div>
+  <div class="kicker">DSA Pattern Playbook &middot; Volume VIII</div>
   <h1>Heap</h1>
   <div class="rule"></div>
   <div class="sub">A heap is for when you need the extreme element repeatedly, but never the full order. The counter-intuitive part &mdash; to keep the k <em>largest</em>, you use a <em>min</em>-heap &mdash; is most of the pattern.</div>
@@ -109,8 +109,8 @@ ListNode dummy = <span class="k">new</span> ListNode(<span class="s">0</span>), 
 <tr><td><b>2</b></td><td><b>Bounded size</b></td><td>Do I cap the heap at k?</td><td>Yes &rarr; O(n log k) time, O(k) space &mdash; and it works on a stream. No &rarr; O(n log n), the heap holds everything</td></tr>
 <tr><td><b>3</b></td><td><b>Payload</b></td><td>What goes in the heap?</td><td>A value &middot; an index &middot; a node &middot; a tuple <code>{value, listId, position}</code> when you must refill from a source</td></tr>
 <tr><td><b>4</b></td><td><b>Comparator</b></td><td>What does &ldquo;smallest&rdquo; mean here?</td><td><code>(a,b) -&gt; a - b</code> is unsafe on large values (overflow) &mdash; use <code>Integer.compare</code>. Multi-key: compare, then tie-break</td></tr>
-<tr><td><b>5</b></td><td><b>Lazy deletion</b></td><td>Can I remove from the middle?</td><td>No &mdash; <code>remove(Object)</code> is O(n). Instead push updated entries and discard stale ones on poll (same trick as Dijkstra, Vol III)</td></tr>
-<tr><td><b>6</b></td><td><b>Do I need a heap?</b></td><td>Is there something cheaper?</td><td>Bounded values &rarr; bucket sort, O(n) (LC 347) &middot; one-shot selection &rarr; quickselect, O(n) &middot; need the window's max &rarr; monotonic deque, O(n) (Vol VII)</td></tr>
+<tr><td><b>5</b></td><td><b>Lazy deletion</b></td><td>Can I remove from the middle?</td><td>No &mdash; <code>remove(Object)</code> is O(n). Instead push updated entries and discard stale ones on poll (same trick as Dijkstra, Vol X)</td></tr>
+<tr><td><b>6</b></td><td><b>Do I need a heap?</b></td><td>Is there something cheaper?</td><td>Bounded values &rarr; bucket sort, O(n) (LC 347) &middot; one-shot selection &rarr; quickselect, O(n) &middot; need the window's max &rarr; monotonic deque, O(n) (Vol III)</td></tr>
 </table>
 
 <div class="box trap">
@@ -122,7 +122,7 @@ ListNode dummy = <span class="k">new</span> ListNode(<span class="s">0</span>), 
 <div class="box key">
   <div class="lbl">Knob 6 &mdash; when to talk yourself out of the heap</div>
 <pre class="tight" style="border-left-color:var(--accent);background:#fff;margin-bottom:0">"k-th largest, one query, array in memory"     &rarr; quickselect O(n) beats the heap
-"top k frequent, values bounded by n"          &rarr; bucket sort O(n) beats both (Vol V)
+"top k frequent, values bounded by n"          &rarr; bucket sort O(n) beats both (Vol I)
 "max of every sliding window"                  &rarr; monotonic deque O(n); a heap can't evict
 "k largest from a stream / huge file"          &rarr; THE HEAP. O(k) space is the whole point
 "merge k sorted sources"                       &rarr; THE HEAP, or divide-and-conquer merge</pre>
@@ -164,7 +164,7 @@ ListNode dummy = <span class="k">new</span> ListNode(<span class="s">0</span>), 
   <div class="head"><span class="t"><span class="bdg s">#6 &middot; T1</span><span class="lc">LC 347 / 692</span> &middot; Top K Frequent Elements &middot; Top K Frequent Words</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google, Uber</span></div>
   <div class="body">
 <pre><span class="c">// 347: count, then EITHER a size-k min-heap on frequency O(n log k),</span>
-<span class="c">//      OR bucket sort by frequency O(n) -- see Vol V &sect;3.3 for the full ladder.</span>
+<span class="c">//      OR bucket sort by frequency O(n) -- see Vol I &sect;3.3 for the full ladder.</span>
 
 <span class="c">// 692 adds a TIE-BREAK: equal frequency -&gt; lexicographically smaller first.</span>
 <span class="c">// In a size-k MIN-heap the comparator must be INVERTED for the tie-break too,</span>
@@ -212,7 +212,7 @@ PriorityQueue&lt;String&gt; pq = <span class="k">new</span> PriorityQueue&lt;&gt
   <div class="body">
     <div class="knobs"><b>k-way merge</b> &mdash; template in &sect;1 &nbsp;|&nbsp; the alternative is divide-and-conquer pairwise merging</div>
     <p class="g"><b>Two accepted answers, know both:</b> the heap (O(N log k) time, O(k) space) and <b>divide and conquer</b> &mdash; merge lists pairwise, halving the list count each round, also O(N log k) but O(1) extra space and often faster in practice because it avoids heap overhead. <b>The wrong answer</b> is merging one at a time into an accumulator: that's O(N&middot;k).</p>
-    <p class="g" style="margin-bottom:0"><b>Gotcha:</b> skip <code>null</code> heads when seeding, or <code>PriorityQueue</code> throws on a null comparison. <b>Sibling:</b> LC 21 (merge two lists) is the base case &mdash; Vol XII.</p>
+    <p class="g" style="margin-bottom:0"><b>Gotcha:</b> skip <code>null</code> heads when seeding, or <code>PriorityQueue</code> throws on a null comparison. <b>Sibling:</b> LC 21 (merge two lists) is the base case &mdash; Vol VI.</p>
   </div>
 </div>
 
@@ -247,7 +247,7 @@ PriorityQueue&lt;String&gt; pq = <span class="k">new</span> PriorityQueue&lt;&gt
 <span class="c">//   frequent remaining characters and append both, so the same one is never</span>
 <span class="c">//   adjacent. Impossible iff maxFreq &gt; (n + 1) / 2 -- check that first.</span>
 
-<span class="c">// 253 Meeting Rooms II: min-heap of END times. See Vol XI for the full treatment.</span>
+<span class="c">// 253 Meeting Rooms II: min-heap of END times. See Vol XIII for the full treatment.</span>
 <span class="c">//   Sort by start; if the earliest-ending room is free by now, reuse it (poll),</span>
 <span class="c">//   otherwise open a new one. Answer = heap size at the end.</span></pre>
     <p class="g"><b>The shared idea:</b> a heap lets a greedy algorithm always act on the most urgent item without re-sorting. <b>Gotcha (767):</b> check the impossibility condition up front &mdash; the greedy loop will otherwise produce a silently invalid string.</p>
@@ -295,7 +295,7 @@ PriorityQueue&lt;String&gt; pq = <span class="k">new</span> PriorityQueue&lt;&gt
 <tr><td>Seeding a k-way merge with null heads</td><td>NPE inside the comparator (LC 23)</td></tr>
 <tr><td>Missing <code>Math.max(tasks.length, slots)</code></td><td>LC 621 under-reports when there is no idle time</td></tr>
 <tr><td>Taking <code>sqrt</code> for distances</td><td>Unnecessary floating point. Compare squared distances</td></tr>
-<tr><td>Reaching for a heap on a sliding window max</td><td>A heap can't evict from the middle. Monotonic deque (Vol VII)</td></tr>
+<tr><td>Reaching for a heap on a sliding window max</td><td>A heap can't evict from the middle. Monotonic deque (Vol III)</td></tr>
 </table>
 
 <div class="box key">
@@ -331,7 +331,7 @@ PriorityQueue&lt;String&gt; pq = <span class="k">new</span> PriorityQueue&lt;&gt
   </ul>
 </div>
 
-<p class="foot">DSA Pattern Playbook Vol. X &middot; Heap / Priority Queue &middot; LC 23, 215, 253, 295, 347, 373, 480, 621, 692, 703, 767, 973, 1046</p>
+<p class="foot">DSA Pattern Playbook Vol. VIII &middot; Heap / Priority Queue &middot; LC 23, 215, 253, 295, 347, 373, 480, 621, 692, 703, 767, 973, 1046</p>
 </section>
 
 </body>

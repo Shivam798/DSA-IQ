@@ -9,7 +9,7 @@
 
 <!-- ============================ COVER ============================ -->
 <section class="cover">
-  <div class="kicker">DSA Pattern Playbook &middot; Volume III</div>
+  <div class="kicker">DSA Pattern Playbook &middot; Volume X</div>
   <h1>Graphs</h1>
   <div class="rule"></div>
   <div class="sub">Almost every graph question is one of five skeletons. The interview is won in the thirty seconds where you pick the right one and say why.</div>
@@ -174,7 +174,7 @@ Cheapest way to connect everything?              &rarr; MST (Prim / Kruskal)</pr
 <table>
 <tr><th style="width:5%">#</th><th style="width:19%">Knob</th><th style="width:30%">Question it answers</th><th style="width:46%">What it controls</th></tr>
 <tr><td><b>1</b></td><td><b>Representation</b></td><td>What is a node, what is an edge?</td><td>Grid &rarr; neighbours are 4 (or 8) offsets &middot; edge list &rarr; build an adjacency list first &middot; implicit graph (words, states) &rarr; generate neighbours on the fly</td></tr>
-<tr><td><b>2</b></td><td><b>Visited</b></td><td>When do I mark, and can it be unmarked?</td><td>BFS &rarr; <b>mark on enqueue</b> &middot; DFS reachability &rarr; mark and never unmark &middot; <b>backtracking</b> (all paths) &rarr; unmark on the way out (Vol I)</td></tr>
+<tr><td><b>2</b></td><td><b>Visited</b></td><td>When do I mark, and can it be unmarked?</td><td>BFS &rarr; <b>mark on enqueue</b> &middot; DFS reachability &rarr; mark and never unmark &middot; <b>backtracking</b> (all paths) &rarr; unmark on the way out (Vol IX)</td></tr>
 <tr><td><b>3</b></td><td><b>The output</b></td><td>Reach, count, order, or distance?</td><td>reachability &rarr; DFS &middot; count components &rarr; DFS loop or DSU &middot; ordering &rarr; topo &middot; distance &rarr; BFS/Dijkstra</td></tr>
 <tr><td><b>4</b></td><td><b>Weights</b></td><td>Do edges cost different amounts?</td><td>none &rarr; BFS &middot; non-negative &rarr; Dijkstra &middot; negative or hop-limited &rarr; Bellman-Ford &middot; only 0/1 &rarr; 0-1 BFS with a deque</td></tr>
 <tr><td><b>5</b></td><td><b>Direction</b></td><td>Search from the source, or from the goal?</td><td>&ldquo;which cells can escape to the border&rdquo; is far easier reversed &mdash; start <em>at</em> the border and walk inwards (LC 417, 130)</td></tr>
@@ -533,7 +533,7 @@ LinkedList&lt;String&gt; route = <span class="k">new</span> LinkedList&lt;&gt;()
 <tr><td>&ldquo;connect everything as cheaply as possible&rdquo;</td><td>MST: Prim (dense) / Kruskal (sparse)</td><td>Minimum spanning tree</td></tr>
 <tr><td>&ldquo;minimise the largest value on the path&rdquo;</td><td>Dijkstra with <code>max</code>, or binary search + DFS</td><td>Minimax path cost is still monotonic</td></tr>
 <tr><td>&ldquo;use every edge exactly once&rdquo;</td><td>Hierholzer</td><td>Eulerian path, not shortest path</td></tr>
-<tr><td>&ldquo;list every path&rdquo;</td><td>Backtracking (Vol I)</td><td>Enumeration &mdash; unmark on the way out</td></tr>
+<tr><td>&ldquo;list every path&rdquo;</td><td>Backtracking (Vol IX)</td><td>Enumeration &mdash; unmark on the way out</td></tr>
 </table>
 
 <h3>Complexity</h3>
@@ -600,7 +600,7 @@ LinkedList&lt;String&gt; route = <span class="k">new</span> LinkedList&lt;&gt;()
   </ul>
 </div>
 
-<p class="foot">DSA Pattern Playbook Vol. III &middot; Graphs &middot; LC 127, 130, 133, 200, 207, 210, 261, 269, 286, 323, 332, 399, 417, 542, 547, 684, 695, 721, 733, 743, 778, 787, 994, 1091, 1584, 1631</p>
+<p class="foot">DSA Pattern Playbook Vol. X &middot; Graphs &middot; LC 127, 130, 133, 200, 207, 210, 261, 269, 286, 323, 332, 399, 417, 542, 547, 684, 695, 721, 733, 743, 778, 787, 994, 1091, 1584, 1631</p>
 </section>
 
 </body>

@@ -10,13 +10,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CSV = os.path.join(HERE, os.pardir, 'DSA-Sheet.csv')
 OUT = os.path.join(HERE, 'sheet.html')
 
-# pattern -> the playbook volume that covers it
+# volume -> its title; volumes are numbered in DSA-Sheet.csv pattern order
 VOL_TITLE = {
-    'Vol I': 'Backtracking', 'Vol II': 'Dynamic Programming', 'Vol III': 'Graphs',
-    'Vol IV': 'Trees & Tries', 'Vol V': 'Arrays & Hashing', 'Vol VI': 'Two Pointers',
-    'Vol VII': 'Sliding Window', 'Vol VIII': 'Binary Search', 'Vol IX': 'Stack',
-    'Vol X': 'Heap', 'Vol XI': 'Intervals', 'Vol XII': 'Linked List',
-    'Vol XIII': 'Greedy', 'Vol XIV': 'Bit Manipulation', 'Vol XV': 'Math & Geometry',
+    'Vol I': 'Arrays & Hashing', 'Vol II': 'Two Pointers', 'Vol III': 'Sliding Window',
+    'Vol IV': 'Stack', 'Vol V': 'Binary Search', 'Vol VI': 'Linked List',
+    'Vol VII': 'Trees & Tries', 'Vol VIII': 'Heap', 'Vol IX': 'Backtracking',
+    'Vol X': 'Graphs', 'Vol XI': 'Dynamic Programming', 'Vol XII': 'Greedy',
+    'Vol XIII': 'Intervals', 'Vol XIV': 'Math & Geometry', 'Vol XV': 'Bit Manipulation',
 }
 
 def e(s):

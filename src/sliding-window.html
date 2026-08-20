@@ -9,7 +9,7 @@
 
 <!-- ============================ COVER ============================ -->
 <section class="cover">
-  <div class="kicker">DSA Pattern Playbook &middot; Volume VII</div>
+  <div class="kicker">DSA Pattern Playbook &middot; Volume III</div>
   <h1>Sliding Window</h1>
   <div class="rule"></div>
   <div class="sub">One loop. Expand on the right, shrink on the left, record somewhere. Where you put the record line is the entire difference between the easy and the hard problems.</div>
@@ -21,7 +21,7 @@
     <div class="row"><div class="n">04</div><div class="t">Reference</div><div class="d">Complexity, top bugs, a narration script, a practice ladder.</div></div>
   </div>
 
-  <div class="meta">Java &nbsp;&middot;&nbsp; Requires non-negative / monotone quantities. If the array has negatives, you want prefix sums &mdash; Vol V.</div>
+  <div class="meta">Java &nbsp;&middot;&nbsp; Requires non-negative / monotone quantities. If the array has negatives, you want prefix sums &mdash; Vol I.</div>
 </section>
 
 <!-- ============================ 1. TEMPLATE ============================ -->
@@ -92,7 +92,7 @@
 }</pre>
 <div class="box win">
   <div class="lbl">Why the deque works</div>
-  <p style="margin-bottom:0">If <code>a[j] &le; a[r]</code> and <code>j &lt; r</code>, then <code>a[j]</code> can <b>never</b> be the maximum of any future window &mdash; any window containing <code>j</code> also contains <code>r</code>, which is at least as large and survives longer. So it is safe to discard it forever. Each index is pushed and popped at most once &rarr; O(n) total. <b>This is the same &ldquo;provably useless, discard it&rdquo; argument as Vol VI</b>, applied to a queue.</p>
+  <p style="margin-bottom:0">If <code>a[j] &le; a[r]</code> and <code>j &lt; r</code>, then <code>a[j]</code> can <b>never</b> be the maximum of any future window &mdash; any window containing <code>j</code> also contains <code>r</code>, which is at least as large and survives longer. So it is safe to discard it forever. Each index is pushed and popped at most once &rarr; O(n) total. <b>This is the same &ldquo;provably useless, discard it&rdquo; argument as Vol II</b>, applied to a queue.</p>
 </div>
 </section>
 
@@ -112,7 +112,7 @@
 
 <div class="box trap">
   <div class="lbl">When a sliding window is the wrong tool</div>
-  <p style="margin-bottom:0">A window only works when <b>growing it moves the tracked quantity monotonically</b>, so shrinking is guaranteed to help. That holds for non-negative sums, character counts and distinct counts. It <b>fails</b> the moment the array can contain <b>negative numbers</b> &mdash; adding an element may <em>decrease</em> the sum, so an invalid window can become valid by growing, and shrinking is unsound. That's why LC 209 (positives, window) and LC 560 (negatives allowed, prefix sums &mdash; Vol V) look identical but need different tools. <b>Always check the sign constraint before reaching for a window.</b></p>
+  <p style="margin-bottom:0">A window only works when <b>growing it moves the tracked quantity monotonically</b>, so shrinking is guaranteed to help. That holds for non-negative sums, character counts and distinct counts. It <b>fails</b> the moment the array can contain <b>negative numbers</b> &mdash; adding an element may <em>decrease</em> the sum, so an invalid window can become valid by growing, and shrinking is unsound. That's why LC 209 (positives, window) and LC 560 (negatives allowed, prefix sums &mdash; Vol I) look identical but need different tools. <b>Always check the sign constraint before reaching for a window.</b></p>
 </div>
 
 <h3>Knob 3 &mdash; the <code>have</code>/<code>need</code> counter</h3>
@@ -211,7 +211,7 @@
     }
     <span class="k">return</span> best == Integer.MAX_VALUE ? <span class="s">0</span> : best;
 }</pre>
-    <p class="g"><b>Gotcha:</b> return 0, not <code>MAX_VALUE</code>, when nothing qualifies. <b>Why positives matter:</b> with negatives, shrinking might make the sum grow, so the greedy shrink is unsound &mdash; that case needs prefix sums (Vol V &sect;3.2). State the constraint you're relying on. <b>Follow-up:</b> the O(n log n) prefix-sum + binary-search solution; know that it exists.</p>
+    <p class="g"><b>Gotcha:</b> return 0, not <code>MAX_VALUE</code>, when nothing qualifies. <b>Why positives matter:</b> with negatives, shrinking might make the sum grow, so the greedy shrink is unsound &mdash; that case needs prefix sums (Vol I &sect;3.2). State the constraint you're relying on. <b>Follow-up:</b> the O(n log n) prefix-sum + binary-search solution; know that it exists.</p>
   </div>
 </div>
 
@@ -323,7 +323,7 @@
 <tr><td>Shrink condition not inverted for shortest</td><td>Longest shrinks while <em>invalid</em>; shortest while <em>valid</em></td></tr>
 <tr><td><code>l</code> moving backwards (LC 3)</td><td>Missing <code>Math.max(l, last[c] + 1)</code>; breaks on <code>"abba"</code></td></tr>
 <tr><td>Not removing zero-count keys from the map</td><td><code>size()</code> overstates distinct count; window never shrinks (LC 340)</td></tr>
-<tr><td>Sliding window on an array with negatives</td><td>Unsound. Use prefix sums (Vol V)</td></tr>
+<tr><td>Sliding window on an array with negatives</td><td>Unsound. Use prefix sums (Vol I)</td></tr>
 <tr><td>Returning <code>MAX_VALUE</code> instead of 0 / <code>""</code></td><td>LC 209 and LC 76 when no window qualifies</td></tr>
 <tr><td>Substringing inside the loop (LC 76)</td><td>O(n&sup2;). Store the start index, slice once at the end</td></tr>
 <tr><td>Storing values not indices in the deque</td><td>Can't tell when the front leaves the window (LC 239)</td></tr>
@@ -350,8 +350,8 @@
 <tr><td><b>2</b></td><td>209 &rarr; 76</td><td>Shortest-window shape; the have/need counter</td></tr>
 <tr><td><b>3</b></td><td>424</td><td>The <code>maxFreq</code> subtlety, until you can defend it</td></tr>
 <tr><td><b>4</b></td><td>567 &rarr; 438</td><td>Fixed windows and the matches counter</td></tr>
-<tr><td><b>5</b></td><td>239 &rarr; 42 (Vol VI)</td><td>Monotonic structures and amortised analysis</td></tr>
-<tr><td><b>6</b></td><td>560 (Vol V) vs 209</td><td>Knowing when a window is <em>not</em> the right tool</td></tr>
+<tr><td><b>5</b></td><td>239 &rarr; 42 (Vol II)</td><td>Monotonic structures and amortised analysis</td></tr>
+<tr><td><b>6</b></td><td>560 (Vol I) vs 209</td><td>Knowing when a window is <em>not</em> the right tool</td></tr>
 </table>
 
 <div class="box win">
@@ -365,7 +365,7 @@
   </ul>
 </div>
 
-<p class="foot">DSA Pattern Playbook Vol. VII &middot; Sliding Window &middot; LC 3, 76, 159, 209, 239, 340, 424, 438, 567, 1004</p>
+<p class="foot">DSA Pattern Playbook Vol. III &middot; Sliding Window &middot; LC 3, 76, 159, 209, 239, 340, 424, 438, 567, 1004</p>
 </section>
 
 </body>

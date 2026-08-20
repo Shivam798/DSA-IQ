@@ -9,7 +9,7 @@
 
 <!-- ============================ COVER ============================ -->
 <section class="cover">
-  <div class="kicker">DSA Pattern Playbook &middot; Volume II</div>
+  <div class="kicker">DSA Pattern Playbook &middot; Volume XI</div>
   <h1>Dynamic&nbsp;Programming</h1>
   <div class="rule"></div>
   <div class="sub">Never start with a table. Start with recursion, add one line to memoise, then flip it &mdash; in that order, every time.</div>
@@ -191,7 +191,7 @@
 
 <div class="box key">
   <div class="lbl">Triage: is it even DP?</div>
-<pre class="tight" style="border-left-color:var(--accent);background:#fff;margin-bottom:0">"list / return all the ..."        &rarr; BACKTRACKING, not DP (output is exponential; see Vol. I)
+<pre class="tight" style="border-left-color:var(--accent);background:#fff;margin-bottom:0">"list / return all the ..."        &rarr; BACKTRACKING, not DP (output is exponential; see Vol. IX)
 "how many ways / min / max / can I" &rarr; candidate for DP
     ...and a locally-best choice is provably globally best?   &rarr; GREEDY (cheaper, prove it)
     ...and subproblems repeat?                                &rarr; DP
@@ -552,7 +552,7 @@ dp[n] = <span class="k">true</span>;
     <span class="k">for</span> (<span class="k">int</span> j = i + <span class="s">1</span>; j &lt;= n; j++)
         <span class="k">if</span> (dp[j] &amp;&amp; dict.contains(s.substring(i, j))) { dp[i] = <span class="k">true</span>; <span class="k">break</span>; }
 <span class="k">return</span> dp[<span class="s">0</span>];</pre>
-    <p class="g"><b>Gotcha:</b> the dictionary <b>must</b> be a <code>HashSet</code> &mdash; <code>List.contains</code> makes it O(n&sup2;&middot;m). <b>Follow-up:</b> LC 140 <em>Word Break II</em> asks for every sentence, which flips it to backtracking + memo (Vol I: &ldquo;list them all&rdquo; means enumeration, and the memo then caches <em>lists</em> of results).</p>
+    <p class="g"><b>Gotcha:</b> the dictionary <b>must</b> be a <code>HashSet</code> &mdash; <code>List.contains</code> makes it O(n&sup2;&middot;m). <b>Follow-up:</b> LC 140 <em>Word Break II</em> asks for every sentence, which flips it to backtracking + memo (Vol IX: &ldquo;list them all&rdquo; means enumeration, and the memo then caches <em>lists</em> of results).</p>
   </div>
 </div>
 
@@ -694,7 +694,7 @@ Arrays.fill(dp, <span class="s">1</span>);                              <span cl
     <div class="rung two"><span class="n">2</span> Bottom-up &mdash; anchored at the BOTTOM-RIGHT <span class="cx">O(mn) &middot; O(mn), rollable to O(n)</span></div>
 <pre><span class="c">// dp[r][c] = g[r][c]=='1' ? 1 + min(dp[r-1][c], dp[r][c-1], dp[r-1][c-1]) : 0</span>
 <span class="c">// The +1 padding row/column removes every boundary check. answer = max(dp)^2.</span></pre>
-    <p class="g"><b>Note the anchor flips between rungs</b> &mdash; top-left going down-right in rung 1, bottom-right reading up-left in rung 2. Both are valid; just don't mix them mid-solution. <b>The insight either way:</b> the state must be &ldquo;square <em>anchored at</em> this cell&rdquo;. Without an anchor there is no recurrence &mdash; the same trick as LIS's &ldquo;ending at i&rdquo; and Kadane's. <b>Follow-up:</b> LC 85 <em>Maximal Rectangle</em> &mdash; a histogram per row plus a monotonic stack (Vol IX).</p>
+    <p class="g"><b>Note the anchor flips between rungs</b> &mdash; top-left going down-right in rung 1, bottom-right reading up-left in rung 2. Both are valid; just don't mix them mid-solution. <b>The insight either way:</b> the state must be &ldquo;square <em>anchored at</em> this cell&rdquo;. Without an anchor there is no recurrence &mdash; the same trick as LIS's &ldquo;ending at i&rdquo; and Kadane's. <b>Follow-up:</b> LC 85 <em>Maximal Rectangle</em> &mdash; a histogram per row plus a monotonic stack (Vol IV).</p>
   </div>
 </div>
 
@@ -1016,7 +1016,7 @@ Arrays.fill(dp, <span class="s">1</span>);                              <span cl
   </ul>
 </div>
 
-<p class="foot">DSA Pattern Playbook Vol. II &middot; Dynamic Programming &middot; LC 5, 10, 53, 62, 63, 64, 70, 72, 91, 96, 97, 115, 121, 122, 132, 139, 152, 188, 198, 213, 221, 279, 300, 309, 312, 322, 329, 377, 416, 494, 516, 518, 647, 714, 746, 918, 983, 1137, 1143, 1235</p>
+<p class="foot">DSA Pattern Playbook Vol. XI &middot; Dynamic Programming &middot; LC 5, 10, 53, 62, 63, 64, 70, 72, 91, 96, 97, 115, 121, 122, 132, 139, 152, 188, 198, 213, 221, 279, 300, 309, 312, 322, 329, 377, 416, 494, 516, 518, 647, 714, 746, 918, 983, 1137, 1143, 1235</p>
 </section>
 
 </body>

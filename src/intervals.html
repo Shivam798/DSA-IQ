@@ -9,7 +9,7 @@
 
 <!-- ============================ COVER ============================ -->
 <section class="cover">
-  <div class="kicker">DSA Pattern Playbook &middot; Volume XI</div>
+  <div class="kicker">DSA Pattern Playbook &middot; Volume XIII</div>
   <h1>Intervals</h1>
   <div class="rule"></div>
   <div class="sub">Every interval problem starts with a sort. Whether you sort by start or by end decides the entire solution &mdash; and it is the only real decision you make.</div>
@@ -217,7 +217,7 @@ Arrays.sort(pts, (a, b) -&gt; Integer.compare(a[<span class="s">1</span>], b[<sp
     <span class="k">if</span> (lo &lt;= hi) out.add(<span class="k">new</span> <span class="k">int</span>[]{lo, hi});      <span class="c">// non-empty -&gt; record</span>
     <span class="hl"><span class="k">if</span> (A[i][<span class="s">1</span>] &lt; B[j][<span class="s">1</span>]) i++; <span class="k">else</span> j++;</span>       <span class="c">// retire the one ending first</span>
 }</pre>
-    <p class="g"><b>The two ideas:</b> the intersection of <code>[a1,a2]</code> and <code>[b1,b2]</code> is <code>[max(a1,b1), min(a2,b2)]</code>, empty when <code>lo &gt; hi</code>. And you advance whichever interval <em>ends</em> first, because it cannot intersect anything later in the other list. <b>Same discard argument as Vol VI</b> &mdash; that connection is worth stating.</p>
+    <p class="g"><b>The two ideas:</b> the intersection of <code>[a1,a2]</code> and <code>[b1,b2]</code> is <code>[max(a1,b1), min(a2,b2)]</code>, empty when <code>lo &gt; hi</code>. And you advance whichever interval <em>ends</em> first, because it cannot intersect anything later in the other list. <b>Same discard argument as Vol II</b> &mdash; that connection is worth stating.</p>
   </div>
 </div>
 
@@ -242,7 +242,7 @@ PriorityQueue&lt;<span class="k">int</span>[]&gt; pq =                          
     <span class="k">while</span> (!pq.isEmpty() &amp;&amp; pq.peek()[<span class="s">1</span>] &lt; q) pq.poll();        <span class="c">// already ended</span>
     res[qi] = pq.isEmpty() ? -<span class="s">1</span> : pq.peek()[<span class="s">0</span>];
 }</pre>
-    <p class="g"><b>Three things make this work:</b> (1) sorting the queries lets one forward sweep serve them all &mdash; but you must <b>remember the original indices</b> to place the answers; (2) the heap is keyed by <em>size</em> so the top is the answer, and stale entries are discarded lazily by end time (Vol X knob 5); (3) size is <code>end - start + 1</code> for inclusive intervals &mdash; the classic off-by-one here. <b>Say &ldquo;offline processing&rdquo;</b>: sorting the queries is legal because you can answer them in any order.</p>
+    <p class="g"><b>Three things make this work:</b> (1) sorting the queries lets one forward sweep serve them all &mdash; but you must <b>remember the original indices</b> to place the answers; (2) the heap is keyed by <em>size</em> so the top is the answer, and stale entries are discarded lazily by end time (Vol VIII knob 5); (3) size is <code>end - start + 1</code> for inclusive intervals &mdash; the classic off-by-one here. <b>Say &ldquo;offline processing&rdquo;</b>: sorting the queries is legal because you can answer them in any order.</p>
   </div>
 </div>
 </section>
@@ -321,7 +321,7 @@ PriorityQueue&lt;<span class="k">int</span>[]&gt; pq =                          
   </ul>
 </div>
 
-<p class="foot">DSA Pattern Playbook Vol. XI &middot; Intervals &middot; LC 56, 57, 252, 253, 435, 452, 729, 986, 1229, 1288, 1851</p>
+<p class="foot">DSA Pattern Playbook Vol. XIII &middot; Intervals &middot; LC 56, 57, 252, 253, 435, 452, 729, 986, 1229, 1288, 1851</p>
 </section>
 
 </body>

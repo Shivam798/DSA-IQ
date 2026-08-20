@@ -9,7 +9,7 @@
 
 <!-- ============================ COVER ============================ -->
 <section class="cover">
-  <div class="kicker">DSA Pattern Playbook &middot; Volume XIV</div>
+  <div class="kicker">DSA Pattern Playbook &middot; Volume XV</div>
   <h1>Bit Manipulation</h1>
   <div class="rule"></div>
   <div class="sub">Six primitives and three properties of XOR. Learn them once and this entire category becomes one-liners.</div>
@@ -71,7 +71,7 @@ mask &amp; ~(<span class="s">1</span> &lt;&lt; i)     <span class="c">// remove 
 mask &amp; (<span class="s">1</span> &lt;&lt; i)      <span class="c">// contains element i?</span>
 Integer.bitCount(mask) <span class="c">// set size</span>
 mask == (<span class="s">1</span> &lt;&lt; n) - <span class="s">1</span>   <span class="c">// is it the full set?</span></pre>
-<p style="font-size:8.8pt"><b>This is what powers bitmask DP</b> (travelling salesman, LC 698 memoisation, LC 1125) and the iterative subsets solution in Vol I. When you see <code>n &le; 20</code>, think &ldquo;the state is a mask&rdquo;.</p>
+<p style="font-size:8.8pt"><b>This is what powers bitmask DP</b> (travelling salesman, LC 698 memoisation, LC 1125) and the iterative subsets solution in Vol IX. When you see <code>n &le; 20</code>, think &ldquo;the state is a mask&rdquo;.</p>
 
 <div class="box warn">
   <div class="lbl">Java signedness &mdash; the trap in every one of these problems</div>
@@ -233,7 +233,7 @@ mask == (<span class="s">1</span> &lt;&lt; n) - <span class="s">1</span>   <span
     <span class="k">return</span> left &lt;&lt; shift;
 }
 
-<span class="c">// 78 Subsets, iteratively (Vol I offers the backtracking version):</span>
+<span class="c">// 78 Subsets, iteratively (Vol IX offers the backtracking version):</span>
 <span class="k">for</span> (<span class="k">int</span> mask = <span class="s">0</span>; mask &lt; (<span class="s">1</span> &lt;&lt; n); mask++) {
     List&lt;Integer&gt; sub = <span class="k">new</span> ArrayList&lt;&gt;();
     <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; n; i++) <span class="k">if</span> ((mask &gt;&gt; i &amp; <span class="s">1</span>) == <span class="s">1</span>) sub.add(nums[i]);
@@ -311,7 +311,7 @@ mask == (<span class="s">1</span> &lt;&lt; n) - <span class="s">1</span>   <span
 <tr><td><b>3</b></td><td>338 &rarr; 190</td><td>DP over bits; fixed-width loops and <code>&gt;&gt;&gt;</code></td></tr>
 <tr><td><b>4</b></td><td>137 &rarr; 260</td><td>Where XOR fails; <code>n &amp; -n</code> as a partitioner</td></tr>
 <tr><td><b>5</b></td><td>371 &rarr; 201</td><td>Arithmetic from logic; common-prefix reasoning</td></tr>
-<tr><td><b>6</b></td><td>78 &rarr; 698 (Vol I)</td><td>Bitmasks as sets; bitmask DP state</td></tr>
+<tr><td><b>6</b></td><td>78 &rarr; 698 (Vol IX)</td><td>Bitmasks as sets; bitmask DP state</td></tr>
 </table>
 
 <div class="box win">
@@ -325,7 +325,7 @@ mask == (<span class="s">1</span> &lt;&lt; n) - <span class="s">1</span>   <span
   </ul>
 </div>
 
-<p class="foot">DSA Pattern Playbook Vol. XIV &middot; Bit Manipulation &middot; LC 78, 136, 137, 190, 191, 201, 231, 260, 268, 338, 371, 389, 461</p>
+<p class="foot">DSA Pattern Playbook Vol. XV &middot; Bit Manipulation &middot; LC 78, 136, 137, 190, 191, 201, 231, 260, 268, 338, 371, 389, 461</p>
 </section>
 
 </body>

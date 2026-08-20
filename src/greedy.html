@@ -9,7 +9,7 @@
 
 <!-- ============================ COVER ============================ -->
 <section class="cover">
-  <div class="kicker">DSA Pattern Playbook &middot; Volume XIII</div>
+  <div class="kicker">DSA Pattern Playbook &middot; Volume XII</div>
   <h1>Greedy</h1>
   <div class="rule"></div>
   <div class="sub">Greedy code is always short. The interview is never about the code &mdash; it is about whether you can say why taking the locally best option can't cost you the global optimum.</div>
@@ -80,7 +80,7 @@
 <pre class="tight" style="background:#fff;border-left-color:#a32020"><b>Coin Change</b>, coins = [1, 3, 4], amount = 6
   greedy (take the biggest first): 4 + 1 + 1  =  3 coins
   optimal:                         3 + 3      =  2 coins   &lt;- greedy loses
-  &rarr; arbitrary coin systems need DP (Vol II). Greedy IS correct for the
+  &rarr; arbitrary coin systems need DP (Vol XI). Greedy IS correct for the
     canonical systems used by real currencies, but you cannot assume that.</pre>
   <p style="margin-bottom:0"><b>The safe move in an interview:</b> propose the greedy, state the exchange argument, and if you cannot construct one, say &ldquo;I can't prove this greedy is safe, so I'd use DP &mdash; here's the recurrence.&rdquo; <b>That is a stronger answer than an unproven greedy that happens to pass.</b></p>
 </div>
@@ -92,12 +92,12 @@
 
 <table>
 <tr><th style="width:5%">#</th><th style="width:19%">Knob</th><th style="width:29%">Question it answers</th><th style="width:47%">What it controls</th></tr>
-<tr><td><b>1</b></td><td><b>Greedy or DP?</b></td><td>Can I prove the local choice is safe?</td><td>Yes &rarr; greedy, O(n) or O(n log n). No &rarr; DP (Vol II). <b>Decide this first;</b> everything else follows</td></tr>
+<tr><td><b>1</b></td><td><b>Greedy or DP?</b></td><td>Can I prove the local choice is safe?</td><td>Yes &rarr; greedy, O(n) or O(n log n). No &rarr; DP (Vol XI). <b>Decide this first;</b> everything else follows</td></tr>
 <tr><td><b>2</b></td><td><b>Sort key</b></td><td>What order makes the choice obvious?</td><td>By end &rarr; scheduling &middot; by start &rarr; merging &middot; by frequency &rarr; rearranging &middot; by height then count &rarr; LC 406. The key <em>is</em> the algorithm</td></tr>
 <tr><td><b>3</b></td><td><b>The local rule</b></td><td>What do I take at each step?</td><td>Furthest reach &middot; earliest finish &middot; largest remaining &middot; reset on a bad balance</td></tr>
 <tr><td><b>4</b></td><td><b>Carried state</b></td><td>What must I remember?</td><td>Usually one or two ints &mdash; <code>furthest</code>, <code>lastEnd</code>, <code>tank</code>. If you need a table, it was DP</td></tr>
 <tr><td><b>5</b></td><td><b>Direction</b></td><td>Forward or backward?</td><td>Some greedies are far easier from the right (LC 1005, 763 uses last-occurrence indices)</td></tr>
-<tr><td><b>6</b></td><td><b>Feasibility inside a search</b></td><td>Is greedy a <em>subroutine</em>?</td><td>Binary search on the answer (Vol VIII) uses a greedy feasibility check &mdash; LC 410, 1011. Greedy is often the inner loop, not the whole answer</td></tr>
+<tr><td><b>6</b></td><td><b>Feasibility inside a search</b></td><td>Is greedy a <em>subroutine</em>?</td><td>Binary search on the answer (Vol V) uses a greedy feasibility check &mdash; LC 410, 1011. Greedy is often the inner loop, not the whole answer</td></tr>
 </table>
 
 <div class="box key">
@@ -107,8 +107,8 @@
 <tr><td>Local choice provably never blocks the optimum</td><td>Greedy</td><td>Exchange or staying-ahead argument exists</td></tr>
 <tr><td>A worse choice now can pay off later</td><td>DP</td><td>You must keep both options alive</td></tr>
 <tr><td>&ldquo;How many ways&rdquo;</td><td>DP</td><td>Greedy produces one solution, not a count</td></tr>
-<tr><td>&ldquo;List all&rdquo;</td><td>Backtracking</td><td>Vol I &mdash; enumeration, not optimisation</td></tr>
-<tr><td>Minimise the maximum / maximise the minimum</td><td>Binary search + greedy check</td><td>Vol VIII knob: search the answer space</td></tr>
+<tr><td>&ldquo;List all&rdquo;</td><td>Backtracking</td><td>Vol IX &mdash; enumeration, not optimisation</td></tr>
+<tr><td>Minimise the maximum / maximise the minimum</td><td>Binary search + greedy check</td><td>Vol V knob: search the answer space</td></tr>
 </table>
 </div>
 </section>
@@ -269,9 +269,9 @@ people.sort((a, b) -&gt; a[<span class="s">0</span>] == b[<span class="s">0</spa
 <tr><td>LC 134 Gas Station</td><td>Greedy</td><td>Failure range can be skipped wholesale</td></tr>
 <tr><td>LC 121 Stock (one trade)</td><td>Greedy</td><td>Track the running minimum</td></tr>
 <tr><td>LC 122 Stock (unlimited)</td><td>Greedy</td><td>Every positive delta is independently collectable</td></tr>
-<tr><td>LC 309 / 188 Stock (cooldown / k trades)</td><td><b>DP</b></td><td>A constraint couples decisions across days &mdash; state machine (Vol II)</td></tr>
+<tr><td>LC 309 / 188 Stock (cooldown / k trades)</td><td><b>DP</b></td><td>A constraint couples decisions across days &mdash; state machine (Vol XI)</td></tr>
 <tr><td>LC 53 Maximum Subarray</td><td>Either</td><td>Kadane is a greedy that <em>is</em> the DP recurrence</td></tr>
-<tr><td>LC 410 Split Array</td><td>Both</td><td>Binary search the answer, with a greedy feasibility check (Vol VIII)</td></tr>
+<tr><td>LC 410 Split Array</td><td>Both</td><td>Binary search the answer, with a greedy feasibility check (Vol V)</td></tr>
 <tr><td>LC 300 LIS</td><td><b>DP</b></td><td>Taking the smallest next element can be locally right and globally wrong</td></tr>
 </table>
 
@@ -335,7 +335,7 @@ people.sort((a, b) -&gt; a[<span class="s">0</span>] == b[<span class="s">0</spa
   </ul>
 </div>
 
-<p class="foot">DSA Pattern Playbook Vol. XIII &middot; Greedy &middot; LC 45, 53, 55, 121, 122, 134, 406, 410, 435, 452, 621, 678, 763, 846, 1005, 1011, 1296</p>
+<p class="foot">DSA Pattern Playbook Vol. XII &middot; Greedy &middot; LC 45, 53, 55, 121, 122, 134, 406, 410, 435, 452, 621, 678, 763, 846, 1005, 1011, 1296</p>
 </section>
 
 </body>

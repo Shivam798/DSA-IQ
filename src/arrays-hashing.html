@@ -9,7 +9,7 @@
 
 <!-- ============================ COVER ============================ -->
 <section class="cover">
-  <div class="kicker">DSA Pattern Playbook &middot; Volume V</div>
+  <div class="kicker">DSA Pattern Playbook &middot; Volume I</div>
   <h1>Arrays &amp;&nbsp;Hashing</h1>
   <div class="rule"></div>
   <div class="sub">The whole pattern is one move: stop re-scanning the array and remember what you've already seen. The interview is in choosing the key.</div>
@@ -91,12 +91,12 @@
 }</pre>
 <div class="box warn">
   <div class="lbl">Why <code>count.put(0, 1)</code> is not optional</div>
-  <p style="margin-bottom:0">It represents the empty prefix, and it is what lets a subarray <em>starting at index 0</em> be counted. Without it, <code>[3], k=3</code> returns 0. This one line is the most common failure in the entire prefix-sum family &mdash; and the same seeding appears in LC 437 (Vol IV) and LC 525.</p>
+  <p style="margin-bottom:0">It represents the empty prefix, and it is what lets a subarray <em>starting at index 0</em> be counted. Without it, <code>[3], k=3</code> returns 0. This one line is the most common failure in the entire prefix-sum family &mdash; and the same seeding appears in LC 437 (Vol VII) and LC 525.</p>
 </div>
 
 <div class="box key">
   <div class="lbl">Prefix sums vs sliding window &mdash; know which you need</div>
-  <p style="margin-bottom:0"><b>Sliding window</b> (Vol VII) requires that shrinking the window helps &mdash; true when all values are non-negative. <b>Prefix sum + hash map</b> works with <b>negative numbers</b>, where a window cannot shrink monotonically. If the array can contain negatives and the question is about subarray sums, reach for the map, not the window.</p>
+  <p style="margin-bottom:0"><b>Sliding window</b> (Vol III) requires that shrinking the window helps &mdash; true when all values are non-negative. <b>Prefix sum + hash map</b> works with <b>negative numbers</b>, where a window cannot shrink monotonically. If the array can contain negatives and the question is about subarray sums, reach for the map, not the window.</p>
 </div>
 </section>
 
@@ -111,7 +111,7 @@
 <tr><td><b>3</b></td><td><b>Check then insert?</b></td><td>May an element pair with itself?</td><td>Check <em>before</em> inserting (Two Sum). Insert first only when self-pairing is legal</td></tr>
 <tr><td><b>4</b></td><td><b>Bounded values?</b></td><td>Is the alphabet small and known?</td><td>Yes &rarr; use <code>int[26]</code> / <code>int[128]</code> / buckets, not a HashMap &mdash; faster, and it enables bucket sort (LC 347)</td></tr>
 <tr><td><b>5</b></td><td><b>Range or point?</b></td><td>Is the question about a subarray?</td><td>Yes &rarr; prefix sums; with negatives, prefix + hash map rather than a window</td></tr>
-<tr><td><b>6</b></td><td><b>Is hashing right at all?</b></td><td>Could I exploit structure instead?</td><td>Sorted input &rarr; two pointers (Vol VI) &middot; need order stats &rarr; heap (Vol X) &middot; values in <code>1..n</code> &rarr; index-as-hash, O(1) space</td></tr>
+<tr><td><b>6</b></td><td><b>Is hashing right at all?</b></td><td>Could I exploit structure instead?</td><td>Sorted input &rarr; two pointers (Vol II) &middot; need order stats &rarr; heap (Vol VIII) &middot; values in <code>1..n</code> &rarr; index-as-hash, O(1) space</td></tr>
 </table>
 
 <div class="box win">
@@ -129,7 +129,7 @@ String key = <span class="k">new</span> String(chars);          <span class="c">
 <span class="k">for</span> (<span class="k">char</span> c : w.toCharArray()) cnt[c - <span class="s">'a'</span>]++;
 String key = Arrays.toString(cnt);         <span class="c">// or build "1#0#2#..." manually</span>
 </pre>
-<p style="font-size:8.8pt">Both are &ldquo;canonical form&rdquo; devices &mdash; exactly the same idea as the <code>start</code> index in backtracking (Vol I) and item-outer loops in DP (Vol II): <b>collapse everything equivalent onto one representative.</b> Offering both keys and comparing them is a strong answer.</p>
+<p style="font-size:8.8pt">Both are &ldquo;canonical form&rdquo; devices &mdash; exactly the same idea as the <code>start</code> index in backtracking (Vol IX) and item-outer loops in DP (Vol XI): <b>collapse everything equivalent onto one representative.</b> Offering both keys and comparing them is a strong answer.</p>
 </section>
 
 <!-- ============================ 3. QUESTIONS ============================ -->
@@ -240,7 +240,7 @@ String key = Arrays.toString(cnt);         <span class="c">// or build "1#0#2#..
 </div>
 <div class="step">
   <div class="sh"><span class="sn">RUNG 2</span> Min-heap of size k <span class="cx">O(n log k)</span></div>
-  <p style="font-size:8.6pt;margin-bottom:0">Keep the k largest by evicting the smallest. The standard answer &mdash; see Vol X.</p>
+  <p style="font-size:8.6pt;margin-bottom:0">Keep the k largest by evicting the smallest. The standard answer &mdash; see Vol VIII.</p>
 </div>
 <div class="step final">
   <div class="sh"><span class="sn">RUNG 3</span> Bucket sort by frequency <span class="cx">O(n) time</span></div>
@@ -320,7 +320,7 @@ List&lt;String&gt; decode(String s) {
 
 <span class="c">// 205 Isomorphic / 290 Word Pattern: TWO maps, one each way. A single map</span>
 <span class="c">//   accepts "ab" -&gt; "aa" because it never checks the mapping is injective.</span></pre>
-    <p class="g"><b>Why these four:</b> 380 is the standard &ldquo;design a data structure&rdquo; opener; 454 is the cleanest meet-in-the-middle; 205/290 catch the one-map bug that nearly everyone writes first. <b>Gotcha (36):</b> the box index formula <code>(r/3)*3 + c/3</code> is worth memorising &mdash; it reappears in LC 37 (Vol I).</p>
+    <p class="g"><b>Why these four:</b> 380 is the standard &ldquo;design a data structure&rdquo; opener; 454 is the cleanest meet-in-the-middle; 205/290 catch the one-map bug that nearly everyone writes first. <b>Gotcha (36):</b> the box index formula <code>(r/3)*3 + c/3</code> is worth memorising &mdash; it reappears in LC 37 (Vol IX).</p>
   </div>
 </div>
 </section>
@@ -391,7 +391,7 @@ List&lt;String&gt; decode(String s) {
   </ul>
 </div>
 
-<p class="foot">DSA Pattern Playbook Vol. V &middot; Arrays &amp; Hashing &middot; LC 1, 36, 41, 49, 53, 121, 128, 169, 205, 217, 219, 238, 242, 271, 290, 347, 380, 442, 448, 454, 523, 525, 560, 974</p>
+<p class="foot">DSA Pattern Playbook Vol. I &middot; Arrays &amp; Hashing &middot; LC 1, 36, 41, 49, 53, 121, 128, 169, 205, 217, 219, 238, 242, 271, 290, 347, 380, 442, 448, 454, 523, 525, 560, 974</p>
 </section>
 
 </body>

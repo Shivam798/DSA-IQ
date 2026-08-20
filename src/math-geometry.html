@@ -9,7 +9,7 @@
 
 <!-- ============================ COVER ============================ -->
 <section class="cover">
-  <div class="kicker">DSA Pattern Playbook &middot; Volume XV</div>
+  <div class="kicker">DSA Pattern Playbook &middot; Volume XIV</div>
   <h1>Math &amp;&nbsp;Geometry</h1>
   <div class="rule"></div>
   <div class="sub">No deep theory here &mdash; just index arithmetic you must get exactly right, and overflow you must see coming. These problems are graded on precision, not insight.</div>
@@ -124,7 +124,7 @@
   <ul style="margin-bottom:0">
     <li><b><code>Math.abs(Integer.MIN_VALUE)</code> is negative.</b> There is no positive counterpart in <code>int</code>. Widen to <code>long</code> first.</li>
     <li><b>Reversing an integer overflows</b> before you can test the result. Check <em>before</em> multiplying: <code>if (res &gt; Integer.MAX_VALUE / 10) return 0;</code></li>
-    <li><b><code>(lo + hi) / 2</code> overflows.</b> Always <code>lo + (hi - lo) / 2</code> (Vol VIII).</li>
+    <li><b><code>(lo + hi) / 2</code> overflows.</b> Always <code>lo + (hi - lo) / 2</code> (Vol V).</li>
     <li><b>Products of two <code>int</code>s are <code>int</code></b> in Java &mdash; <code>(long) a * b</code>, not <code>(long)(a * b)</code>, which truncates first.</li>
     <li><b>Sum of an int array</b> can exceed <code>int</code>. Accumulate in <code>long</code>.</li>
   </ul>
@@ -175,7 +175,7 @@
 <div class="prob">
   <div class="head"><span class="t"><span class="bdg s">#139 &middot; T3</span><span class="lc">LC 202</span> &middot; Happy Number</span><span class="tag">EASY &middot; Amazon, Google, Uber &middot; O(log n) space O(1)</span></div>
   <div class="body">
-    <div class="knobs"><b>digit-square sums form a linked list</b> &mdash; so it's Floyd's cycle detection (Vol XII)</div>
+    <div class="knobs"><b>digit-square sums form a linked list</b> &mdash; so it's Floyd's cycle detection (Vol VI)</div>
 <pre><span class="k">boolean</span> isHappy(<span class="k">int</span> n) {
     <span class="k">int</span> slow = n, fast = next(n);
     <span class="k">while</span> (fast != <span class="s">1</span> &amp;&amp; slow != fast) {
@@ -314,7 +314,7 @@
   </ul>
 </div>
 
-<p class="foot">DSA Pattern Playbook Vol. XV &middot; Math &amp; Geometry &middot; LC 7, 9, 43, 48, 50, 54, 59, 66, 73, 202, 289, 415</p>
+<p class="foot">DSA Pattern Playbook Vol. XIV &middot; Math &amp; Geometry &middot; LC 7, 9, 43, 48, 50, 54, 59, 66, 73, 202, 289, 415</p>
 </section>
 
 </body>

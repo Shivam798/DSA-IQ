@@ -9,7 +9,7 @@
 
 <!-- ============================ COVER ============================ -->
 <section class="cover">
-  <div class="kicker">DSA Pattern Playbook &middot; Volume VIII</div>
+  <div class="kicker">DSA Pattern Playbook &middot; Volume V</div>
   <h1>Binary Search</h1>
   <div class="rule"></div>
   <div class="sub">Stop thinking &ldquo;find the value in a sorted array&rdquo;. Start thinking &ldquo;find the boundary of a monotone predicate&rdquo; &mdash; and half of these problems stop being hard.</div>
@@ -101,7 +101,7 @@ p(i): a[i] &gt;= 5?
 </div>
 <div class="box win">
   <div class="lbl">How to spot &ldquo;search on the answer&rdquo;</div>
-  <p style="margin-bottom:0">The tell is <b>&ldquo;minimum X such that&hellip;&rdquo;</b> or <b>&ldquo;maximum X such that&hellip;&rdquo;</b> where X is a <em>number you choose</em>, not an array index, and the constraints are large (10&#8313;) but checking one guess is cheap. LC 875, 1011, 410, 1482, 1231 and 778 (Vol III) are all this. <b>Say &ldquo;I'll binary search the answer space and write a feasibility predicate&rdquo;</b> &mdash; naming the technique is worth as much as the code.</p>
+  <p style="margin-bottom:0">The tell is <b>&ldquo;minimum X such that&hellip;&rdquo;</b> or <b>&ldquo;maximum X such that&hellip;&rdquo;</b> where X is a <em>number you choose</em>, not an array index, and the constraints are large (10&#8313;) but checking one guess is cheap. LC 875, 1011, 410, 1482, 1231 and 778 (Vol X) are all this. <b>Say &ldquo;I'll binary search the answer space and write a feasibility predicate&rdquo;</b> &mdash; naming the technique is worth as much as the code.</p>
 </div>
 </section>
 
@@ -223,7 +223,7 @@ p(i): a[i] &gt;= 5?
     }
     <span class="k">return</span> groups &lt;= limit;
 }</pre>
-    <p class="g"><b>Gotcha &mdash; the lower bound is <code>max(w)</code>, not 1</b>, for 1011 and 410: any capacity below the largest single item is infeasible for every arrangement, and starting at 1 makes the predicate non-monotone at the bottom. <b>Gotcha (875):</b> ceiling division as <code>(p + s - 1) / s</code>, and use <code>long</code> for the hour total &mdash; <code>10&#8309;</code> piles &times; large counts overflows <code>int</code>. <b>Note:</b> the feasibility check is a <em>greedy</em>; these problems are binary search wrapped around Vol XIII.</p>
+    <p class="g"><b>Gotcha &mdash; the lower bound is <code>max(w)</code>, not 1</b>, for 1011 and 410: any capacity below the largest single item is infeasible for every arrangement, and starting at 1 makes the predicate non-monotone at the bottom. <b>Gotcha (875):</b> ceiling division as <code>(p + s - 1) / s</code>, and use <code>long</code> for the hour total &mdash; <code>10&#8309;</code> piles &times; large counts overflows <code>int</code>. <b>Note:</b> the feasibility check is a <em>greedy</em>; these problems are binary search wrapped around Vol XII.</p>
   </div>
 </div>
 
@@ -373,7 +373,7 @@ p(i): a[i] &gt;= 5?
   </ul>
 </div>
 
-<p class="foot">DSA Pattern Playbook Vol. VIII &middot; Binary Search &middot; LC 4, 33, 34, 35, 74, 81, 153, 162, 240, 410, 704, 875, 981, 1011</p>
+<p class="foot">DSA Pattern Playbook Vol. V &middot; Binary Search &middot; LC 4, 33, 34, 35, 74, 81, 153, 162, 240, 410, 704, 875, 981, 1011</p>
 </section>
 
 </body>
