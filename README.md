@@ -1,7 +1,7 @@
 # DSA Pattern Playbook
 
 Interview-prep reference PDFs, one per pattern. Sixteen volumes plus an index over the
-142-question sheet.
+142-question sheet, and a pocket reference over the Tier-1 questions for night-before review.
 
 Every volume has the same four-section shape:
 
@@ -33,6 +33,7 @@ Every volume has the same four-section shape:
 | `DSA-Math-and-Geometry.pdf` | 9 | Vol XIV — coordinate transforms, boundary walks, overflow discipline |
 | `DSA-Bit-Manipulation.pdf` | 8 | Vol XV — six primitives, XOR properties, bitmasks as sets |
 | `DSA-Buy-and-Sell-Stock.pdf` | 13 | Vol XVI — LC 121/122/123/188/309/714 as one state machine with three knobs |
+| `DSA-Pocket-Tier-1.pdf` | 72 | Pocket Reference — the 60 Tier-1 questions, each as a brute-force → optimal ladder in full Java |
 
 Volumes cross-reference each other, so a problem is explained once and pointed at
 elsewhere — Word Search II lives in Vol IX even though the sheet files it under Tries;
@@ -52,6 +53,36 @@ sibling pointer rather than a full card.
 Badges are generated from `DSA-Sheet.csv`, so if you add a row to the sheet, that
 problem's card will pick up its rank and tier on the next render.
 
+## The pocket reference
+
+`DSA-Pocket-Tier-1.pdf` is shaped differently from the volumes. Instead of teaching a
+pattern, it walks the 60 Tier-1 questions **in asked-frequency order** — #1 is the one you
+are most likely to be handed — and gives each one an approach ladder in the order you
+should say it out loud:
+
+- **Rung 1** is the brute force you *say*, with the sentence explaining what is wasteful about it.
+- **Middle rungs** are the refinements that show the reasoning rather than a memorised answer.
+- **The green rung** is the one you *write*, with the traps that actually fail candidates.
+
+Every rung is complete, runnable Java — 149 coded approaches across the 60 questions.
+Problems with no honest brute force (grid BFS/DFS, most design questions) get two rungs
+instead of three; a few get four.
+
+Source is `src/pocket-tier1.txt`, a plain-text format compiled to HTML by
+`src/build-pocket.py` (Java syntax highlighting is generated, not hand-written):
+
+```
+=== <rank> | <title> | LC <n> | <difficulty> | <pattern> | <url>
+tag: <one-line key idea>
+ask: <companies>
+--- <rung> | <name> | <complexity>          # append * to the rung to mark it optimal
+prose, ```java fenced code, and > takeaway lines
+```
+
+Every code block in that file compiles and passes a case suite (including the edge cases
+each takeaway calls out); LC 98's rung 1 is deliberately wrong and is asserted to fail,
+because naming and rejecting it is the point of that card.
+
 ## The sheet
 
 `DSA-Sheet.csv` is the source of truth for what to solve and what's done.
@@ -61,6 +92,7 @@ Flip a `Done` cell to `Yes`, then rebuild — the progress bars are generated fr
 cd src
 ./render.sh                      # rebuild every PDF
 ./render.sh sheet                # just the index (re-reads the CSV)
+./render.sh pocket-tier1          # just the pocket reference (recompiles the .txt)
 ./render.sh dynamic-programming  # one volume
 ```
 

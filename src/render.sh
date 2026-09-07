@@ -28,13 +28,17 @@ pdf_name() {
     bit-manipulation)      echo "DSA-Bit-Manipulation" ;;
     math-geometry)         echo "DSA-Math-and-Geometry" ;;
     stock-trading)         echo "DSA-Buy-and-Sell-Stock" ;;
+    pocket-tier1)          echo "DSA-Pocket-Tier-1" ;;
     *)                     echo "DSA-$1" ;;
   esac
 }
 
-# the sheet is generated from the CSV before printing
+# generated sources are compiled before printing
 if [ $# -eq 0 ] || [ "${1:-}" = "sheet" ]; then
   python3 "$SRC/build-sheet.py"
+fi
+if [ $# -eq 0 ] || [ "${1:-}" = "pocket-tier1" ]; then
+  python3 "$SRC/build-pocket.py"
 fi
 
 targets=()

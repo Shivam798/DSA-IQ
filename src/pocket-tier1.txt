@@ -1,0 +1,3527 @@
+=== 1 | Two Sum | LC 1 | Easy | Arrays & Hashing | https://leetcode.com/problems/two-sum/
+tag: HashMap complement lookup
+ask: Amazon, Google, Microsoft, Meta, Adobe
+--- 1 | Brute force | O(n²) time · O(1) space
+Try every pair; return the two indices whose values sum to the target.
+```java
+class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        for (int i = 0; i < nums.length; i++) {
+            for (int j = i + 1; j < nums.length; j++) {
+                if (nums[i] + nums[j] == target) {
+                    return new int[]{i, j};
+                }
+            }
+        }
+        return new int[]{};   // a solution is guaranteed, so unreachable
+    }
+}
+```
+> Checking all pairs is `O(n²)`. We recompute *"have I seen the number I need?"* from scratch on every step — and that is a membership question, which a hash map answers in `O(1)`.
+--- 2 | Two-pass hash map | O(n) time · O(n) space
+First pass records every `value -> index`; second pass looks up each complement.
+```java
+class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        Map<Integer, Integer> idx = new HashMap<>();
+        for (int i = 0; i < nums.length; i++) idx.put(nums[i], i);
+
+        for (int i = 0; i < nums.length; i++) {
+            int need = target - nums[i];
+            if (idx.containsKey(need) && idx.get(need) != i) {   // must be a different index
+                return new int[]{i, idx.get(need)};
+            }
+        }
+        return new int[]{};
+    }
+}
+```
+> `O(n)` now, but two passes and a subtle `idx.get(need) != i` guard for inputs like `[3,3]`, target `6`. One pass folds that guard away.
+--- 3* | One-pass hash map | O(n) time · O(n) space
+As you scan, ask whether the current number's complement was *already* seen. Insert the current element **after** the lookup so it can never match itself.
+```java
+class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        Map<Integer, Integer> seen = new HashMap<>();   // value -> index
+        for (int i = 0; i < nums.length; i++) {
+            int need = target - nums[i];
+            if (seen.containsKey(need)) return new int[]{seen.get(need), i};
+            seen.put(nums[i], i);                      // insert only after the lookup
+        }
+        return new int[]{};
+    }
+}
+```
+> Single pass, no self-match guard, exits the moment a pair exists. **Insert after the check** — inserting first breaks `target == 2*nums[i]`.
+=== 2 | Longest Substring Without Repeating Characters | LC 3 | Medium | Sliding Window | https://leetcode.com/problems/longest-substring-without-repeating-characters/
+tag: Variable window + last-seen index map
+ask: Amazon, Google, Meta, Bloomberg, Flipkart, Uber
+--- 1 | Check every substring | O(n³) time · O(n) space
+Enumerate all substrings, test each one for duplicates.
+```java
+class Solution {
+    public int lengthOfLongestSubstring(String s) {
+        int best = 0;
+        for (int i = 0; i < s.length(); i++) {
+            for (int j = i; j < s.length(); j++) {
+                if (allUnique(s, i, j)) best = Math.max(best, j - i + 1);
+            }
+        }
+        return best;
+    }
+
+    private boolean allUnique(String s, int i, int j) {
+        Set<Character> seen = new HashSet<>();
+        for (int k = i; k <= j; k++) {
+            if (!seen.add(s.charAt(k))) return false;
+        }
+        return true;
+    }
+}
+```
+> Three nested scans. The waste: once `[i..j]` is known duplicate-free, re-verifying `[i..j+1]` from scratch throws that knowledge away.
+--- 2 | Sliding window, shrink one char at a time | O(n) time · O(min(n, Σ)) space
+Grow `right`; while the new char is already inside, drop chars off the left until it isn't. Each index enters and leaves the set once, so it is `O(2n)`.
+```java
+class Solution {
+    public int lengthOfLongestSubstring(String s) {
+        Set<Character> window = new HashSet<>();
+        int best = 0, left = 0;
+
+        for (int right = 0; right < s.length(); right++) {
+            while (!window.add(s.charAt(right))) {   // duplicate -> shrink from the left
+                window.remove(s.charAt(left++));
+            }
+            best = Math.max(best, right - left + 1);
+        }
+        return best;
+    }
+}
+```
+> Correct and easy to defend. Still walks `left` one step at a time; if we stored *where* the duplicate was, we could jump straight past it.
+--- 3* | Sliding window with last-seen index | O(n) time · O(min(n, Σ)) space
+Keep `left` at the first index where the window is still valid. On a repeat, jump `left` past the previous occurrence in one move.
+```java
+class Solution {
+    public int lengthOfLongestSubstring(String s) {
+        Map<Character, Integer> last = new HashMap<>();   // char -> last index seen
+        int best = 0, left = 0;
+
+        for (int right = 0; right < s.length(); right++) {
+            char c = s.charAt(right);
+            if (last.containsKey(c)) {
+                left = Math.max(left, last.get(c) + 1);   // never move left backwards
+            }
+            last.put(c, right);
+            best = Math.max(best, right - left + 1);
+        }
+        return best;
+    }
+}
+```
+> **`Math.max` is mandatory.** Without it a stale occurrence *behind* `left` (as in `"abba"`) drags the window backwards and inflates the answer.
+=== 3 | LRU Cache | LC 146 | Medium | Design (Data Structure) | https://leetcode.com/problems/lru-cache/
+tag: HashMap + doubly linked list, O(1) get/put
+ask: Amazon, Meta, Microsoft, Uber, Google, PhonePe, Adobe, Salesforce
+--- 1 | HashMap + timestamps | O(1) get · O(n) evict
+Store a use-counter with each entry; on eviction scan every entry for the smallest one.
+```java
+class LRUCache {
+    private final Map<Integer, int[]> map = new HashMap<>();   // key -> {value, lastUsed}
+    private final int cap;
+    private int clock = 0;
+
+    public LRUCache(int capacity) { this.cap = capacity; }
+
+    public int get(int key) {
+        int[] e = map.get(key);
+        if (e == null) return -1;
+        e[1] = ++clock;
+        return e[0];
+    }
+
+    public void put(int key, int value) {
+        if (!map.containsKey(key) && map.size() == cap) {
+            int lruKey = -1, oldest = Integer.MAX_VALUE;
+            for (Map.Entry<Integer, int[]> en : map.entrySet()) {   // the O(n) scan
+                if (en.getValue()[1] < oldest) { oldest = en.getValue()[1]; lruKey = en.getKey(); }
+            }
+            map.remove(lruKey);
+        }
+        map.put(key, new int[]{value, ++clock});
+    }
+}
+```
+> `put` degrades to `O(n)` on every eviction. The fix is to stop *searching* for the oldest entry and instead keep the entries in used-order all the time.
+--- 2 | LinkedHashMap in access order | O(1) both · O(capacity) space
+Java has an LRU built in. Say this out loud — it shows you know the library — then offer to write it by hand, because that is what the question is really asking.
+```java
+class LRUCache extends LinkedHashMap<Integer, Integer> {
+    private final int cap;
+
+    public LRUCache(int capacity) {
+        super(capacity, 0.75f, true);   // true = ACCESS order, not insertion order
+        this.cap = capacity;
+    }
+
+    public int get(int key) { return super.getOrDefault(key, -1); }
+
+    public void put(int key, int value) { super.put(key, value); }
+
+    @Override
+    protected boolean removeEldestEntry(Map.Entry<Integer, Integer> eldest) {
+        return size() > cap;
+    }
+}
+```
+> Three lines of real logic, and interviewers usually ban it. Offer it, then write the next one.
+--- 3* | HashMap + doubly linked list | O(1) get · O(1) put
+Map gives lookup; the list gives order. Head side = most recent, tail side = eviction end. Dummy `head`/`tail` sentinels remove every null check.
+```java
+class LRUCache {
+    private class Node {
+        int key, val;
+        Node prev, next;
+        Node(int k, int v) { key = k; val = v; }
+    }
+
+    private final Map<Integer, Node> map = new HashMap<>();
+    private final Node head = new Node(0, 0), tail = new Node(0, 0);   // sentinels
+    private final int cap;
+
+    public LRUCache(int capacity) {
+        cap = capacity;
+        head.next = tail;
+        tail.prev = head;
+    }
+
+    private void remove(Node n) {          // unlink
+        n.prev.next = n.next;
+        n.next.prev = n.prev;
+    }
+
+    private void addFirst(Node n) {        // most-recent position
+        n.next = head.next;
+        n.prev = head;
+        head.next.prev = n;
+        head.next = n;
+    }
+
+    public int get(int key) {
+        Node n = map.get(key);
+        if (n == null) return -1;
+        remove(n);
+        addFirst(n);                       // touching an entry makes it newest
+        return n.val;
+    }
+
+    public void put(int key, int value) {
+        Node n = map.get(key);
+        if (n != null) {
+            n.val = value;
+            remove(n);
+            addFirst(n);
+            return;
+        }
+        if (map.size() == cap) {
+            Node lru = tail.prev;          // oldest is next to the tail sentinel
+            remove(lru);
+            map.remove(lru.key);           // remove from BOTH structures
+        }
+        Node fresh = new Node(key, value);
+        map.put(key, fresh);
+        addFirst(fresh);
+    }
+}
+```
+> **Every operation must touch both structures.** The classic bug is evicting from the list but leaving the key in the map, which then returns a node that is no longer linked.
+=== 4 | Number of Islands | LC 200 | Medium | Graphs (Grid) | https://leetcode.com/problems/number-of-islands/
+tag: Flood-fill DFS/BFS + visited
+ask: Amazon, Meta, Google, Microsoft, Uber, Flipkart
+--- 1 | BFS with an explicit visited grid | O(m·n) time · O(m·n) space
+Every unvisited land cell starts one island; BFS marks its whole component so it is only counted once.
+```java
+class Solution {
+    public int numIslands(char[][] grid) {
+        int m = grid.length, n = grid[0].length, islands = 0;
+        boolean[][] seen = new boolean[m][n];
+        int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
+
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                if (grid[i][j] != '1' || seen[i][j]) continue;
+                islands++;
+                Deque<int[]> q = new ArrayDeque<>();
+                q.add(new int[]{i, j});
+                seen[i][j] = true;                     // mark on ENQUEUE, not dequeue
+                while (!q.isEmpty()) {
+                    int[] cur = q.poll();
+                    for (int[] d : dirs) {
+                        int r = cur[0] + d[0], c = cur[1] + d[1];
+                        if (r < 0 || r >= m || c < 0 || c >= n) continue;
+                        if (grid[r][c] != '1' || seen[r][c]) continue;
+                        seen[r][c] = true;
+                        q.add(new int[]{r, c});
+                    }
+                }
+            }
+        }
+        return islands;
+    }
+}
+```
+> Correct, and the version to reach for when the grid is huge — no recursion depth to blow. But it carries a whole `boolean[][]`, and the grid itself can record what we have visited.
+--- 2* | DFS, sinking each island in place | O(m·n) time · O(m·n) stack worst case
+Overwrite visited land with `'0'`. No `visited` array, and the recursion is four lines.
+```java
+class Solution {
+    public int numIslands(char[][] grid) {
+        int islands = 0;
+        for (int i = 0; i < grid.length; i++) {
+            for (int j = 0; j < grid[0].length; j++) {
+                if (grid[i][j] == '1') {
+                    islands++;
+                    sink(grid, i, j);
+                }
+            }
+        }
+        return islands;
+    }
+
+    private void sink(char[][] g, int i, int j) {
+        if (i < 0 || i >= g.length || j < 0 || j >= g[0].length || g[i][j] != '1') return;
+        g[i][j] = '0';                 // this IS the visited marker
+        sink(g, i + 1, j);
+        sink(g, i - 1, j);
+        sink(g, i, j + 1);
+        sink(g, i, j - 1);
+    }
+}
+```
+> **Say that you are mutating the input** and offer to restore it — some interviewers care. Worst case (one 300×300 all-land grid) the stack is 90k frames deep, which is the one argument for rung 1. Union-Find also solves it in near-linear time; mention it only if asked about merging streams of updates.
+=== 5 | Merge Intervals | LC 56 | Medium | Intervals | https://leetcode.com/problems/merge-intervals/
+tag: Sort by start, merge overlaps
+ask: Amazon, Meta, Google, Microsoft, Bloomberg, Swiggy
+--- 1 | Repeatedly merge any overlapping pair | O(n³) time · O(n) space
+Scan all pairs, merge the first overlap found, restart. Correct but quadratic per round.
+```java
+class Solution {
+    public int[][] merge(int[][] intervals) {
+        List<int[]> list = new ArrayList<>(Arrays.asList(intervals));
+        boolean merged = true;
+        while (merged) {
+            merged = false;
+            outer:
+            for (int i = 0; i < list.size(); i++) {
+                for (int j = i + 1; j < list.size(); j++) {
+                    int[] a = list.get(i), b = list.get(j);
+                    if (a[0] <= b[1] && b[0] <= a[1]) {              // they overlap
+                        list.set(i, new int[]{Math.min(a[0], b[0]), Math.max(a[1], b[1])});
+                        list.remove(j);
+                        merged = true;
+                        break outer;
+                    }
+                }
+            }
+        }
+        return list.toArray(new int[0][]);
+    }
+}
+```
+> The cost comes from overlaps being able to hide *anywhere*. Sorting by start pins them: an interval can then only overlap the one immediately before it.
+--- 2* | Sort by start, then one sweep | O(n log n) time · O(n) space
+After sorting, keep the last interval in the output. If the next one starts at or before its end, extend that end; otherwise start a new interval.
+```java
+class Solution {
+    public int[][] merge(int[][] intervals) {
+        Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));
+        List<int[]> out = new ArrayList<>();
+
+        for (int[] cur : intervals) {
+            int[] last = out.isEmpty() ? null : out.get(out.size() - 1);
+            if (last != null && cur[0] <= last[1]) {
+                last[1] = Math.max(last[1], cur[1]);   // max: cur may be nested inside last
+            } else {
+                out.add(new int[]{cur[0], cur[1]});    // copy, so we never mutate the input
+            }
+        }
+        return out.toArray(new int[0][]);
+    }
+}
+```
+> **`Math.max` on the end**, not plain assignment — `[1,10]` followed by `[2,3]` must stay `[1,10]`. Use `Integer.compare`, not `a[0] - b[0]`, so large coordinates cannot overflow.
+=== 6 | Top K Frequent Elements | LC 347 | Medium | Heap / Bucket | https://leetcode.com/problems/top-k-frequent-elements/
+tag: Freq map + bucket sort or min-heap of k
+ask: Amazon, Meta, Google, Uber, Atlassian
+--- 1 | Count, then sort by count | O(n log n) time · O(n) space
+The straight-line answer: build the frequency map, sort its keys by frequency, take `k`.
+```java
+class Solution {
+    public int[] topKFrequent(int[] nums, int k) {
+        Map<Integer, Integer> freq = new HashMap<>();
+        for (int x : nums) freq.merge(x, 1, Integer::sum);
+
+        List<Integer> keys = new ArrayList<>(freq.keySet());
+        keys.sort((a, b) -> freq.get(b) - freq.get(a));      // descending by count
+
+        int[] out = new int[k];
+        for (int i = 0; i < k; i++) out[i] = keys.get(i);
+        return out;
+    }
+}
+```
+> A full sort orders all `n` distinct values when we only need the top `k`. If `k` is small, that is a lot of wasted comparisons.
+--- 2 | Min-heap of size k | O(n log k) time · O(n + k) space
+Keep only the `k` best seen so far: push, and whenever the heap exceeds `k` drop its smallest.
+```java
+class Solution {
+    public int[] topKFrequent(int[] nums, int k) {
+        Map<Integer, Integer> freq = new HashMap<>();
+        for (int x : nums) freq.merge(x, 1, Integer::sum);
+
+        // min-heap ON FREQUENCY: the weakest survivor sits at the top, ready to be dropped
+        PriorityQueue<Integer> pq = new PriorityQueue<>((a, b) -> freq.get(a) - freq.get(b));
+        for (int key : freq.keySet()) {
+            pq.offer(key);
+            if (pq.size() > k) pq.poll();
+        }
+
+        int[] out = new int[k];
+        for (int i = 0; i < k; i++) out[i] = pq.poll();
+        return out;
+    }
+}
+```
+> The standard answer, and usually enough. Note the heap is a **min**-heap even though we want the largest — that is what lets us evict cheaply.
+--- 3* | Bucket sort on frequency | O(n) time · O(n) space
+A frequency can never exceed `n`, so index an array *by* frequency and walk it downwards.
+```java
+class Solution {
+    public int[] topKFrequent(int[] nums, int k) {
+        Map<Integer, Integer> freq = new HashMap<>();
+        for (int x : nums) freq.merge(x, 1, Integer::sum);
+
+        List<Integer>[] buckets = new List[nums.length + 1];      // index = frequency
+        for (Map.Entry<Integer, Integer> e : freq.entrySet()) {
+            int f = e.getValue();
+            if (buckets[f] == null) buckets[f] = new ArrayList<>();
+            buckets[f].add(e.getKey());
+        }
+
+        int[] out = new int[k];
+        int filled = 0;
+        for (int f = nums.length; f >= 1 && filled < k; f--) {    // walk high -> low
+            if (buckets[f] == null) continue;
+            for (int val : buckets[f]) {
+                out[filled++] = val;
+                if (filled == k) break;
+            }
+        }
+        return out;
+    }
+}
+```
+> True `O(n)`: no comparisons at all. Size the bucket array `n + 1` — a single value repeated `n` times lands in bucket `n`.
+=== 7 | Valid Parentheses | LC 20 | Easy | Stack | https://leetcode.com/problems/valid-parentheses/
+tag: Matching-bracket stack
+ask: Amazon, Google, Meta, Microsoft
+--- 1 | Repeatedly delete adjacent pairs | O(n²) time · O(n) space
+Strip `()`, `[]`, `{}` wherever they appear and repeat until nothing changes. Valid iff the string empties.
+```java
+class Solution {
+    public boolean isValid(String s) {
+        int before;
+        do {
+            before = s.length();
+            s = s.replace("()", "").replace("[]", "").replace("{}", "");
+        } while (s.length() != before);
+        return s.isEmpty();
+    }
+}
+```
+> Cute, and `O(n²)` because every deletion rescans the string. Note *what* it is doing: always resolving the innermost pair first. That is a stack.
+--- 2* | One pass with a stack | O(n) time · O(n) space
+Push openers; on a closer, the top of the stack must be its partner.
+```java
+class Solution {
+    public boolean isValid(String s) {
+        Map<Character, Character> partner = Map.of(')', '(', ']', '[', '}', '{');
+        Deque<Character> stack = new ArrayDeque<>();
+
+        for (char c : s.toCharArray()) {
+            if (partner.containsValue(c)) {
+                stack.push(c);                                  // an opener
+            } else {
+                if (stack.isEmpty() || stack.pop() != partner.get(c)) return false;
+            }
+        }
+        return stack.isEmpty();      // leftover openers -> unbalanced
+    }
+}
+```
+> Two failure modes, and candidates routinely forget one: a closer with an **empty stack**, and **leftovers** at the end. Use `ArrayDeque`, not `java.util.Stack` (legacy, synchronised).
+=== 8 | Best Time to Buy & Sell Stock | LC 121 | Easy | Arrays & Hashing | https://leetcode.com/problems/best-time-to-buy-and-sell-stock/
+tag: Running min + max profit
+ask: Amazon, Meta, Google, Bloomberg
+--- 1 | Every buy/sell pair | O(n²) time · O(1) space
+For each buy day, try every later sell day.
+```java
+class Solution {
+    public int maxProfit(int[] prices) {
+        int best = 0;
+        for (int buy = 0; buy < prices.length; buy++) {
+            for (int sell = buy + 1; sell < prices.length; sell++) {
+                best = Math.max(best, prices[sell] - prices[buy]);
+            }
+        }
+        return best;
+    }
+}
+```
+> The inner loop asks *"what is the best price after me?"*. Flip it around: for each **sell** day, all you need is the cheapest price *before* it — and that is one running variable.
+--- 2* | One pass, track the running minimum | O(n) time · O(1) space
+```java
+class Solution {
+    public int maxProfit(int[] prices) {
+        int cheapest = Integer.MAX_VALUE, best = 0;
+        for (int p : prices) {
+            cheapest = Math.min(cheapest, p);        // best buy seen so far
+            best = Math.max(best, p - cheapest);     // sell today against it
+        }
+        return best;
+    }
+}
+```
+> Order inside the loop does not matter here (buying and selling the same day yields `0`, never negative). Return `0`, not a negative number, for a monotonically falling input — that is the whole test case set.
+=== 9 | Product of Array Except Self | LC 238 | Medium | Prefix / Suffix | https://leetcode.com/problems/product-of-array-except-self/
+tag: Prefix & suffix products, O(1) extra
+ask: Amazon, Meta, Microsoft, Apple, Atlassian
+--- 1 | Recompute each product | O(n²) time · O(1) extra
+```java
+class Solution {
+    public int[] productExceptSelf(int[] nums) {
+        int n = nums.length;
+        int[] out = new int[n];
+        for (int i = 0; i < n; i++) {
+            int prod = 1;
+            for (int j = 0; j < n; j++) {
+                if (j != i) prod *= nums[j];
+            }
+            out[i] = prod;
+        }
+        return out;
+    }
+}
+```
+> Division would make this `O(n)` — but the problem bans it, and a single zero makes it wrong anyway. So split the answer instead: everything left of `i`, times everything right of `i`.
+--- 2 | Explicit prefix and suffix arrays | O(n) time · O(n) space
+```java
+class Solution {
+    public int[] productExceptSelf(int[] nums) {
+        int n = nums.length;
+        int[] pre = new int[n], suf = new int[n], out = new int[n];
+
+        pre[0] = 1;
+        for (int i = 1; i < n; i++) pre[i] = pre[i - 1] * nums[i - 1];
+
+        suf[n - 1] = 1;
+        for (int i = n - 2; i >= 0; i--) suf[i] = suf[i + 1] * nums[i + 1];
+
+        for (int i = 0; i < n; i++) out[i] = pre[i] * suf[i];
+        return out;
+    }
+}
+```
+> Clear, and the version to write if you are unsure. Now notice `out` can *hold* the prefix pass, and the suffix only needs one variable.
+--- 3* | Prefix in the output, suffix in a variable | O(n) time · O(1) extra space
+```java
+class Solution {
+    public int[] productExceptSelf(int[] nums) {
+        int n = nums.length;
+        int[] out = new int[n];
+
+        out[0] = 1;
+        for (int i = 1; i < n; i++) out[i] = out[i - 1] * nums[i - 1];   // pass 1: prefixes
+
+        int suffix = 1;
+        for (int i = n - 1; i >= 0; i--) {                               // pass 2: fold suffixes in
+            out[i] *= suffix;
+            suffix *= nums[i];
+        }
+        return out;
+    }
+}
+```
+> **Multiply into `out[i]` before updating `suffix`** — `suffix` must exclude `nums[i]` itself. The output array does not count as extra space, which is what makes this "O(1)".
+=== 10 | 3Sum | LC 15 | Medium | Two Pointers | https://leetcode.com/problems/3sum/
+tag: Sort + two-pointer, skip duplicates
+ask: Amazon, Meta, Microsoft, Adobe, Google
+--- 1 | All triples, dedupe with a set | O(n³) time · O(n) space
+```java
+class Solution {
+    public List<List<Integer>> threeSum(int[] nums) {
+        Arrays.sort(nums);                             // so each triple has a canonical order
+        Set<List<Integer>> found = new HashSet<>();
+        int n = nums.length;
+
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) {
+                for (int k = j + 1; k < n; k++) {
+                    if (nums[i] + nums[j] + nums[k] == 0) {
+                        found.add(List.of(nums[i], nums[j], nums[k]));
+                    }
+                }
+            }
+        }
+        return new ArrayList<>(found);
+    }
+}
+```
+> `O(n³)` and it leans on a set to hide duplicates. Fix the inner two loops first: with `i` fixed, we need a **pair summing to `-nums[i]`** — a Two Sum.
+--- 2 | Fix one, hash the rest | O(n²) time · O(n) space
+```java
+class Solution {
+    public List<List<Integer>> threeSum(int[] nums) {
+        Arrays.sort(nums);
+        Set<List<Integer>> found = new HashSet<>();
+
+        for (int i = 0; i < nums.length - 2; i++) {
+            Set<Integer> seen = new HashSet<>();
+            for (int j = i + 1; j < nums.length; j++) {
+                int need = -nums[i] - nums[j];
+                if (seen.contains(need)) found.add(List.of(nums[i], need, nums[j]));
+                seen.add(nums[j]);
+            }
+        }
+        return new ArrayList<>(found);
+    }
+}
+```
+> `O(n²)` time, but `O(n)` space and still deduping with a set. The array is already sorted — a sorted array does not need a hash map to find a pair.
+--- 3* | Sort + two pointers, skipping duplicates | O(n²) time · O(1) extra space
+Fix `i`, then converge `l` and `r`. Skipping equal values at every level is what makes the result duplicate-free without a set.
+```java
+class Solution {
+    public List<List<Integer>> threeSum(int[] nums) {
+        Arrays.sort(nums);
+        List<List<Integer>> out = new ArrayList<>();
+
+        for (int i = 0; i < nums.length - 2; i++) {
+            if (nums[i] > 0) break;                              // sorted: no way back to zero
+            if (i > 0 && nums[i] == nums[i - 1]) continue;       // skip duplicate anchors
+
+            int l = i + 1, r = nums.length - 1;
+            while (l < r) {
+                int sum = nums[i] + nums[l] + nums[r];
+                if (sum < 0) {
+                    l++;
+                } else if (sum > 0) {
+                    r--;
+                } else {
+                    out.add(List.of(nums[i], nums[l], nums[r]));
+                    while (l < r && nums[l] == nums[l + 1]) l++;  // skip duplicate seconds
+                    while (l < r && nums[r] == nums[r - 1]) r--;  // skip duplicate thirds
+                    l++;
+                    r--;
+                }
+            }
+        }
+        return out;
+    }
+}
+```
+> **Three skips, not one.** Forgetting the anchor skip gives repeated triples; forgetting the inner two gives them too, on inputs like `[-2,0,0,2,2]`. Bound `i` by `nums.length - 2`.
+=== 11 | Reverse Linked List | LC 206 | Easy | Linked List | https://leetcode.com/problems/reverse-linked-list/
+tag: Iterative 3-pointer reversal
+ask: Amazon, Meta, Microsoft, Apple
+--- 1 | Copy values into a list | O(n) time · O(n) space
+Read the values out, write them back reversed. Worth naming so the interviewer knows you chose the in-place version deliberately.
+```java
+class Solution {
+    public ListNode reverseList(ListNode head) {
+        List<Integer> vals = new ArrayList<>();
+        for (ListNode p = head; p != null; p = p.next) vals.add(p.val);
+
+        int i = vals.size() - 1;
+        for (ListNode p = head; p != null; p = p.next) p.val = vals.get(i--);
+        return head;
+    }
+}
+```
+> `O(n)` extra space, and it rewrites payloads instead of relinking nodes — which is cheating if the nodes carry anything else. Reverse the *pointers*.
+--- 2 | Recursive | O(n) time · O(n) stack
+Reverse the tail, then hook the current node onto its end.
+```java
+class Solution {
+    public ListNode reverseList(ListNode head) {
+        if (head == null || head.next == null) return head;   // 0 or 1 node
+        ListNode newHead = reverseList(head.next);            // tail is now reversed
+        head.next.next = head;                                // old 2nd node points back at us
+        head.next = null;                                     // we are the new tail
+        return newHead;
+    }
+}
+```
+> Elegant, and `O(n)` stack — a 100k-node list overflows. Say that, then write the iterative one.
+--- 3* | Iterative three-pointer | O(n) time · O(1) space
+```java
+class Solution {
+    public ListNode reverseList(ListNode head) {
+        ListNode prev = null, cur = head;
+        while (cur != null) {
+            ListNode next = cur.next;   // 1. save, or you lose the rest of the list
+            cur.next = prev;            // 2. flip
+            prev = cur;                 // 3. advance both
+            cur = next;
+        }
+        return prev;                    // cur is null; prev is the old tail
+    }
+}
+```
+> **Save `next` first.** And return `prev`, not `cur` — `cur` is `null` when the loop exits. Say the four lines out loud in order; that is the whole answer.
+=== 12 | Binary Tree Level Order Traversal | LC 102 | Medium | Trees (BFS) | https://leetcode.com/problems/binary-tree-level-order-traversal/
+tag: Queue, process level by level
+ask: Amazon, Meta, Microsoft, Bloomberg
+--- 1 | DFS carrying the depth | O(n) time · O(h) stack
+Recurse with a depth counter and append into the list for that depth. Not level order in *traversal*, but it produces the same grouping.
+```java
+class Solution {
+    public List<List<Integer>> levelOrder(TreeNode root) {
+        List<List<Integer>> out = new ArrayList<>();
+        dfs(root, 0, out);
+        return out;
+    }
+
+    private void dfs(TreeNode node, int depth, List<List<Integer>> out) {
+        if (node == null) return;
+        if (depth == out.size()) out.add(new ArrayList<>());   // first node at this depth
+        out.get(depth).add(node.val);
+        dfs(node.left, depth + 1, out);
+        dfs(node.right, depth + 1, out);
+    }
+}
+```
+> Works, and is genuinely the neater answer for "right side view" style variants. But it visits the tree in the wrong order, so any follow-up about streaming levels or stopping early gets awkward.
+--- 2* | BFS with a level-size snapshot | O(n) time · O(w) space
+Take `q.size()` **before** the inner loop — that count is exactly one level, and it is frozen before you push the next one.
+```java
+class Solution {
+    public List<List<Integer>> levelOrder(TreeNode root) {
+        List<List<Integer>> out = new ArrayList<>();
+        if (root == null) return out;
+
+        Deque<TreeNode> q = new ArrayDeque<>();
+        q.add(root);
+
+        while (!q.isEmpty()) {
+            int levelSize = q.size();                 // snapshot: this is one level
+            List<Integer> level = new ArrayList<>(levelSize);
+            for (int i = 0; i < levelSize; i++) {
+                TreeNode n = q.poll();
+                level.add(n.val);
+                if (n.left != null) q.add(n.left);
+                if (n.right != null) q.add(n.right);
+            }
+            out.add(level);
+        }
+        return out;
+    }
+}
+```
+> **Snapshot the size**, never read `q.size()` inside the loop. Guard `root == null`, and never enqueue nulls (`ArrayDeque` throws on a null element).
+=== 13 | Lowest Common Ancestor of a Binary Tree | LC 236 | Medium | Trees | https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/
+tag: Post-order return-up LCA
+ask: Amazon, Meta, Microsoft, LinkedIn
+--- 1 | Find both root-to-node paths, compare | O(n) time · O(n) space
+The most explainable version: get the two paths, then walk forward while they agree.
+```java
+class Solution {
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+        List<TreeNode> pathP = new ArrayList<>(), pathQ = new ArrayList<>();
+        findPath(root, p, pathP);
+        findPath(root, q, pathQ);
+
+        TreeNode lca = null;
+        for (int i = 0; i < Math.min(pathP.size(), pathQ.size()); i++) {
+            if (pathP.get(i) != pathQ.get(i)) break;
+            lca = pathP.get(i);                       // last common node on both paths
+        }
+        return lca;
+    }
+
+    private boolean findPath(TreeNode node, TreeNode target, List<TreeNode> path) {
+        if (node == null) return false;
+        path.add(node);
+        if (node == target) return true;
+        if (findPath(node.left, target, path) || findPath(node.right, target, path)) return true;
+        path.remove(path.size() - 1);                 // backtrack
+        return false;
+    }
+}
+```
+> Two traversals and two lists. The insight that removes them: a node is the LCA exactly when one target is found in each of its subtrees — which a single post-order pass can report upwards.
+--- 2* | One post-order pass, returning upwards | O(n) time · O(h) stack
+Each call returns "the LCA below me, or whichever target I found". A node seeing non-null from *both* sides is the answer.
+```java
+class Solution {
+    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+        if (root == null || root == p || root == q) return root;
+
+        TreeNode left = lowestCommonAncestor(root.left, p, q);
+        TreeNode right = lowestCommonAncestor(root.right, p, q);
+
+        if (left != null && right != null) return root;   // split here -> this is the LCA
+        return left != null ? left : right;               // pass the single find upwards
+    }
+}
+```
+> The base case does the heavy lifting: returning `root` on a match is what lets an ancestor conclude "one target is down there". This assumes **both nodes exist** in the tree — if that is not guaranteed, you need two found-flags, so ask.
+=== 14 | Course Schedule | LC 207 | Medium | Graphs (Topo Sort) | https://leetcode.com/problems/course-schedule/
+tag: Kahn's BFS / DFS cycle detection
+ask: Amazon, Meta, Google, Uber, Microsoft
+--- 1 | DFS with three colours | O(V + E) time · O(V + E) space
+"Can I take all courses" = "is this dependency graph acyclic". A back-edge to a node still on the current path is a cycle.
+```java
+class Solution {
+    public boolean canFinish(int n, int[][] prerequisites) {
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());
+        for (int[] pre : prerequisites) adj.get(pre[1]).add(pre[0]);   // pre[1] -> pre[0]
+
+        int[] state = new int[n];        // 0 = unvisited, 1 = on current path, 2 = done
+        for (int i = 0; i < n; i++) {
+            if (hasCycle(i, adj, state)) return false;
+        }
+        return true;
+    }
+
+    private boolean hasCycle(int u, List<List<Integer>> adj, int[] state) {
+        if (state[u] == 1) return true;     // met a node on my own path -> cycle
+        if (state[u] == 2) return false;    // already cleared
+
+        state[u] = 1;
+        for (int v : adj.get(u)) {
+            if (hasCycle(v, adj, state)) return true;
+        }
+        state[u] = 2;                       // fully explored, safe forever
+        return false;
+    }
+}
+```
+> **Two visited states are not enough.** A plain `boolean[] visited` cannot tell "seen on this path" from "seen in an earlier branch", and reports false cycles on a diamond.
+--- 2* | Kahn's algorithm (BFS on in-degrees) | O(V + E) time · O(V + E) space
+Repeatedly take a course with no outstanding prerequisites. If you cannot take all `n`, the leftovers are locked in a cycle.
+```java
+class Solution {
+    public boolean canFinish(int n, int[][] prerequisites) {
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());
+        int[] indeg = new int[n];
+
+        for (int[] pre : prerequisites) {
+            adj.get(pre[1]).add(pre[0]);
+            indeg[pre[0]]++;
+        }
+
+        Deque<Integer> q = new ArrayDeque<>();
+        for (int i = 0; i < n; i++) if (indeg[i] == 0) q.add(i);
+
+        int taken = 0;
+        while (!q.isEmpty()) {
+            int u = q.poll();
+            taken++;
+            for (int v : adj.get(u)) {
+                if (--indeg[v] == 0) q.add(v);      // last prerequisite cleared
+            }
+        }
+        return taken == n;                          // fewer than n -> a cycle held some back
+    }
+}
+```
+> Iterative (no stack limit), and it hands you the actual ordering for free — which is exactly LC 210. `taken == n` is the cycle test; nothing else is needed.
+=== 15 | Coin Change | LC 322 | Medium | 1-D DP | https://leetcode.com/problems/coin-change/
+tag: Unbounded knapsack, min coins
+ask: Amazon, Google, Uber, Microsoft
+--- 1 | Plain recursion over every choice | O(amount^coins) time · O(amount) stack
+At each step take any coin and recurse on the remainder. Exponential, because the same remainder is recomputed on countless paths.
+```java
+class Solution {
+    public int coinChange(int[] coins, int amount) {
+        int best = go(coins, amount);
+        return best == Integer.MAX_VALUE ? -1 : best;
+    }
+
+    private int go(int[] coins, int rem) {
+        if (rem == 0) return 0;
+        if (rem < 0) return Integer.MAX_VALUE;   // overshot: this path is dead
+
+        int best = Integer.MAX_VALUE;
+        for (int c : coins) {
+            int sub = go(coins, rem - c);
+            if (sub != Integer.MAX_VALUE) best = Math.min(best, sub + 1);
+        }
+        return best;
+    }
+}
+```
+> Note that the answer depends only on `rem` — nothing else. A function of one small integer argument is a memo table waiting to happen.
+--- 2 | Top-down with memoisation | O(amount · coins) time · O(amount) space
+```java
+class Solution {
+    public int coinChange(int[] coins, int amount) {
+        int[] memo = new int[amount + 1];
+        Arrays.fill(memo, Integer.MIN_VALUE);       // MIN_VALUE = not computed yet
+        int best = go(coins, amount, memo);
+        return best == Integer.MAX_VALUE ? -1 : best;
+    }
+
+    private int go(int[] coins, int rem, int[] memo) {
+        if (rem == 0) return 0;
+        if (rem < 0) return Integer.MAX_VALUE;
+        if (memo[rem] != Integer.MIN_VALUE) return memo[rem];
+
+        int best = Integer.MAX_VALUE;
+        for (int c : coins) {
+            int sub = go(coins, rem - c, memo);
+            if (sub != Integer.MAX_VALUE) best = Math.min(best, sub + 1);
+        }
+        return memo[rem] = best;
+    }
+}
+```
+> This is the rung to *show*, because it proves the recurrence. Then flip it bottom-up to lose the stack.
+--- 3* | Bottom-up DP | O(amount · coins) time · O(amount) space
+`dp[a]` = fewest coins making `a`. Build upwards from `dp[0] = 0`.
+```java
+class Solution {
+    public int coinChange(int[] coins, int amount) {
+        int[] dp = new int[amount + 1];
+        Arrays.fill(dp, amount + 1);         // sentinel: unreachable (never a valid count)
+        dp[0] = 0;
+
+        for (int a = 1; a <= amount; a++) {
+            for (int c : coins) {
+                if (c <= a) dp[a] = Math.min(dp[a], dp[a - c] + 1);
+            }
+        }
+        return dp[amount] > amount ? -1 : dp[amount];
+    }
+}
+```
+> Use `amount + 1` as the sentinel, not `Integer.MAX_VALUE` — `MAX_VALUE + 1` overflows to negative and silently wins the `min`. Greedy (largest coin first) is **wrong**: coins `[1,3,4]`, amount `6` gives 3 coins greedily, 2 optimally.
+=== 16 | Maximum Subarray (Kadane) | LC 53 | Medium | 1-D DP | https://leetcode.com/problems/maximum-subarray/
+tag: Kadane running sum reset
+ask: Amazon, Microsoft, LinkedIn, Bloomberg
+--- 1 | Every subarray | O(n²) time · O(1) space
+Extend from each start, keeping the running sum — already better than the naive `O(n³)`.
+```java
+class Solution {
+    public int maxSubArray(int[] nums) {
+        int best = Integer.MIN_VALUE;
+        for (int i = 0; i < nums.length; i++) {
+            int sum = 0;
+            for (int j = i; j < nums.length; j++) {
+                sum += nums[j];
+                best = Math.max(best, sum);
+            }
+        }
+        return best;
+    }
+}
+```
+> Ask the DP question: *what is the best subarray ending exactly at `j`?* It is either `nums[j]` alone, or `nums[j]` plus the best one ending at `j-1`. One variable, one pass.
+--- 2* | Kadane's algorithm | O(n) time · O(1) space
+```java
+class Solution {
+    public int maxSubArray(int[] nums) {
+        int cur = nums[0], best = nums[0];
+        for (int i = 1; i < nums.length; i++) {
+            cur = Math.max(nums[i], cur + nums[i]);   // start fresh, or extend
+            best = Math.max(best, cur);
+        }
+        return best;
+    }
+}
+```
+> **Seed with `nums[0]`, not `0`.** Starting at `0` returns `0` for an all-negative array, when the answer is the largest single element. If asked for the indices too, record a `start` whenever `nums[i]` wins the `max`.
+=== 17 | Merge k Sorted Lists | LC 23 | Hard | Heap / Linked List | https://leetcode.com/problems/merge-k-sorted-lists/
+tag: Min-heap of heads or divide & conquer
+ask: Amazon, Meta, Google, Uber
+--- 1 | Collect all values and sort | O(N log N) time · O(N) space
+Say it, because it is correct and takes ten seconds — then improve on it.
+```java
+class Solution {
+    public ListNode mergeKLists(ListNode[] lists) {
+        List<Integer> vals = new ArrayList<>();
+        for (ListNode l : lists) {
+            for (ListNode p = l; p != null; p = p.next) vals.add(p.val);
+        }
+        Collections.sort(vals);
+
+        ListNode dummy = new ListNode(0), tail = dummy;
+        for (int v : vals) {
+            tail.next = new ListNode(v);
+            tail = tail.next;
+        }
+        return dummy.next;
+    }
+}
+```
+> It throws away the fact that each list is *already sorted*. `O(N)` extra space and it rebuilds every node.
+--- 2 | Min-heap of the k current heads | O(N log k) time · O(k) space
+The smallest unconsumed value is always the head of some list, so only `k` candidates ever matter.
+```java
+class Solution {
+    public ListNode mergeKLists(ListNode[] lists) {
+        PriorityQueue<ListNode> pq = new PriorityQueue<>((a, b) -> a.val - b.val);
+        for (ListNode l : lists) {
+            if (l != null) pq.offer(l);          // skip empty lists, or you NPE on a.val
+        }
+
+        ListNode dummy = new ListNode(0), tail = dummy;
+        while (!pq.isEmpty()) {
+            ListNode n = pq.poll();
+            tail.next = n;                       // splice the existing node, no allocation
+            tail = n;
+            if (n.next != null) pq.offer(n.next);
+        }
+        tail.next = null;
+        return dummy.next;
+    }
+}
+```
+> The answer most interviewers want. Heap holds `k` nodes, never `N`.
+--- 3* | Divide and conquer pairwise merge | O(N log k) time · O(1) extra space
+Merge lists in pairs, halving `k` each round. Same time as the heap with no auxiliary structure — and it reuses the two-list merge you already know.
+```java
+class Solution {
+    public ListNode mergeKLists(ListNode[] lists) {
+        if (lists.length == 0) return null;
+        int interval = 1;
+        while (interval < lists.length) {                     // log k rounds
+            for (int i = 0; i + interval < lists.length; i += 2 * interval) {
+                lists[i] = mergeTwo(lists[i], lists[i + interval]);
+            }
+            interval *= 2;
+        }
+        return lists[0];
+    }
+
+    private ListNode mergeTwo(ListNode a, ListNode b) {
+        ListNode dummy = new ListNode(0), tail = dummy;
+        while (a != null && b != null) {
+            if (a.val <= b.val) { tail.next = a; a = a.next; }
+            else                { tail.next = b; b = b.next; }
+            tail = tail.next;
+        }
+        tail.next = (a != null) ? a : b;                      // attach whatever remains
+        return dummy.next;
+    }
+}
+```
+> **Pairwise, not sequential.** Merging list 2 into list 1, then 3 into that, is `O(N·k)` — the accumulator gets rescanned every round. Halving is what buys the `log k`.
+=== 18 | Kth Largest Element in an Array | LC 215 | Medium | Heap / Quickselect | https://leetcode.com/problems/kth-largest-element-in-an-array/
+tag: Min-heap size k, or quickselect O(n) avg
+ask: Amazon, Meta, Google, Microsoft, Flipkart
+--- 1 | Sort and index | O(n log n) time · O(1) space
+```java
+class Solution {
+    public int findKthLargest(int[] nums, int k) {
+        Arrays.sort(nums);
+        return nums[nums.length - k];
+    }
+}
+```
+> Two lines, and perfectly acceptable as a baseline. It fully orders `n` elements to answer a question about one of them.
+--- 2 | Min-heap of size k | O(n log k) time · O(k) space
+Keep the `k` largest seen so far; the heap's root is the `k`-th largest at all times.
+```java
+class Solution {
+    public int findKthLargest(int[] nums, int k) {
+        PriorityQueue<Integer> pq = new PriorityQueue<>();   // min-heap
+        for (int x : nums) {
+            pq.offer(x);
+            if (pq.size() > k) pq.poll();                    // evict the smallest
+        }
+        return pq.peek();
+    }
+}
+```
+> The right answer when the input is a **stream** or does not fit in memory, and the one to mention for the follow-up.
+--- 3* | Quickselect | O(n) average · O(1) space
+Partition around a pivot. If the pivot lands on the index you want, you are done; otherwise recurse into **one** side only.
+```java
+class Solution {
+    public int findKthLargest(int[] nums, int k) {
+        int target = nums.length - k;        // k-th largest == target-th smallest
+        int lo = 0, hi = nums.length - 1;
+
+        while (true) {
+            int p = partition(nums, lo, hi);
+            if (p == target) return nums[p];
+            if (p < target) lo = p + 1;
+            else hi = p - 1;
+        }
+    }
+
+    private int partition(int[] a, int lo, int hi) {
+        int r = lo + new Random().nextInt(hi - lo + 1);   // randomise: kills the sorted-input case
+        swap(a, r, hi);
+
+        int pivot = a[hi], i = lo;
+        for (int j = lo; j < hi; j++) {
+            if (a[j] < pivot) swap(a, i++, j);
+        }
+        swap(a, i, hi);
+        return i;
+    }
+
+    private void swap(int[] a, int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; }
+}
+```
+> **Randomise the pivot**, or an already-sorted array makes it `O(n²)` — the single most common follow-up on this problem. Recursing into one side is what makes the expected work `n + n/2 + n/4 + ... = 2n`.
+=== 19 | Trapping Rain Water | LC 42 | Hard | Two Pointers | https://leetcode.com/problems/trapping-rain-water/
+tag: Two-pointer maxLeft/maxRight
+ask: Amazon, Google, Goldman Sachs, Apple, Flipkart
+--- 1 | Per-bar scan both ways | O(n²) time · O(1) space
+Water above bar `i` is `min(maxLeft(i), maxRight(i)) - height[i]`. **State this formula first** — both faster rungs are only cheaper ways to evaluate it.
+```java
+class Solution {
+    public int trap(int[] height) {
+        int total = 0;
+        for (int i = 0; i < height.length; i++) {
+            int leftMax = 0, rightMax = 0;
+            for (int l = 0; l <= i; l++) leftMax = Math.max(leftMax, height[l]);
+            for (int r = i; r < height.length; r++) rightMax = Math.max(rightMax, height[r]);
+            total += Math.min(leftMax, rightMax) - height[i];   // never negative: both >= height[i]
+        }
+        return total;
+    }
+}
+```
+> The two inner scans recompute prefix and suffix maxima `n` times over. Precompute them once.
+--- 2 | Precompute the two max arrays | O(n) time · O(n) space
+```java
+class Solution {
+    public int trap(int[] height) {
+        int n = height.length;
+        if (n == 0) return 0;
+        int[] leftMax = new int[n], rightMax = new int[n];
+
+        leftMax[0] = height[0];
+        for (int i = 1; i < n; i++) leftMax[i] = Math.max(leftMax[i - 1], height[i]);
+
+        rightMax[n - 1] = height[n - 1];
+        for (int i = n - 2; i >= 0; i--) rightMax[i] = Math.max(rightMax[i + 1], height[i]);
+
+        int total = 0;
+        for (int i = 0; i < n; i++) total += Math.min(leftMax[i], rightMax[i]) - height[i];
+        return total;
+    }
+}
+```
+> Same formula, each maximum computed once. Now ask: *do I ever need both full arrays at the same time?* At any bar only the **smaller** of the two matters.
+--- 3* | Two pointers | O(n) time · O(1) space
+Walk inwards from both ends. Whichever side is shorter is the binding constraint, so the water above it is already determined and can be banked immediately.
+```java
+class Solution {
+    public int trap(int[] height) {
+        int l = 0, r = height.length - 1;
+        int leftMax = 0, rightMax = 0, total = 0;
+
+        while (l < r) {
+            if (height[l] < height[r]) {
+                leftMax = Math.max(leftMax, height[l]);
+                total += leftMax - height[l];      // safe: some bar >= height[l] exists to the right
+                l++;
+            } else {
+                rightMax = Math.max(rightMax, height[r]);
+                total += rightMax - height[r];
+                r--;
+            }
+        }
+        return total;
+    }
+}
+```
+> The whole proof is one sentence: **if `height[l] < height[r]` then `min(leftMax, rightMax)` is `leftMax`**, whatever lies between — because `height[r]` alone already guarantees a taller wall on the right. Say that sentence and the solution is accepted.
+=== 20 | Validate Binary Search Tree | LC 98 | Medium | Trees (BST) | https://leetcode.com/problems/validate-binary-search-tree/
+tag: Min/max bound DFS or in-order check
+ask: Amazon, Meta, Microsoft, Bloomberg
+--- 1 | Check each node against its children only | O(n) time · O(h) stack — WRONG
+Write this only to name it and reject it: it is the trap answer, and saying why you rejected it is worth more than the code.
+```java
+class Solution {
+    public boolean isValidBST(TreeNode root) {      // INCORRECT -- for discussion only
+        if (root == null) return true;
+        if (root.left != null && root.left.val >= root.val) return false;
+        if (root.right != null && root.right.val <= root.val) return false;
+        return isValidBST(root.left) && isValidBST(root.right);
+    }
+}
+```
+> Fails on `[5,1,6,null,null,4,7]`: the `4` is a legal right-child of `6` but sits left of the root `5`. A BST constrains every node against **all** its ancestors, not just its parent.
+--- 2 | In-order traversal must be strictly increasing | O(n) time · O(h) stack
+An in-order walk of a BST visits values in sorted order, so just compare against the previous value.
+```java
+class Solution {
+    private Integer prev = null;
+
+    public boolean isValidBST(TreeNode root) {
+        if (root == null) return true;
+        if (!isValidBST(root.left)) return false;
+        if (prev != null && root.val <= prev) return false;   // strict: duplicates are invalid
+        prev = root.val;
+        return isValidBST(root.right);
+    }
+}
+```
+> Neat, and it dodges the `Integer.MIN_VALUE` edge case entirely. Uses instance state, so mention that it is single-use.
+--- 3* | DFS carrying (low, high) bounds | O(n) time · O(h) stack
+Every node inherits an open interval from its ancestors; going left tightens the ceiling, going right tightens the floor.
+```java
+class Solution {
+    public boolean isValidBST(TreeNode root) {
+        return valid(root, null, null);
+    }
+
+    // Long, not int: a node may legitimately hold Integer.MIN_VALUE / MAX_VALUE
+    private boolean valid(TreeNode node, Long low, Long high) {
+        if (node == null) return true;
+        if (low != null && node.val <= low) return false;
+        if (high != null && node.val >= high) return false;
+
+        return valid(node.left, low, (long) node.val)      // left subtree: ceiling = me
+            && valid(node.right, (long) node.val, high);   // right subtree: floor = me
+    }
+}
+```
+> **Use `Long`/`null` bounds, not `Integer.MIN_VALUE` sentinels** — a single-node tree holding `Integer.MIN_VALUE` would otherwise be reported invalid, and that is a real LeetCode test case.
+=== 21 | Group Anagrams | LC 49 | Medium | Arrays & Hashing | https://leetcode.com/problems/group-anagrams/
+tag: Sorted-key or 26-count key hashing
+ask: Amazon, Uber, Microsoft, Meta
+--- 1 | Compare every pair | O(n² · k log k) time · O(n·k) space
+Test each word against the representative of each existing group.
+```java
+class Solution {
+    public List<List<String>> groupAnagrams(String[] strs) {
+        List<List<String>> out = new ArrayList<>();
+        for (String s : strs) {
+            boolean placed = false;
+            for (List<String> group : out) {
+                if (isAnagram(s, group.get(0))) { group.add(s); placed = true; break; }
+            }
+            if (!placed) out.add(new ArrayList<>(List.of(s)));
+        }
+        return out;
+    }
+
+    private boolean isAnagram(String a, String b) {
+        char[] x = a.toCharArray(), y = b.toCharArray();
+        Arrays.sort(x);
+        Arrays.sort(y);
+        return Arrays.equals(x, y);
+    }
+}
+```
+> We are *searching* for the right group. Give every anagram class a canonical name and the group becomes a hash lookup.
+--- 2 | Sorted string as the key | O(n · k log k) time · O(n·k) space
+Anagrams share the same sorted letters, so the sorted string names the class.
+```java
+class Solution {
+    public List<List<String>> groupAnagrams(String[] strs) {
+        Map<String, List<String>> groups = new HashMap<>();
+        for (String s : strs) {
+            char[] c = s.toCharArray();
+            Arrays.sort(c);
+            groups.computeIfAbsent(new String(c), x -> new ArrayList<>()).add(s);
+        }
+        return new ArrayList<>(groups.values());
+    }
+}
+```
+> The answer most interviews accept. The `k log k` per word is the only remaining slack, and with a fixed 26-letter alphabet a count vector removes it.
+--- 3* | 26-count vector as the key | O(n · k) time · O(n·k) space
+```java
+class Solution {
+    public List<List<String>> groupAnagrams(String[] strs) {
+        Map<String, List<String>> groups = new HashMap<>();
+        for (String s : strs) {
+            int[] count = new int[26];
+            for (char c : s.toCharArray()) count[c - 'a']++;
+
+            StringBuilder key = new StringBuilder();
+            for (int i = 0; i < 26; i++) key.append('#').append(count[i]);   // "#1#0#2..."
+
+            groups.computeIfAbsent(key.toString(), x -> new ArrayList<>()).add(s);
+        }
+        return new ArrayList<>(groups.values());
+    }
+}
+```
+> **Separate the counts** with a delimiter. Concatenating raw digits collides: `[1,11]` and `[11,1]` both read as `"111"`. Do not use `int[]` as a `HashMap` key — arrays hash by identity.
+=== 22 | Subarray Sum Equals K | LC 560 | Medium | Prefix Sum | https://leetcode.com/problems/subarray-sum-equals-k/
+tag: Prefix sum + HashMap of counts
+ask: Amazon, Meta, Google, Swiggy, Zepto
+--- 1 | Every subarray, running sum | O(n²) time · O(1) space
+```java
+class Solution {
+    public int subarraySum(int[] nums, int k) {
+        int count = 0;
+        for (int i = 0; i < nums.length; i++) {
+            int sum = 0;
+            for (int j = i; j < nums.length; j++) {
+                sum += nums[j];
+                if (sum == k) count++;
+            }
+        }
+        return count;
+    }
+}
+```
+> Rewrite the condition: `sum(i..j) = prefix[j] - prefix[i-1]`, so `sum == k` means `prefix[i-1] == prefix[j] - k`. That is a *lookup*, not a scan.
+--- 2* | Prefix sums in a count map | O(n) time · O(n) space
+Walk once, and at each index ask how many earlier prefixes equal `running - k`. Each one starts a qualifying subarray ending here.
+```java
+class Solution {
+    public int subarraySum(int[] nums, int k) {
+        Map<Integer, Integer> seen = new HashMap<>();
+        seen.put(0, 1);              // the empty prefix: lets a subarray start at index 0
+
+        int running = 0, count = 0;
+        for (int x : nums) {
+            running += x;
+            count += seen.getOrDefault(running - k, 0);   // count BEFORE inserting
+            seen.merge(running, 1, Integer::sum);
+        }
+        return count;
+    }
+}
+```
+> **`seen.put(0, 1)` is the whole edge case**, and store *counts*, not booleans — the same prefix can recur. Sliding window does **not** work here: negative numbers break monotonicity, so do not offer it.
+=== 23 | Minimum Window Substring | LC 76 | Hard | Sliding Window | https://leetcode.com/problems/minimum-window-substring/
+tag: need/have counters, expand then shrink
+ask: Amazon, Meta, Uber, Microsoft
+--- 1 | Test every window | O(n² · k) time · O(k) space
+Enumerate all substrings, keep the shortest that covers `t`.
+```java
+class Solution {
+    public String minWindow(String s, String t) {
+        String best = "";
+        for (int i = 0; i < s.length(); i++) {
+            for (int j = i; j < s.length(); j++) {
+                String w = s.substring(i, j + 1);
+                if (covers(w, t) && (best.isEmpty() || w.length() < best.length())) best = w;
+            }
+        }
+        return best;
+    }
+
+    private boolean covers(String w, String t) {
+        Map<Character, Integer> need = new HashMap<>();
+        for (char c : t.toCharArray()) need.merge(c, 1, Integer::sum);
+        for (char c : w.toCharArray()) need.merge(c, -1, Integer::sum);
+        for (int v : need.values()) if (v > 0) return false;
+        return true;
+    }
+}
+```
+> Every window is re-counted from scratch. Maintain the counts incrementally instead, and never let the window shrink past the point where it is still valid.
+--- 2* | Expand, then shrink, with a `have` counter | O(n + m) time · O(k) space
+`have` counts how many *distinct required characters* are fully satisfied. When `have == required`, the window is valid — record it, then shrink from the left.
+```java
+class Solution {
+    public String minWindow(String s, String t) {
+        if (t.isEmpty() || s.length() < t.length()) return "";
+
+        Map<Character, Integer> need = new HashMap<>();
+        for (char c : t.toCharArray()) need.merge(c, 1, Integer::sum);
+
+        Map<Character, Integer> window = new HashMap<>();
+        int required = need.size(), have = 0;
+        int bestLen = Integer.MAX_VALUE, bestStart = 0, left = 0;
+
+        for (int right = 0; right < s.length(); right++) {
+            char c = s.charAt(right);
+            window.merge(c, 1, Integer::sum);
+            // == not >= : only count the moment this char becomes exactly satisfied
+            if (need.containsKey(c) && window.get(c).intValue() == need.get(c).intValue()) have++;
+
+            while (have == required) {                       // valid -> record, then shrink
+                if (right - left + 1 < bestLen) {
+                    bestLen = right - left + 1;
+                    bestStart = left;
+                }
+                char d = s.charAt(left++);
+                window.merge(d, -1, Integer::sum);
+                if (need.containsKey(d) && window.get(d) < need.get(d)) have--;
+            }
+        }
+        return bestLen == Integer.MAX_VALUE ? "" : s.substring(bestStart, bestStart + bestLen);
+    }
+}
+```
+> Three traps: **`==` not `>=`** when incrementing `have` (otherwise duplicates over-count); **record before shrinking**; and `window.get(c).intValue() == need.get(c).intValue()` — comparing boxed `Integer` with `==` silently fails above 127.
+=== 24 | Word Break | LC 139 | Medium | 1-D DP | https://leetcode.com/problems/word-break/
+tag: DP over prefixes + dictionary set
+ask: Amazon, Google, Meta, Uber
+--- 1 | Recursion over every split point | O(2^n) time · O(n) stack
+```java
+class Solution {
+    public boolean wordBreak(String s, List<String> wordDict) {
+        return go(s, 0, new HashSet<>(wordDict));
+    }
+
+    private boolean go(String s, int start, Set<String> dict) {
+        if (start == s.length()) return true;             // consumed the whole string
+        for (int end = start + 1; end <= s.length(); end++) {
+            if (dict.contains(s.substring(start, end)) && go(s, end, dict)) return true;
+        }
+        return false;
+    }
+}
+```
+> Blows up on `"aaaaaaab"` with dict `["a","aa","aaa"]` — the same `start` is re-solved along thousands of paths. The state is just `start`, so memoise it.
+--- 2 | Memoised recursion | O(n² · k) time · O(n) space
+```java
+class Solution {
+    public boolean wordBreak(String s, List<String> wordDict) {
+        return go(s, 0, new HashSet<>(wordDict), new Boolean[s.length()]);
+    }
+
+    private boolean go(String s, int start, Set<String> dict, Boolean[] memo) {
+        if (start == s.length()) return true;
+        if (memo[start] != null) return memo[start];
+
+        for (int end = start + 1; end <= s.length(); end++) {
+            if (dict.contains(s.substring(start, end)) && go(s, end, dict, memo)) {
+                return memo[start] = true;
+            }
+        }
+        return memo[start] = false;
+    }
+}
+```
+> `Boolean[]` (not `boolean[]`) so `null` means "not computed" — otherwise `false` and "unknown" are indistinguishable.
+--- 3* | Bottom-up DP over prefixes | O(n² · k) time · O(n) space
+`dp[i]` = "the first `i` characters are breakable". For each `i`, look back for a `j` where `dp[j]` holds and `s[j..i)` is a word.
+```java
+class Solution {
+    public boolean wordBreak(String s, List<String> wordDict) {
+        Set<String> dict = new HashSet<>(wordDict);       // O(1) lookups, not O(dict)
+        boolean[] dp = new boolean[s.length() + 1];
+        dp[0] = true;                                     // the empty prefix is breakable
+
+        for (int i = 1; i <= s.length(); i++) {
+            for (int j = 0; j < i; j++) {
+                if (dp[j] && dict.contains(s.substring(j, i))) {
+                    dp[i] = true;
+                    break;                                // one witness is enough
+                }
+            }
+        }
+        return dp[s.length()];
+    }
+}
+```
+> `dp[0] = true` is the seed the whole table grows from. Converting the dictionary to a `HashSet` matters — `List.contains` is `O(dict)` and turns this into `O(n²·dict)`.
+=== 25 | Search in Rotated Sorted Array | LC 33 | Medium | Binary Search | https://leetcode.com/problems/search-in-rotated-sorted-array/
+tag: Identify the sorted half
+ask: Amazon, Meta, Microsoft, Uber
+--- 1 | Linear scan | O(n) time · O(1) space
+Name it, then say the constraint that rules it out: the problem asks for `O(log n)`.
+```java
+class Solution {
+    public int search(int[] nums, int target) {
+        for (int i = 0; i < nums.length; i++) if (nums[i] == target) return i;
+        return -1;
+    }
+}
+```
+> Rotation breaks global sortedness, but **one half of any window is always sorted** — and that is enough to discard half the array per step.
+--- 2 | Find the pivot, then binary search once | O(log n) time · O(1) space
+Two clean phases: locate the rotation point, then search the half that can contain the target.
+```java
+class Solution {
+    public int search(int[] nums, int target) {
+        int lo = 0, hi = nums.length - 1;
+        while (lo < hi) {                       // find index of the minimum
+            int mid = lo + (hi - lo) / 2;
+            if (nums[mid] > nums[hi]) lo = mid + 1;
+            else hi = mid;
+        }
+        int pivot = lo;
+
+        int r = binary(nums, pivot, nums.length - 1, target);
+        return r != -1 ? r : binary(nums, 0, pivot - 1, target);
+    }
+
+    private int binary(int[] a, int lo, int hi, int target) {
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] == target) return mid;
+            if (a[mid] < target) lo = mid + 1;
+            else hi = mid - 1;
+        }
+        return -1;
+    }
+}
+```
+> Easier to reason about and easier to get right under pressure. Two passes though, and it can be folded into one.
+--- 3* | One modified binary search | O(log n) time · O(1) space
+```java
+class Solution {
+    public int search(int[] nums, int target) {
+        int lo = 0, hi = nums.length - 1;
+
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;               // never (lo + hi) / 2 -- overflow
+            if (nums[mid] == target) return mid;
+
+            if (nums[lo] <= nums[mid]) {                // LEFT half is sorted
+                if (target >= nums[lo] && target < nums[mid]) hi = mid - 1;
+                else lo = mid + 1;
+            } else {                                    // RIGHT half is sorted
+                if (target > nums[mid] && target <= nums[hi]) lo = mid + 1;
+                else hi = mid - 1;
+            }
+        }
+        return -1;
+    }
+}
+```
+> **`nums[lo] <= nums[mid]`, with the `=`** — for a two-element window `lo == mid`, and `<` misclassifies the half. Then test the target against the *sorted* half's inclusive ends; go the other way if it is not in range.
+=== 26 | Container With Most Water | LC 11 | Medium | Two Pointers | https://leetcode.com/problems/container-with-most-water/
+tag: Move the shorter wall inward
+ask: Amazon, Meta, Bloomberg, Google
+--- 1 | Every pair of walls | O(n²) time · O(1) space
+```java
+class Solution {
+    public int maxArea(int[] height) {
+        int best = 0;
+        for (int i = 0; i < height.length; i++) {
+            for (int j = i + 1; j < height.length; j++) {
+                best = Math.max(best, (j - i) * Math.min(height[i], height[j]));
+            }
+        }
+        return best;
+    }
+}
+```
+> Area is `width × min(walls)`. Start at maximum width and shrink — but shrink *deliberately*, discarding only pairs that cannot beat what we have.
+--- 2* | Two pointers, move the shorter wall | O(n) time · O(1) space
+```java
+class Solution {
+    public int maxArea(int[] height) {
+        int l = 0, r = height.length - 1, best = 0;
+
+        while (l < r) {
+            best = Math.max(best, (r - l) * Math.min(height[l], height[r]));
+            if (height[l] < height[r]) l++;      // the short wall caps us -- only it can improve
+            else r--;
+        }
+        return best;
+    }
+}
+```
+> **The discard proof, say it out loud:** if `height[l] < height[r]`, then every pair using `l` with a *nearer* right wall has no more height and strictly less width, so all of them are dominated. Moving the shorter wall throws away only losers.
+=== 27 | Find Median from Data Stream | LC 295 | Hard | Heap (Two Heaps) | https://leetcode.com/problems/find-median-from-data-stream/
+tag: Max-heap low half + min-heap high half
+ask: Amazon, Google, Microsoft, Uber, PhonePe
+--- 1 | Keep a list, sort on every query | O(1) add · O(n log n) find
+```java
+class MedianFinder {
+    private final List<Integer> nums = new ArrayList<>();
+
+    public void addNum(int num) { nums.add(num); }
+
+    public double findMedian() {
+        Collections.sort(nums);
+        int n = nums.size();
+        return n % 2 == 1 ? nums.get(n / 2)
+                          : (nums.get(n / 2 - 1) + nums.get(n / 2)) / 2.0;
+    }
+}
+```
+> Re-sorts data that was already sorted a moment ago. Insert in the right place instead.
+--- 2 | Sorted insertion via binary search | O(n) add · O(1) find
+`Collections.binarySearch` finds the slot in `O(log n)`, but the array shift is still `O(n)`.
+```java
+class MedianFinder {
+    private final List<Integer> nums = new ArrayList<>();
+
+    public void addNum(int num) {
+        int pos = Collections.binarySearch(nums, num);
+        if (pos < 0) pos = -pos - 1;          // not found: -(insertion point) - 1
+        nums.add(pos, num);                   // the O(n) shift
+    }
+
+    public double findMedian() {
+        int n = nums.size();
+        return n % 2 == 1 ? nums.get(n / 2)
+                          : (nums.get(n / 2 - 1) + nums.get(n / 2)) / 2.0;
+    }
+}
+```
+> Better, but we are maintaining full order when the median only needs the **middle two** elements. Two heaps deliver exactly those.
+--- 3* | Two heaps | O(log n) add · O(1) find
+`low` is a max-heap of the smaller half, `high` a min-heap of the larger half. The median sits at one or both tops.
+```java
+class MedianFinder {
+    // invariant: low.size() == high.size(), or low.size() == high.size() + 1
+    private final PriorityQueue<Integer> low  = new PriorityQueue<>(Comparator.reverseOrder());
+    private final PriorityQueue<Integer> high = new PriorityQueue<>();
+
+    public void addNum(int num) {
+        low.offer(num);                 // 1. always push left
+        high.offer(low.poll());         // 2. hand its largest to the right (keeps order correct)
+        if (high.size() > low.size()) { // 3. rebalance so low is never smaller
+            low.offer(high.poll());
+        }
+    }
+
+    public double findMedian() {
+        if (low.size() > high.size()) return low.peek();
+        return (low.peek() + high.peek()) / 2.0;
+    }
+}
+```
+> **The push-then-hand-over dance is what keeps the halves correctly ordered** — pushing straight into `high` would let a small number sit on the wrong side. Divide by `2.0`, not `2`, or integer division eats the `.5`.
+=== 28 | Meeting Rooms II | LC 253 | Medium | Intervals / Heap | https://leetcode.com/problems/meeting-rooms-ii/
+tag: Min-heap of end times, or sweep line
+ask: Amazon, Meta, Google, Uber, Bloomberg
+--- 1 | Count overlaps at every start | O(n²) time · O(1) space
+The answer is the maximum number of simultaneously active meetings; check each start time against all meetings.
+```java
+class Solution {
+    public int minMeetingRooms(int[][] intervals) {
+        int best = 0;
+        for (int[] a : intervals) {
+            int active = 0;
+            for (int[] b : intervals) {
+                if (b[0] <= a[0] && a[0] < b[1]) active++;   // b is running at a's start
+            }
+            best = Math.max(best, active);
+        }
+        return best;
+    }
+}
+```
+> Peaks can only occur at a start time, so this is correct — it just rescans everything. Process meetings in time order and the count becomes incremental.
+--- 2 | Min-heap of end times | O(n log n) time · O(n) space
+Sort by start. The heap holds the end times of the rooms in use; if the earliest-freeing room is done, reuse it.
+```java
+class Solution {
+    public int minMeetingRooms(int[][] intervals) {
+        if (intervals.length == 0) return 0;
+        Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));
+
+        PriorityQueue<Integer> ends = new PriorityQueue<>();   // end times of busy rooms
+        for (int[] m : intervals) {
+            if (!ends.isEmpty() && ends.peek() <= m[0]) ends.poll();   // a room freed up
+            ends.offer(m[1]);
+        }
+        return ends.size();                                    // rooms never released = peak
+    }
+}
+```
+> `<=` not `<`: a meeting ending at 10 and one starting at 10 share a room. The heap size at the end *is* the answer, because rooms are only ever added at a new peak.
+--- 3* | Sweep line on sorted start/end arrays | O(n log n) time · O(n) space
+Forget which meeting is which. Sort starts and ends separately, then sweep: a start increments the count, an end decrements it.
+```java
+class Solution {
+    public int minMeetingRooms(int[][] intervals) {
+        int n = intervals.length;
+        int[] starts = new int[n], ends = new int[n];
+        for (int i = 0; i < n; i++) { starts[i] = intervals[i][0]; ends[i] = intervals[i][1]; }
+        Arrays.sort(starts);
+        Arrays.sort(ends);
+
+        int rooms = 0, best = 0, s = 0, e = 0;
+        while (s < n) {
+            if (starts[s] < ends[e]) {      // next event is a start -> occupy a room
+                rooms++;
+                s++;
+                best = Math.max(best, rooms);
+            } else {                        // next event is an end -> release a room
+                rooms--;
+                e++;
+            }
+        }
+        return best;
+    }
+}
+```
+> **Both events must move the counter** — a start increments, an end decrements; only tracking starts is the classic broken version. `starts[s] < ends[e]` strictly, so a meeting ending at 10 and one starting at 10 share a room. No heap and no objects — the same sweep powers "car pooling" and "my calendar" problems.
+=== 29 | Rotting Oranges | LC 994 | Medium | Graphs (Multi-source BFS) | https://leetcode.com/problems/rotting-oranges/
+tag: Seed queue with all rotten, BFS levels
+ask: Amazon, Google, Microsoft, Uber
+--- 1 | Simulate one minute at a time | O((m·n)²) time · O(m·n) space
+Sweep the grid each minute, rotting neighbours of anything already rotten. Correct and easy to explain.
+```java
+class Solution {
+    public int orangesRotting(int[][] grid) {
+        int m = grid.length, n = grid[0].length, minutes = 0;
+        while (true) {
+            List<int[]> toRot = new ArrayList<>();
+            for (int i = 0; i < m; i++) {
+                for (int j = 0; j < n; j++) {
+                    if (grid[i][j] != 2) continue;
+                    if (i > 0     && grid[i-1][j] == 1) toRot.add(new int[]{i-1, j});
+                    if (i < m - 1 && grid[i+1][j] == 1) toRot.add(new int[]{i+1, j});
+                    if (j > 0     && grid[i][j-1] == 1) toRot.add(new int[]{i, j-1});
+                    if (j < n - 1 && grid[i][j+1] == 1) toRot.add(new int[]{i, j+1});
+                }
+            }
+            if (toRot.isEmpty()) break;
+            for (int[] c : toRot) grid[c[0]][c[1]] = 2;
+            minutes++;
+        }
+        for (int[] row : grid) for (int v : row) if (v == 1) return -1;
+        return minutes;
+    }
+}
+```
+> A full grid sweep per minute. But "spread one step per minute from many sources at once" is the definition of **multi-source BFS** — and BFS already counts levels.
+--- 2* | Multi-source BFS | O(m·n) time · O(m·n) space
+Seed the queue with *every* rotten orange, then process level by level. Each level is one minute.
+```java
+class Solution {
+    public int orangesRotting(int[][] grid) {
+        int m = grid.length, n = grid[0].length, fresh = 0;
+        Deque<int[]> q = new ArrayDeque<>();
+
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                if (grid[i][j] == 2) q.add(new int[]{i, j});   // ALL rotten are level 0
+                else if (grid[i][j] == 1) fresh++;
+            }
+        }
+        if (fresh == 0) return 0;                              // nothing to rot -> 0, not -1
+
+        int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
+        int minutes = 0;
+        while (!q.isEmpty() && fresh > 0) {
+            int levelSize = q.size();
+            for (int k = 0; k < levelSize; k++) {
+                int[] cur = q.poll();
+                for (int[] d : dirs) {
+                    int r = cur[0] + d[0], c = cur[1] + d[1];
+                    if (r < 0 || r >= m || c < 0 || c >= n || grid[r][c] != 1) continue;
+                    grid[r][c] = 2;
+                    fresh--;
+                    q.add(new int[]{r, c});
+                }
+            }
+            minutes++;                                         // one level == one minute
+        }
+        return fresh == 0 ? minutes : -1;
+    }
+}
+```
+> Two edge cases decide this problem: **no fresh oranges returns `0`** even with no rotten ones, and any orange still fresh at the end returns `-1`. The `fresh > 0` loop guard is what stops `minutes` over-counting by one.
+=== 30 | Implement Trie (Prefix Tree) | LC 208 | Medium | Tries | https://leetcode.com/problems/implement-trie-prefix-tree/
+tag: Children map + isEnd flag
+ask: Amazon, Google, Microsoft, Uber
+--- 1 | Store the words in a set | O(1) insert · O(n·k) startsWith
+Say it and reject it: a `HashSet` gives exact lookup but prefix search degrades to a full scan, which is the one thing a trie exists for.
+```java
+class Trie {
+    private final Set<String> words = new HashSet<>();
+
+    public void insert(String word) { words.add(word); }
+
+    public boolean search(String word) { return words.contains(word); }
+
+    public boolean startsWith(String prefix) {
+        for (String w : words) if (w.startsWith(prefix)) return true;   // O(n·k)
+        return false;
+    }
+}
+```
+> `startsWith` scans every stored word. Share the prefixes structurally and the query cost drops to the prefix's own length.
+--- 2* | Node with a 26-slot child array | O(k) per operation · O(total chars · 26) space
+One node per character position; `isEnd` marks that a word stops here. All three operations are the same walk.
+```java
+class Trie {
+    private static class Node {
+        Node[] next = new Node[26];      // fixed alphabet -> array beats HashMap
+        boolean isEnd;
+    }
+
+    private final Node root = new Node();
+
+    public void insert(String word) {
+        Node cur = root;
+        for (char c : word.toCharArray()) {
+            int i = c - 'a';
+            if (cur.next[i] == null) cur.next[i] = new Node();
+            cur = cur.next[i];
+        }
+        cur.isEnd = true;                // "app" inside "apple" needs this flag
+    }
+
+    public boolean search(String word) {
+        Node n = walk(word);
+        return n != null && n.isEnd;     // must be a terminal, not just a path
+    }
+
+    public boolean startsWith(String prefix) {
+        return walk(prefix) != null;     // existing path is enough
+    }
+
+    private Node walk(String s) {
+        Node cur = root;
+        for (char c : s.toCharArray()) {
+            cur = cur.next[c - 'a'];
+            if (cur == null) return null;
+        }
+        return cur;
+    }
+}
+```
+> **`search` and `startsWith` differ by exactly one check: `isEnd`.** Factor the walk out and the class is fifteen lines. Use a `Map<Character, Node>` instead if the alphabet is unicode or sparse.
+=== 31 | Clone Graph | LC 133 | Medium | Graphs | https://leetcode.com/problems/clone-graph/
+tag: DFS/BFS + old->new visited map
+ask: Amazon, Meta, Google, Uber
+--- 1 | DFS with an old-to-new map | O(V + E) time · O(V) space
+The map does double duty: it is the visited set *and* the place clones are looked up, which is what stops cycles from recursing forever.
+```java
+class Solution {
+    private final Map<Node, Node> clones = new HashMap<>();   // original -> copy
+
+    public Node cloneGraph(Node node) {
+        if (node == null) return null;
+        if (clones.containsKey(node)) return clones.get(node);   // already cloned -> reuse
+
+        Node copy = new Node(node.val);
+        clones.put(node, copy);                                  // register BEFORE recursing
+        for (Node nb : node.neighbors) {
+            copy.neighbors.add(cloneGraph(nb));
+        }
+        return copy;
+    }
+}
+```
+> **Put the clone in the map before you recurse.** Register afterwards and a two-node cycle recurses until the stack dies. `O(V)` stack, so offer BFS if the graph could be deep.
+--- 2* | BFS with the same map | O(V + E) time · O(V) space
+Identical idea, explicit queue — no recursion depth to worry about.
+```java
+class Solution {
+    public Node cloneGraph(Node node) {
+        if (node == null) return null;
+
+        Map<Node, Node> clones = new HashMap<>();
+        clones.put(node, new Node(node.val));
+
+        Deque<Node> q = new ArrayDeque<>();
+        q.add(node);
+
+        while (!q.isEmpty()) {
+            Node cur = q.poll();
+            for (Node nb : cur.neighbors) {
+                if (!clones.containsKey(nb)) {          // first time seeing nb
+                    clones.put(nb, new Node(nb.val));
+                    q.add(nb);
+                }
+                clones.get(cur).neighbors.add(clones.get(nb));   // wire the copies together
+            }
+        }
+        return clones.get(node);
+    }
+}
+```
+> Create the node on discovery, wire the edge every time you traverse it. Both rungs are `O(V+E)`; pick whichever you can write cleanly and say why.
+=== 32 | Serialize and Deserialize Binary Tree | LC 297 | Hard | Trees | https://leetcode.com/problems/serialize-and-deserialize-binary-tree/
+tag: Pre-order with null markers
+ask: Amazon, Meta, Google, LinkedIn
+--- 1 | Level-order with null markers | O(n) time · O(n) space
+BFS out, BFS back in. Readable, and the encoding looks like the LeetCode input format.
+```java
+public class Codec {
+    public String serialize(TreeNode root) {
+        if (root == null) return "";
+        StringBuilder sb = new StringBuilder();
+        Queue<TreeNode> q = new LinkedList<>();  // LinkedList, not ArrayDeque: we enqueue nulls
+        q.add(root);
+        while (!q.isEmpty()) {
+            TreeNode n = q.poll();
+            if (n == null) { sb.append("#,"); continue; }
+            sb.append(n.val).append(',');
+            q.add(n.left);                       // nulls go in, and come out as '#'
+            q.add(n.right);
+        }
+        return sb.toString();
+    }
+
+    public TreeNode deserialize(String data) {
+        if (data.isEmpty()) return null;
+        String[] t = data.split(",");
+        TreeNode root = new TreeNode(Integer.parseInt(t[0]));
+        Deque<TreeNode> q = new ArrayDeque<>();
+        q.add(root);
+        int i = 1;
+        while (!q.isEmpty() && i < t.length) {
+            TreeNode parent = q.poll();
+            if (!t[i].equals("#")) {
+                parent.left = new TreeNode(Integer.parseInt(t[i]));
+                q.add(parent.left);
+            }
+            i++;
+            if (i < t.length && !t[i].equals("#")) {
+                parent.right = new TreeNode(Integer.parseInt(t[i]));
+                q.add(parent.right);
+            }
+            i++;
+        }
+        return root;
+    }
+}
+```
+> Two things bite here: the serialize queue **must be a `LinkedList`**, because `ArrayDeque` throws on a null element and nulls are exactly what we are encoding; and the index bookkeeping in `deserialize` is fiddly. Pre-order removes both — the reader consumes tokens in exactly the order the writer produced them.
+--- 2* | Pre-order with null markers | O(n) time · O(n) space
+Write `root, left, right`. Reading back, each call takes the next token and recurses — the structure rebuilds itself.
+```java
+public class Codec {
+    public String serialize(TreeNode root) {
+        StringBuilder sb = new StringBuilder();
+        write(root, sb);
+        return sb.toString();
+    }
+
+    private void write(TreeNode n, StringBuilder sb) {
+        if (n == null) { sb.append("#,"); return; }    // the null marker IS the structure
+        sb.append(n.val).append(',');
+        write(n.left, sb);
+        write(n.right, sb);
+    }
+
+    public TreeNode deserialize(String data) {
+        Deque<String> tokens = new ArrayDeque<>(Arrays.asList(data.split(",")));
+        return read(tokens);
+    }
+
+    private TreeNode read(Deque<String> tokens) {
+        String t = tokens.poll();                     // consume exactly one token per call
+        if (t == null || t.equals("#")) return null;
+        TreeNode n = new TreeNode(Integer.parseInt(t));
+        n.left = read(tokens);                        // same order the writer used
+        n.right = read(tokens);
+        return n;
+    }
+}
+```
+> **Null markers are non-negotiable** — pre-order alone cannot reconstruct a binary tree, which is why "just pre-order plus in-order" is a worse answer here. A queue of tokens as shared cursor is what keeps `read` to five lines.
+=== 33 | Maximum Depth of Binary Tree | LC 104 | Easy | Trees | https://leetcode.com/problems/maximum-depth-of-binary-tree/
+tag: DFS depth recursion
+ask: Amazon, Google, LinkedIn
+--- 1* | Recursive DFS | O(n) time · O(h) stack
+```java
+class Solution {
+    public int maxDepth(TreeNode root) {
+        if (root == null) return 0;
+        return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
+    }
+}
+```
+> Two lines and there is no brute force to improve on. Get it out fast, then volunteer the iterative version — that is what earns the follow-up.
+--- 2 | BFS, counting levels | O(n) time · O(w) space
+The answer if the interviewer says "now without recursion", or if the tree could be 10⁵ nodes deep.
+```java
+class Solution {
+    public int maxDepth(TreeNode root) {
+        if (root == null) return 0;
+        Deque<TreeNode> q = new ArrayDeque<>();
+        q.add(root);
+        int depth = 0;
+
+        while (!q.isEmpty()) {
+            int levelSize = q.size();
+            for (int i = 0; i < levelSize; i++) {
+                TreeNode n = q.poll();
+                if (n.left != null) q.add(n.left);
+                if (n.right != null) q.add(n.right);
+            }
+            depth++;                       // one full level consumed
+        }
+        return depth;
+    }
+}
+```
+> Same level-snapshot pattern as LC 102. Mention that a degenerate (linked-list-shaped) tree makes the recursive version `O(n)` stack, and this one `O(1)` queue.
+=== 34 | Climbing Stairs | LC 70 | Easy | 1-D DP | https://leetcode.com/problems/climbing-stairs/
+tag: Fibonacci DP, O(1) rolling
+ask: Amazon, Google, Adobe, Apple
+--- 1 | Plain recursion | O(2^n) time · O(n) stack
+```java
+class Solution {
+    public int climbStairs(int n) {
+        if (n <= 2) return n;                                    // 1 step -> 1 way, 2 -> 2
+        return climbStairs(n - 1) + climbStairs(n - 2);
+    }
+}
+```
+> It is Fibonacci, and it recomputes the same subtree exponentially often. `n = 45` already takes seconds.
+--- 2 | Memoised / tabulated | O(n) time · O(n) space
+```java
+class Solution {
+    public int climbStairs(int n) {
+        if (n <= 2) return n;
+        int[] dp = new int[n + 1];
+        dp[1] = 1;
+        dp[2] = 2;
+        for (int i = 3; i <= n; i++) dp[i] = dp[i - 1] + dp[i - 2];
+        return dp[n];
+    }
+}
+```
+> Linear, but the table keeps `n` values when the recurrence only ever reads the last **two**.
+--- 3* | Two rolling variables | O(n) time · O(1) space
+```java
+class Solution {
+    public int climbStairs(int n) {
+        if (n <= 2) return n;
+        int prev = 1, cur = 2;                 // ways to reach step 1 and step 2
+        for (int i = 3; i <= n; i++) {
+            int next = prev + cur;
+            prev = cur;
+            cur = next;
+        }
+        return cur;
+    }
+}
+```
+> This "table → two variables" collapse is the single most reusable DP move; it also finishes LC 198, LC 746 and LC 121. Say the phrase **"the recurrence only looks back two steps, so I only need two variables"**.
+=== 35 | House Robber | LC 198 | Medium | 1-D DP | https://leetcode.com/problems/house-robber/
+tag: rob vs skip, two rolling vars
+ask: Amazon, Google, LinkedIn
+--- 1 | Recursion on rob-or-skip | O(2^n) time · O(n) stack
+```java
+class Solution {
+    public int rob(int[] nums) {
+        return go(nums, 0);
+    }
+
+    private int go(int[] nums, int i) {
+        if (i >= nums.length) return 0;
+        int robIt = nums[i] + go(nums, i + 2);   // taking i forbids i+1
+        int skipIt = go(nums, i + 1);
+        return Math.max(robIt, skipIt);
+    }
+}
+```
+> Two branches per house. The state is only `i`, so the tree collapses into a line.
+--- 2 | Bottom-up table | O(n) time · O(n) space
+```java
+class Solution {
+    public int rob(int[] nums) {
+        int n = nums.length;
+        if (n == 1) return nums[0];
+
+        int[] dp = new int[n];
+        dp[0] = nums[0];
+        dp[1] = Math.max(nums[0], nums[1]);      // best of the first two, not their sum
+        for (int i = 2; i < n; i++) {
+            dp[i] = Math.max(dp[i - 1], nums[i] + dp[i - 2]);
+        }
+        return dp[n - 1];
+    }
+}
+```
+> Note `dp[1]`: it is a `max`, not a sum — adjacent houses cannot both be robbed.
+--- 3* | Two rolling variables | O(n) time · O(1) space
+```java
+class Solution {
+    public int rob(int[] nums) {
+        int skip = 0, take = 0;     // skip = best excluding prev house, take = best including it
+        for (int x : nums) {
+            int newTake = skip + x;             // rob this one: add to the best that skipped prev
+            skip = Math.max(skip, take);        // skip this one: carry the better of the two
+            take = newTake;
+        }
+        return Math.max(skip, take);
+    }
+}
+```
+> **Compute `newTake` before overwriting `skip`** — the classic sequencing bug. Handles `n == 1` and even the empty array with no special cases. LC 213 (circular street) is this run twice: houses `0..n-2`, then `1..n-1`.
+=== 36 | Longest Increasing Subsequence | LC 300 | Medium | 1-D DP / Binary Search | https://leetcode.com/problems/longest-increasing-subsequence/
+tag: O(n²) DP or patience O(n log n)
+ask: Amazon, Google, Microsoft
+--- 1 | Recursion over take/skip | O(2^n) time · O(n) stack
+```java
+class Solution {
+    public int lengthOfLIS(int[] nums) {
+        return go(nums, 0, Integer.MIN_VALUE);
+    }
+
+    private int go(int[] nums, int i, int prev) {
+        if (i == nums.length) return 0;
+        int skip = go(nums, i + 1, prev);
+        int take = 0;
+        if (nums[i] > prev) take = 1 + go(nums, i + 1, nums[i]);   // only if it keeps increasing
+        return Math.max(skip, take);
+    }
+}
+```
+> The state is `(i, prev)` — awkward to memoise. Re-frame it as *"the longest increasing subsequence that ends exactly at `i`"*, and the state becomes a single index.
+--- 2 | O(n²) DP ending at each index | O(n²) time · O(n) space
+```java
+class Solution {
+    public int lengthOfLIS(int[] nums) {
+        int[] dp = new int[nums.length];
+        Arrays.fill(dp, 1);                    // every element alone is a subsequence of length 1
+        int best = 1;
+
+        for (int i = 1; i < nums.length; i++) {
+            for (int j = 0; j < i; j++) {
+                if (nums[j] < nums[i]) dp[i] = Math.max(dp[i], dp[j] + 1);
+            }
+            best = Math.max(best, dp[i]);
+        }
+        return best;
+    }
+}
+```
+> The answer that passes and that you should be able to write cold. `best` is the max over the whole table, **not** `dp[n-1]`.
+--- 3* | Patience sorting with binary search | O(n log n) time · O(n) space
+Keep `tails[len]` = the smallest possible tail of an increasing subsequence of length `len+1`. It is sorted, so binary search places each number.
+```java
+class Solution {
+    public int lengthOfLIS(int[] nums) {
+        int[] tails = new int[nums.length];
+        int size = 0;
+
+        for (int x : nums) {
+            int lo = 0, hi = size;
+            while (lo < hi) {                       // lower_bound: first tail >= x
+                int mid = lo + (hi - lo) / 2;
+                if (tails[mid] < x) lo = mid + 1;
+                else hi = mid;
+            }
+            tails[lo] = x;                          // replace it, or extend if lo == size
+            if (lo == size) size++;
+        }
+        return size;
+    }
+}
+```
+> `tails` is **not** an LIS — only its *length* is meaningful. Use lower-bound (`< x`) for strictly increasing; switch to upper-bound (`<= x`) for the non-decreasing variant. Say "patience sorting" and explain the invariant in one sentence.
+=== 37 | Edit Distance | LC 72 | Medium | 2-D DP | https://leetcode.com/problems/edit-distance/
+tag: Levenshtein 2-D grid DP
+ask: Amazon, Google, Microsoft, Uber
+--- 1 | Recursion on three operations | O(3^(m+n)) time · O(m+n) stack
+```java
+class Solution {
+    public int minDistance(String a, String b) {
+        return go(a, b, a.length(), b.length());
+    }
+
+    private int go(String a, String b, int i, int j) {
+        if (i == 0) return j;                                  // insert the rest of b
+        if (j == 0) return i;                                  // delete the rest of a
+        if (a.charAt(i - 1) == b.charAt(j - 1)) return go(a, b, i - 1, j - 1);   // free match
+
+        return 1 + Math.min(go(a, b, i - 1, j - 1),            // replace
+                   Math.min(go(a, b, i, j - 1),                // insert
+                            go(a, b, i - 1, j)));              // delete
+    }
+}
+```
+> Three branches, and only `(i, j)` matters — so the whole thing is a grid of `m × n` distinct subproblems. Fill it.
+--- 2* | Bottom-up 2-D table | O(m·n) time · O(m·n) space
+`dp[i][j]` = edits to turn the first `i` chars of `a` into the first `j` of `b`.
+```java
+class Solution {
+    public int minDistance(String a, String b) {
+        int m = a.length(), n = b.length();
+        int[][] dp = new int[m + 1][n + 1];
+
+        for (int i = 0; i <= m; i++) dp[i][0] = i;      // deleting all of a
+        for (int j = 0; j <= n; j++) dp[0][j] = j;      // inserting all of b
+
+        for (int i = 1; i <= m; i++) {
+            for (int j = 1; j <= n; j++) {
+                if (a.charAt(i - 1) == b.charAt(j - 1)) {
+                    dp[i][j] = dp[i - 1][j - 1];        // characters match: no cost
+                } else {
+                    dp[i][j] = 1 + Math.min(dp[i - 1][j - 1],              // replace
+                                   Math.min(dp[i][j - 1], dp[i - 1][j]));  // insert / delete
+                }
+            }
+        }
+        return dp[m][n];
+    }
+}
+```
+> **Draw the grid and label the three arrows** — diagonal = replace, left = insert, up = delete. Getting the base row and column right is most of the problem.
+--- 3 | Two rolling rows | O(m·n) time · O(min(m,n)) space
+Each cell reads only the row above and the cell to its left, so two rows suffice.
+```java
+class Solution {
+    public int minDistance(String a, String b) {
+        int m = a.length(), n = b.length();
+        int[] prev = new int[n + 1], cur = new int[n + 1];
+        for (int j = 0; j <= n; j++) prev[j] = j;
+
+        for (int i = 1; i <= m; i++) {
+            cur[0] = i;
+            for (int j = 1; j <= n; j++) {
+                if (a.charAt(i - 1) == b.charAt(j - 1)) cur[j] = prev[j - 1];
+                else cur[j] = 1 + Math.min(prev[j - 1], Math.min(cur[j - 1], prev[j]));
+            }
+            int[] t = prev; prev = cur; cur = t;        // swap, do not allocate
+        }
+        return prev[n];
+    }
+}
+```
+> Offer this only after the 2-D version is on the board and correct. Note the answer ends up in `prev` after the final swap — an easy off-by-one to fumble.
+=== 38 | Longest Common Subsequence | LC 1143 | Medium | 2-D DP | https://leetcode.com/problems/longest-common-subsequence/
+tag: Classic 2-D grid DP
+ask: Amazon, Google, Microsoft
+--- 1 | Recursion on match / skip either | O(2^(m+n)) time · O(m+n) stack
+```java
+class Solution {
+    public int longestCommonSubsequence(String a, String b) {
+        return go(a, b, 0, 0);
+    }
+
+    private int go(String a, String b, int i, int j) {
+        if (i == a.length() || j == b.length()) return 0;
+        if (a.charAt(i) == b.charAt(j)) return 1 + go(a, b, i + 1, j + 1);   // take the match
+        return Math.max(go(a, b, i + 1, j), go(a, b, i, j + 1));             // skip one side
+    }
+}
+```
+> Same shape as Edit Distance: state is `(i, j)`, so `m × n` subproblems. The recurrence is already the DP — just tabulate it.
+--- 2* | Bottom-up 2-D table | O(m·n) time · O(m·n) space
+```java
+class Solution {
+    public int longestCommonSubsequence(String a, String b) {
+        int m = a.length(), n = b.length();
+        int[][] dp = new int[m + 1][n + 1];      // dp[i][j] = LCS of a[0..i) and b[0..j)
+
+        for (int i = 1; i <= m; i++) {
+            for (int j = 1; j <= n; j++) {
+                if (a.charAt(i - 1) == b.charAt(j - 1)) {
+                    dp[i][j] = dp[i - 1][j - 1] + 1;                  // matched: extend diagonal
+                } else {
+                    dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);  // drop one character
+                }
+            }
+        }
+        return dp[m][n];
+    }
+}
+```
+> Row and column `0` are already `0`, so there is no base case to write. **Match extends the diagonal; mismatch takes the better neighbour** — one sentence, and the grid follows.
+--- 3 | Two rolling rows | O(m·n) time · O(n) space
+```java
+class Solution {
+    public int longestCommonSubsequence(String a, String b) {
+        int m = a.length(), n = b.length();
+        int[] prev = new int[n + 1], cur = new int[n + 1];
+
+        for (int i = 1; i <= m; i++) {
+            for (int j = 1; j <= n; j++) {
+                if (a.charAt(i - 1) == b.charAt(j - 1)) cur[j] = prev[j - 1] + 1;
+                else cur[j] = Math.max(prev[j], cur[j - 1]);
+            }
+            int[] t = prev; prev = cur; cur = t;
+            Arrays.fill(cur, 0);                  // clear the row you are about to reuse
+        }
+        return prev[n];
+    }
+}
+```
+> **Clear the reused row.** Stale values from two rows ago give silently wrong answers — the most common bug in every rolling-array DP. If the interviewer wants the actual subsequence, keep the full 2-D table and walk back from `dp[m][n]`.
+=== 39 | Merge Two Sorted Lists | LC 21 | Easy | Linked List | https://leetcode.com/problems/merge-two-sorted-lists/
+tag: Dummy head + splice
+ask: Amazon, Microsoft, Apple
+--- 1* | Dummy head, iterative splice | O(m+n) time · O(1) space
+The dummy node means the first insertion is not a special case — that is the entire trick.
+```java
+class Solution {
+    public ListNode mergeTwoLists(ListNode a, ListNode b) {
+        ListNode dummy = new ListNode(0), tail = dummy;
+
+        while (a != null && b != null) {
+            if (a.val <= b.val) { tail.next = a; a = a.next; }
+            else                { tail.next = b; b = b.next; }
+            tail = tail.next;
+        }
+        tail.next = (a != null) ? a : b;      // one list is empty; attach the whole remainder
+        return dummy.next;
+    }
+}
+```
+> **Attach the remainder, do not loop over it** — the rest is already sorted and already linked. `<=` keeps the merge stable. Return `dummy.next`, never `dummy`.
+--- 2 | Recursive | O(m+n) time · O(m+n) stack
+Worth offering for its brevity; reject it for long lists.
+```java
+class Solution {
+    public ListNode mergeTwoLists(ListNode a, ListNode b) {
+        if (a == null) return b;
+        if (b == null) return a;
+
+        if (a.val <= b.val) {
+            a.next = mergeTwoLists(a.next, b);
+            return a;
+        } else {
+            b.next = mergeTwoLists(a, b.next);
+            return b;
+        }
+    }
+}
+```
+> Four lines, `O(m+n)` stack. This is also the merge step inside LC 23 and inside merge sort on a linked list (LC 148), so it is worth having in your fingers.
+=== 40 | Linked List Cycle | LC 141 | Easy | Linked List | https://leetcode.com/problems/linked-list-cycle/
+tag: Floyd fast/slow pointers
+ask: Amazon, Microsoft, Bloomberg
+--- 1 | Hash set of visited nodes | O(n) time · O(n) space
+```java
+class Solution {
+    public boolean hasCycle(ListNode head) {
+        Set<ListNode> seen = new HashSet<>();          // identity, not values
+        for (ListNode p = head; p != null; p = p.next) {
+            if (!seen.add(p)) return true;             // add returns false -> been here before
+        }
+        return false;
+    }
+}
+```
+> Perfectly correct, and the right answer if asked to also *return* the repeated node. The `O(n)` memory is the only weakness.
+--- 2* | Floyd's tortoise and hare | O(n) time · O(1) space
+Two pointers at different speeds. On a cycle the gap closes by one per step, so they must meet; without a cycle `fast` runs off the end.
+```java
+class Solution {
+    public boolean hasCycle(ListNode head) {
+        ListNode slow = head, fast = head;
+
+        while (fast != null && fast.next != null) {    // both checks: fast moves twice
+            slow = slow.next;
+            fast = fast.next.next;
+            if (slow == fast) return true;
+        }
+        return false;
+    }
+}
+```
+> **Guard `fast != null && fast.next != null`** — dropping either NPEs on an even-length list. The proof to say out loud: *inside a loop the distance between them shrinks by exactly one each step, so it reaches zero.* LC 142 continues from the meeting point: reset one pointer to `head` and advance both by one; they meet at the cycle's start.
+=== 41 | Min Stack | LC 155 | Medium | Stack / Design | https://leetcode.com/problems/min-stack/
+tag: Aux min-stack or store (val, min) pairs
+ask: Amazon, Bloomberg, Google, Flipkart
+--- 1 | Scan for the minimum on demand | O(1) push/pop · O(n) getMin
+```java
+class MinStack {
+    private final Deque<Integer> stack = new ArrayDeque<>();
+
+    public void push(int val) { stack.push(val); }
+    public void pop()         { stack.pop(); }
+    public int top()          { return stack.peek(); }
+
+    public int getMin() {
+        int min = Integer.MAX_VALUE;
+        for (int v : stack) min = Math.min(min, v);   // the O(n) scan
+        return min;
+    }
+}
+```
+> All four operations are supposed to be `O(1)`. The realisation: the minimum *at the time of each push* never changes while that element is on the stack — so store it alongside.
+--- 2 | Parallel min-stack | O(1) all · O(n) extra space
+Second stack whose top is always the minimum of everything currently below.
+```java
+class MinStack {
+    private final Deque<Integer> stack = new ArrayDeque<>();
+    private final Deque<Integer> mins  = new ArrayDeque<>();
+
+    public void push(int val) {
+        stack.push(val);
+        mins.push(mins.isEmpty() ? val : Math.min(val, mins.peek()));   // push EVERY time
+    }
+
+    public void pop() {
+        stack.pop();
+        mins.pop();                 // keep them the same height -- no conditional
+    }
+
+    public int top()    { return stack.peek(); }
+    public int getMin() { return mins.peek(); }
+}
+```
+> Pushing unconditionally keeps the two stacks in lockstep. The "only push when it is a new minimum" variant needs a matching conditional pop and **breaks on duplicate minima** — do not bother.
+--- 3* | One stack of (value, min-so-far) pairs | O(1) all · O(n) space
+Same idea, one structure — nothing can drift out of sync.
+```java
+class MinStack {
+    private final Deque<int[]> stack = new ArrayDeque<>();   // {value, min at this depth}
+
+    public void push(int val) {
+        int min = stack.isEmpty() ? val : Math.min(val, stack.peek()[1]);
+        stack.push(new int[]{val, min});
+    }
+
+    public void pop()         { stack.pop(); }
+    public int top()          { return stack.peek()[0]; }
+    public int getMin()       { return stack.peek()[1]; }
+}
+```
+> **"The minimum below me can never change while I am on the stack"** — say that sentence and every rung follows. If asked to do it in `O(1)` extra space, there is an encoding trick storing `2*val - min`; mention it exists, do not attempt it under time pressure.
+=== 42 | Sliding Window Maximum | LC 239 | Hard | Sliding Window / Deque | https://leetcode.com/problems/sliding-window-maximum/
+tag: Monotonic decreasing deque of indices
+ask: Amazon, Google, Uber, Atlassian
+--- 1 | Rescan each window | O(n·k) time · O(1) space
+```java
+class Solution {
+    public int[] maxSlidingWindow(int[] nums, int k) {
+        int n = nums.length;
+        int[] out = new int[n - k + 1];
+        for (int i = 0; i + k <= n; i++) {
+            int max = Integer.MIN_VALUE;
+            for (int j = i; j < i + k; j++) max = Math.max(max, nums[j]);
+            out[i] = max;
+        }
+        return out;
+    }
+}
+```
+> Every slide re-reads `k` values. Key observation: **if `nums[j] > nums[i]` and `j > i`, then `nums[i]` can never be the maximum again** — it is younger *and* bigger. So most of the window is dead weight.
+--- 2 | Max-heap of (value, index) | O(n log n) time · O(n) space
+Push everything; discard stale tops lazily.
+```java
+class Solution {
+    public int[] maxSlidingWindow(int[] nums, int k) {
+        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> b[0] - a[0]);  // by value, desc
+        int[] out = new int[nums.length - k + 1];
+
+        for (int i = 0; i < nums.length; i++) {
+            pq.offer(new int[]{nums[i], i});
+            if (i >= k - 1) {
+                while (pq.peek()[1] <= i - k) pq.poll();   // drop entries that fell out of window
+                out[i - k + 1] = pq.peek()[0];
+            }
+        }
+        return out;
+    }
+}
+```
+> Easier to derive on the spot, and `O(n log n)` is usually accepted. The heap can still hold all `n` entries, and it does not exploit the dominance observation.
+--- 3* | Monotonic decreasing deque of indices | O(n) time · O(k) space
+Hold indices whose values are strictly decreasing. Front = the window's maximum, always.
+```java
+class Solution {
+    public int[] maxSlidingWindow(int[] nums, int k) {
+        Deque<Integer> dq = new ArrayDeque<>();      // indices, values decreasing front -> back
+        int[] out = new int[nums.length - k + 1];
+
+        for (int i = 0; i < nums.length; i++) {
+            if (!dq.isEmpty() && dq.peekFirst() <= i - k) dq.pollFirst();   // 1. expire the front
+
+            while (!dq.isEmpty() && nums[dq.peekLast()] <= nums[i]) {
+                dq.pollLast();                       // 2. anyone smaller is now unreachable
+            }
+            dq.offerLast(i);                         // 3. this index is a candidate
+
+            if (i >= k - 1) out[i - k + 1] = nums[dq.peekFirst()];
+        }
+        return out;
+    }
+}
+```
+> **Store indices, not values** — you cannot expire by position otherwise. Each index is pushed once and popped once, which is what makes it `O(n)` despite the inner `while`. The same skeleton with `>=` gives sliding-window *minimum*.
+=== 43 | Longest Palindromic Substring | LC 5 | Medium | Strings / DP | https://leetcode.com/problems/longest-palindromic-substring/
+tag: Expand around each center
+ask: Amazon, Microsoft, Adobe
+--- 1 | Check every substring | O(n³) time · O(1) space
+```java
+class Solution {
+    public String longestPalindrome(String s) {
+        String best = "";
+        for (int i = 0; i < s.length(); i++) {
+            for (int j = i; j < s.length(); j++) {
+                if (isPal(s, i, j) && j - i + 1 > best.length()) best = s.substring(i, j + 1);
+            }
+        }
+        return best;
+    }
+
+    private boolean isPal(String s, int i, int j) {
+        while (i < j) if (s.charAt(i++) != s.charAt(j--)) return false;
+        return true;
+    }
+}
+```
+> Each check restarts from the outside. Turn it inside out: grow from the **middle**, and every extra character is one comparison.
+--- 2 | DP over substrings | O(n²) time · O(n²) space
+`dp[i][j]` = "`s[i..j]` is a palindrome", built by increasing length.
+```java
+class Solution {
+    public String longestPalindrome(String s) {
+        int n = s.length(), bestStart = 0, bestLen = 1;
+        boolean[][] dp = new boolean[n][n];
+        for (int i = 0; i < n; i++) dp[i][i] = true;                   // length 1
+
+        for (int len = 2; len <= n; len++) {
+            for (int i = 0; i + len - 1 < n; i++) {
+                int j = i + len - 1;
+                if (s.charAt(i) != s.charAt(j)) continue;
+                // ends match: inner part must be a palindrome (length 2 has no inner part)
+                if (len == 2 || dp[i + 1][j - 1]) {
+                    dp[i][j] = true;
+                    if (len > bestLen) { bestLen = len; bestStart = i; }
+                }
+            }
+        }
+        return s.substring(bestStart, bestStart + bestLen);
+    }
+}
+```
+> Note the **iteration order is by length**, not by `i` — `dp[i][j]` depends on the shorter `dp[i+1][j-1]`. `O(n²)` memory for no time gain over the next rung.
+--- 3* | Expand around every center | O(n²) time · O(1) space
+There are `2n - 1` centers: `n` single characters and `n - 1` gaps between them.
+```java
+class Solution {
+    private int bestStart = 0, bestLen = 0;
+
+    public String longestPalindrome(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            expand(s, i, i);       // odd length,  center is a character
+            expand(s, i, i + 1);   // even length, center is the gap
+        }
+        return s.substring(bestStart, bestStart + bestLen);
+    }
+
+    private void expand(String s, int l, int r) {
+        while (l >= 0 && r < s.length() && s.charAt(l) == s.charAt(r)) { l--; r++; }
+        int len = r - l - 1;       // loop overshot by one on each side
+        if (len > bestLen) {
+            bestLen = len;
+            bestStart = l + 1;
+        }
+    }
+}
+```
+> **Two calls per index** — forgetting the even-length center is the classic miss, and `"abba"` catches it. `len = r - l - 1` because the loop exits one past the valid ends. Manacher's is `O(n)`; name it and move on, nobody expects you to write it.
+=== 44 | Binary Tree Maximum Path Sum | LC 124 | Hard | Trees | https://leetcode.com/problems/binary-tree-maximum-path-sum/
+tag: DFS returns best branch, global max
+ask: Amazon, Meta, Microsoft, DE Shaw
+--- 1 | Best path through every node, computed separately | O(n²) time · O(h) stack
+For each node, find the best downward path on each side and combine. Correct, but the downward search is repeated for every node.
+```java
+class Solution {
+    private int best = Integer.MIN_VALUE;
+
+    public int maxPathSum(TreeNode root) {
+        visit(root);
+        return best;
+    }
+
+    private void visit(TreeNode n) {
+        if (n == null) return;
+        int l = Math.max(0, down(n.left));       // best downward path, or nothing
+        int r = Math.max(0, down(n.right));
+        best = Math.max(best, n.val + l + r);    // path turning at n
+        visit(n.left);
+        visit(n.right);
+    }
+
+    private int down(TreeNode n) {               // recomputed for every ancestor
+        if (n == null) return 0;
+        return n.val + Math.max(0, Math.max(down(n.left), down(n.right)));
+    }
+}
+```
+> `down` is called once per node *per ancestor*. But a single post-order pass can return the downward best while updating the global answer on the way up.
+--- 2* | One post-order pass, two different quantities | O(n) time · O(h) stack
+The trick is that the function **returns** one thing (best path going down through me) and **records** another (best path turning at me).
+```java
+class Solution {
+    private int best = Integer.MIN_VALUE;
+
+    public int maxPathSum(TreeNode root) {
+        gain(root);
+        return best;
+    }
+
+    private int gain(TreeNode n) {
+        if (n == null) return 0;
+
+        int left  = Math.max(0, gain(n.left));    // clamp at 0: a negative branch is skipped
+        int right = Math.max(0, gain(n.right));
+
+        best = Math.max(best, n.val + left + right);   // RECORD: path may turn here
+        return n.val + Math.max(left, right);          // RETURN: a path can only go one way up
+    }
+}
+```
+> Two things carry the answer: **`Math.max(0, ...)`** so a negative subtree is dropped, and **return one branch, record both** — a path cannot fork upward. Seed `best` with `MIN_VALUE`, not `0`; an all-negative tree's answer is its largest single node.
+=== 45 | Word Search | LC 79 | Medium | Backtracking (Grid) | https://leetcode.com/problems/word-search/
+tag: Grid DFS + in-place visited mark
+ask: Amazon, Meta, Microsoft, Bloomberg
+--- 1 | DFS with a visited grid | O(m·n·4^L) time · O(m·n) space
+Start a search from every cell matching the first letter; a `boolean[][]` stops a path reusing a cell.
+```java
+class Solution {
+    public boolean exist(char[][] board, String word) {
+        boolean[][] used = new boolean[board.length][board[0].length];
+        for (int i = 0; i < board.length; i++) {
+            for (int j = 0; j < board[0].length; j++) {
+                if (dfs(board, word, 0, i, j, used)) return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean dfs(char[][] b, String w, int k, int i, int j, boolean[][] used) {
+        if (k == w.length()) return true;
+        if (i < 0 || i >= b.length || j < 0 || j >= b[0].length) return false;
+        if (used[i][j] || b[i][j] != w.charAt(k)) return false;
+
+        used[i][j] = true;
+        boolean found = dfs(b, w, k + 1, i + 1, j, used) || dfs(b, w, k + 1, i - 1, j, used)
+                     || dfs(b, w, k + 1, i, j + 1, used) || dfs(b, w, k + 1, i, j - 1, used);
+        used[i][j] = false;        // undo -- other paths may legitimately use this cell
+        return found;
+    }
+}
+```
+> Correct. The `boolean[][]` is avoidable: mark the board cell itself, then restore it.
+--- 2* | DFS marking the board in place | O(m·n·4^L) time · O(L) stack
+```java
+class Solution {
+    public boolean exist(char[][] board, String word) {
+        for (int i = 0; i < board.length; i++) {
+            for (int j = 0; j < board[0].length; j++) {
+                if (dfs(board, word, 0, i, j)) return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean dfs(char[][] b, String w, int k, int i, int j) {
+        if (k == w.length()) return true;                          // matched everything
+        if (i < 0 || i >= b.length || j < 0 || j >= b[0].length) return false;
+        if (b[i][j] != w.charAt(k)) return false;
+
+        char saved = b[i][j];
+        b[i][j] = '#';                                             // mark: not a letter
+        boolean found = dfs(b, w, k + 1, i + 1, j) || dfs(b, w, k + 1, i - 1, j)
+                     || dfs(b, w, k + 1, i, j + 1) || dfs(b, w, k + 1, i, j - 1);
+        b[i][j] = saved;                                           // ALWAYS restore
+        return found;
+    }
+}
+```
+> **Restore on the way out** — this is backtracking, not flood fill; the cell is only blocked for the current path. Two cheap prunes worth mentioning: bail if `word.length() > m*n`, and start from whichever end of the word is rarer in the board.
+=== 46 | Subsets | LC 78 | Medium | Backtracking | https://leetcode.com/problems/subsets/
+tag: Include/exclude recursion or bitmask
+ask: Amazon, Meta, Google, Bloomberg
+--- 1 | Iterative doubling | O(n·2^n) time · O(n·2^n) space
+For each number, duplicate every subset built so far and add the number to the copies.
+```java
+class Solution {
+    public List<List<Integer>> subsets(int[] nums) {
+        List<List<Integer>> out = new ArrayList<>();
+        out.add(new ArrayList<>());                       // the empty subset
+
+        for (int x : nums) {
+            int size = out.size();                        // snapshot: we are appending as we go
+            for (int i = 0; i < size; i++) {
+                List<Integer> copy = new ArrayList<>(out.get(i));
+                copy.add(x);
+                out.add(copy);
+            }
+        }
+        return out;
+    }
+}
+```
+> Clean and non-recursive. Snapshot `out.size()` or you iterate over the rows you are adding — an infinite loop.
+--- 2* | Backtracking (include / exclude) | O(n·2^n) time · O(n) stack
+The template every other backtracking problem is a variation of: record, choose, recurse, un-choose.
+```java
+class Solution {
+    public List<List<Integer>> subsets(int[] nums) {
+        List<List<Integer>> out = new ArrayList<>();
+        backtrack(nums, 0, new ArrayList<>(), out);
+        return out;
+    }
+
+    private void backtrack(int[] nums, int start, List<Integer> path,
+                           List<List<Integer>> out) {
+        out.add(new ArrayList<>(path));            // every node is a valid subset -- COPY it
+        for (int i = start; i < nums.length; i++) {
+            path.add(nums[i]);                     // choose
+            backtrack(nums, i + 1, path, out);     // explore, i+1: never reuse an element
+            path.remove(path.size() - 1);          // un-choose
+        }
+    }
+}
+```
+> **Add a copy**, not `path` itself, or every row aliases the same mutating list. Recurse with `i + 1`, not `start + 1`. LC 90 (duplicates) adds `if (i > start && nums[i] == nums[i-1]) continue;` after sorting.
+--- 3 | Bitmask enumeration | O(n·2^n) time · O(1) extra
+Every subset is a number from `0` to `2^n - 1`; bit `i` means "include `nums[i]`".
+```java
+class Solution {
+    public List<List<Integer>> subsets(int[] nums) {
+        int n = nums.length;
+        List<List<Integer>> out = new ArrayList<>();
+
+        for (int mask = 0; mask < (1 << n); mask++) {
+            List<Integer> subset = new ArrayList<>();
+            for (int i = 0; i < n; i++) {
+                if ((mask & (1 << i)) != 0) subset.add(nums[i]);
+            }
+            out.add(subset);
+        }
+        return out;
+    }
+}
+```
+> Worth showing — it makes the `2^n` count obvious and needs no recursion. Only viable while `n <= 31`, which is fine given the problem's own constraint of `n <= 10`.
+=== 47 | Permutations | LC 46 | Medium | Backtracking | https://leetcode.com/problems/permutations/
+tag: Swap-in-place or used[] DFS
+ask: Amazon, Meta, Microsoft
+--- 1 | Backtracking with a used[] flag array | O(n·n!) time · O(n) space
+Build the permutation one slot at a time, skipping anything already placed.
+```java
+class Solution {
+    public List<List<Integer>> permute(int[] nums) {
+        List<List<Integer>> out = new ArrayList<>();
+        backtrack(nums, new boolean[nums.length], new ArrayList<>(), out);
+        return out;
+    }
+
+    private void backtrack(int[] nums, boolean[] used, List<Integer> path,
+                           List<List<Integer>> out) {
+        if (path.size() == nums.length) {
+            out.add(new ArrayList<>(path));       // complete permutation -- copy
+            return;
+        }
+        for (int i = 0; i < nums.length; i++) {   // from 0 every time, not from `start`
+            if (used[i]) continue;
+            used[i] = true;
+            path.add(nums[i]);
+            backtrack(nums, used, path, out);
+            path.remove(path.size() - 1);         // undo both
+            used[i] = false;
+        }
+    }
+}
+```
+> **Permutations loop from `0`; subsets loop from `start`.** That single difference is the whole distinction between the two templates — say it, it lands well.
+--- 2* | Swap in place | O(n·n!) time · O(n) stack
+Fix position `k` by swapping each remaining candidate into it. No `used[]`, no extra list.
+```java
+class Solution {
+    public List<List<Integer>> permute(int[] nums) {
+        List<List<Integer>> out = new ArrayList<>();
+        backtrack(nums, 0, out);
+        return out;
+    }
+
+    private void backtrack(int[] nums, int k, List<List<Integer>> out) {
+        if (k == nums.length) {
+            List<Integer> row = new ArrayList<>();
+            for (int x : nums) row.add(x);
+            out.add(row);
+            return;
+        }
+        for (int i = k; i < nums.length; i++) {
+            swap(nums, k, i);                     // put candidate i at position k
+            backtrack(nums, k + 1, out);
+            swap(nums, k, i);                     // swap back -- restore for the next candidate
+        }
+    }
+
+    private void swap(int[] a, int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; }
+}
+```
+> The array *is* the path — no auxiliary state at all. **Swap back**, always. For LC 47 (duplicates) the swap version's dedupe is fiddly; use rung 1 with sorting plus `if (i > 0 && nums[i] == nums[i-1] && !used[i-1]) continue;`.
+=== 48 | Combination Sum | LC 39 | Medium | Backtracking | https://leetcode.com/problems/combination-sum/
+tag: DFS with reuse of same index
+ask: Amazon, Uber, Meta, Bloomberg
+--- 1 | Backtracking, reusing the same index | O(n^(target/min)) time · O(target/min) stack
+Numbers may repeat, so recurse with `i` — not `i + 1`. Passing `i` (rather than `0`) is what prevents `[2,3]` and `[3,2]` both appearing.
+```java
+class Solution {
+    public List<List<Integer>> combinationSum(int[] candidates, int target) {
+        List<List<Integer>> out = new ArrayList<>();
+        backtrack(candidates, target, 0, new ArrayList<>(), out);
+        return out;
+    }
+
+    private void backtrack(int[] c, int remaining, int start, List<Integer> path,
+                           List<List<Integer>> out) {
+        if (remaining == 0) {
+            out.add(new ArrayList<>(path));
+            return;
+        }
+        if (remaining < 0) return;                     // overshot
+
+        for (int i = start; i < c.length; i++) {
+            path.add(c[i]);
+            backtrack(c, remaining - c[i], i, path, out);   // i, NOT i + 1: reuse allowed
+            path.remove(path.size() - 1);
+        }
+    }
+}
+```
+> **`i` for unlimited reuse, `i + 1` for use-once** (which is LC 40 / LC 216). Starting the loop at `start` instead of `0` is what keeps combinations unordered and unique.
+--- 2* | Sorted, with an early break | O(n^(target/min)) time · O(target/min) stack
+Sorting lets you `break` the whole loop the moment a candidate overshoots — everything after it is larger. Same complexity class, dramatically less work.
+```java
+class Solution {
+    public List<List<Integer>> combinationSum(int[] candidates, int target) {
+        Arrays.sort(candidates);                       // enables the break
+        List<List<Integer>> out = new ArrayList<>();
+        backtrack(candidates, target, 0, new ArrayList<>(), out);
+        return out;
+    }
+
+    private void backtrack(int[] c, int remaining, int start, List<Integer> path,
+                           List<List<Integer>> out) {
+        if (remaining == 0) {
+            out.add(new ArrayList<>(path));
+            return;
+        }
+        for (int i = start; i < c.length; i++) {
+            if (c[i] > remaining) break;               // sorted -> all later ones overshoot too
+            path.add(c[i]);
+            backtrack(c, remaining - c[i], i, path, out);
+            path.remove(path.size() - 1);
+        }
+    }
+}
+```
+> `break`, not `continue` — that is the whole point of sorting first. Writing the prune unprompted is the difference between a pass and a strong pass on backtracking questions.
+=== 49 | Insert Delete GetRandom O(1) | LC 380 | Medium | Design (Data Structure) | https://leetcode.com/problems/insert-delete-getrandom-o1/
+tag: ArrayList + index HashMap, swap-with-last
+ask: Amazon, Meta, Google, Uber, Razorpay
+--- 1 | HashSet only | O(1) insert/remove · O(n) getRandom
+```java
+class RandomizedSet {
+    private final Set<Integer> set = new HashSet<>();
+    private final Random rand = new Random();
+
+    public boolean insert(int val) { return set.add(val); }
+    public boolean remove(int val) { return set.remove(val); }
+
+    public int getRandom() {
+        int k = rand.nextInt(set.size());
+        int i = 0;
+        for (int v : set) if (i++ == k) return v;      // O(n) walk -- no random access
+        return -1;
+    }
+}
+```
+> A hash set has no indexing, so uniform random sampling costs a walk. An `ArrayList` has indexing but `O(n)` removal. **Use both, and make removal cheap.**
+--- 2* | ArrayList + index map, swap with last | O(1) all three
+The move: to delete, overwrite the victim with the last element and shrink — removal from the *end* of an array list is `O(1)`.
+```java
+class RandomizedSet {
+    private final List<Integer> values = new ArrayList<>();
+    private final Map<Integer, Integer> index = new HashMap<>();   // value -> its position
+    private final Random rand = new Random();
+
+    public boolean insert(int val) {
+        if (index.containsKey(val)) return false;
+        index.put(val, values.size());
+        values.add(val);
+        return true;
+    }
+
+    public boolean remove(int val) {
+        Integer pos = index.get(val);
+        if (pos == null) return false;
+
+        int last = values.get(values.size() - 1);
+        values.set(pos, last);            // move the last element into the hole
+        index.put(last, pos);             // and fix ITS recorded position
+        values.remove(values.size() - 1); // O(1): removing from the tail
+        index.remove(val);
+        return true;
+    }
+
+    public int getRandom() {
+        return values.get(rand.nextInt(values.size()));
+    }
+}
+```
+> **Update `index` for the moved element**, and remove the victim's key *after* — forget either and the structure corrupts silently. Order matters when deleting the last element: `values.set(pos, last)` writes it onto itself, which is harmless, then the tail removal cleans up.
+=== 50 | Design a Rate Limiter | LC 359 (closest) | Medium | Design (Data Structure) | https://leetcode.com/problems/logger-rate-limiter/
+tag: Token bucket / sliding-window log, Strategy pattern
+ask: PhonePe, Atlassian, Stripe, Amazon, Google, Cloudflare, Razorpay
+--- 1 | Fixed window counter | O(1) time · O(keys) space
+A counter per key per window. Cheap, and the standard *wrong* answer — say why.
+```java
+class FixedWindowLimiter {
+    private final Map<String, int[]> state = new HashMap<>();   // key -> {windowStart, count}
+    private final int limit, windowMillis;
+
+    FixedWindowLimiter(int limit, int windowMillis) {
+        this.limit = limit;
+        this.windowMillis = windowMillis;
+    }
+
+    synchronized boolean allow(String key, long now) {
+        long window = now / windowMillis;                       // which bucket we are in
+        int[] s = state.get(key);
+        if (s == null || s[0] != window) {
+            state.put(key, new int[]{(int) window, 1});         // new window -> reset
+            return true;
+        }
+        if (s[1] < limit) { s[1]++; return true; }
+        return false;
+    }
+}
+```
+> **The boundary burst:** a limit of 100/minute allows 100 requests at 11:59:59 and 100 more at 12:00:00 — 200 in one second. Every following rung exists to fix this.
+--- 2 | Sliding window log | O(1) amortised · O(limit) space per key
+Keep the actual timestamps, expire the ones that aged out. Exact, at the cost of memory.
+```java
+class SlidingLogLimiter {
+    private final Map<String, Deque<Long>> log = new HashMap<>();
+    private final int limit, windowMillis;
+
+    SlidingLogLimiter(int limit, int windowMillis) {
+        this.limit = limit;
+        this.windowMillis = windowMillis;
+    }
+
+    synchronized boolean allow(String key, long now) {
+        Deque<Long> q = log.computeIfAbsent(key, k -> new ArrayDeque<>());
+        while (!q.isEmpty() && q.peekFirst() <= now - windowMillis) {
+            q.pollFirst();                        // drop timestamps outside the window
+        }
+        if (q.size() < limit) {
+            q.addLast(now);
+            return true;
+        }
+        return false;
+    }
+}
+```
+> Perfectly accurate, no boundary burst. Stores up to `limit` longs **per key** — at a million keys that is the whole problem. (This rung alone answers LC 359 Logger Rate Limiter, with `limit = 1`.)
+--- 3* | Token bucket | O(1) time · O(1) space per key
+Two numbers per key. Tokens refill continuously at `rate`; a request costs one. Allows a controlled burst up to `capacity`, which is usually what you actually want.
+```java
+class TokenBucketLimiter {
+    private static class Bucket {
+        double tokens;
+        long lastRefillMillis;
+    }
+
+    private final Map<String, Bucket> buckets = new java.util.concurrent.ConcurrentHashMap<>();
+    private final double capacity;          // max burst
+    private final double refillPerMilli;    // sustained rate
+
+    TokenBucketLimiter(double capacity, double refillPerSecond) {
+        this.capacity = capacity;
+        this.refillPerMilli = refillPerSecond / 1000.0;
+    }
+
+    boolean allow(String key, long now) {
+        Bucket b = buckets.computeIfAbsent(key, k -> {
+            Bucket fresh = new Bucket();
+            fresh.tokens = capacity;
+            fresh.lastRefillMillis = now;
+            return fresh;
+        });
+
+        synchronized (b) {                          // lock per key, not globally
+            long elapsed = now - b.lastRefillMillis;
+            b.tokens = Math.min(capacity, b.tokens + elapsed * refillPerMilli);  // lazy refill
+            b.lastRefillMillis = now;
+
+            if (b.tokens >= 1.0) {
+                b.tokens -= 1.0;
+                return true;
+            }
+            return false;
+        }
+    }
+}
+```
+> **Refill lazily on read** — no background thread, no timer. Three things the interviewer is listening for: the **burst-vs-sustained** distinction (`capacity` vs `rate`), **per-key locking** rather than one global lock, and that distributed enforcement needs shared state (Redis, with the refill in a Lua script so check-and-decrement is atomic). Also name **leaky bucket** and **sliding-window counter** as the other two standard choices.
+=== 51 | LFU Cache | LC 460 | Hard | Design (Data Structure) | https://leetcode.com/problems/lfu-cache/
+tag: Freq buckets of LinkedHashSet + minFreq
+ask: Amazon, Google, Microsoft, Adobe, Atlassian
+--- 1 | HashMap of (value, freq), scan to evict | O(1) get · O(n) evict
+```java
+class LFUCache {
+    private final Map<Integer, int[]> map = new HashMap<>();   // key -> {value, freq}
+    private final int cap;
+
+    public LFUCache(int capacity) { this.cap = capacity; }
+
+    public int get(int key) {
+        int[] e = map.get(key);
+        if (e == null) return -1;
+        e[1]++;
+        return e[0];
+    }
+
+    public void put(int key, int value) {
+        if (cap == 0) return;
+        if (map.containsKey(key)) { map.get(key)[0] = value; map.get(key)[1]++; return; }
+
+        if (map.size() == cap) {
+            int victim = -1, lowest = Integer.MAX_VALUE;
+            for (Map.Entry<Integer, int[]> en : map.entrySet()) {   // O(n) scan
+                if (en.getValue()[1] < lowest) { lowest = en.getValue()[1]; victim = en.getKey(); }
+            }
+            map.remove(victim);
+        }
+        map.put(key, new int[]{value, 1});
+    }
+}
+```
+> `O(n)` eviction, **and it cannot break ties** — LFU must evict the least-recently-used among equal frequencies. Both problems are solved by grouping keys by frequency and keeping each group in access order.
+--- 2* | Frequency buckets + minFreq | O(1) get · O(1) put
+Three structures: `values` for the payload, `freq` for each key's count, and `buckets` mapping a frequency to its keys **in access order**. `minFreq` points at the bucket to evict from.
+```java
+class LFUCache {
+    private final Map<Integer, Integer> values = new HashMap<>();   // key -> value
+    private final Map<Integer, Integer> freq = new HashMap<>();     // key -> use count
+    private final Map<Integer, LinkedHashSet<Integer>> buckets = new HashMap<>();
+    private final int cap;
+    private int minFreq = 0;
+
+    public LFUCache(int capacity) { this.cap = capacity; }
+
+    public int get(int key) {
+        if (!values.containsKey(key)) return -1;
+        touch(key);
+        return values.get(key);
+    }
+
+    public void put(int key, int value) {
+        if (cap == 0) return;
+
+        if (values.containsKey(key)) {      // update in place, still counts as a use
+            values.put(key, value);
+            touch(key);
+            return;
+        }
+
+        if (values.size() == cap) {
+            LinkedHashSet<Integer> lowest = buckets.get(minFreq);
+            int victim = lowest.iterator().next();   // LinkedHashSet: oldest first -> LRU tie-break
+            lowest.remove(victim);
+            values.remove(victim);
+            freq.remove(victim);
+        }
+
+        values.put(key, value);
+        freq.put(key, 1);
+        buckets.computeIfAbsent(1, k -> new LinkedHashSet<>()).add(key);
+        minFreq = 1;                        // a brand-new key always resets minFreq to 1
+    }
+
+    private void touch(int key) {
+        int f = freq.get(key);
+        buckets.get(f).remove(key);
+        // if we just emptied the minimum bucket, the new minimum is exactly f + 1
+        if (f == minFreq && buckets.get(f).isEmpty()) minFreq++;
+        freq.put(key, f + 1);
+        buckets.computeIfAbsent(f + 1, k -> new LinkedHashSet<>()).add(key);
+    }
+}
+```
+> Two lines carry the whole design. **`minFreq = 1` on every insert**, and **`minFreq++` when the min bucket empties** — legal because a frequency only ever rises by one, so nothing can be skipped. `LinkedHashSet` gives `O(1)` removal *and* insertion order, which is what breaks ties by LRU.
+=== 52 | Accounts Merge | LC 721 | Medium | Union-Find | https://leetcode.com/problems/accounts-merge/
+tag: DSU over emails, then group by root
+ask: Amazon, Meta, Google, Atlassian, Flipkart
+--- 1 | Build an email graph and DFS components | O(n·k log(n·k)) time · O(n·k) space
+Treat each account as edges linking its emails; every connected component is one person.
+```java
+class Solution {
+    public List<List<String>> accountsMerge(List<List<String>> accounts) {
+        Map<String, Set<String>> adj = new HashMap<>();
+        Map<String, String> owner = new HashMap<>();
+
+        for (List<String> acc : accounts) {
+            String first = acc.get(1);
+            for (int i = 1; i < acc.size(); i++) {
+                String e = acc.get(i);
+                owner.put(e, acc.get(0));
+                adj.computeIfAbsent(e, k -> new HashSet<>()).add(first);   // star-link to the first
+                adj.computeIfAbsent(first, k -> new HashSet<>()).add(e);
+            }
+        }
+
+        List<List<String>> out = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        for (String e : adj.keySet()) {
+            if (!seen.add(e)) continue;
+            List<String> group = new ArrayList<>();
+            Deque<String> stack = new ArrayDeque<>();
+            stack.push(e);
+            while (!stack.isEmpty()) {
+                String cur = stack.pop();
+                group.add(cur);
+                for (String nb : adj.get(cur)) if (seen.add(nb)) stack.push(nb);
+            }
+            Collections.sort(group);
+            group.add(0, owner.get(e));
+            out.add(group);
+        }
+        return out;
+    }
+}
+```
+> Correct, and a fine answer. It builds an explicit adjacency map — but "are these two emails the same person" is a pure *merge* question, which is what union-find is for.
+--- 2* | Union-Find over emails | O(n·k·α + sort) time · O(n·k) space
+Union every email in an account with the account's first email. Then group by root.
+```java
+class Solution {
+    private final Map<String, String> parent = new HashMap<>();
+
+    private String find(String x) {
+        parent.putIfAbsent(x, x);
+        while (!parent.get(x).equals(x)) {
+            parent.put(x, parent.get(parent.get(x)));   // path halving
+            x = parent.get(x);
+        }
+        return x;
+    }
+
+    private void union(String a, String b) {
+        String ra = find(a), rb = find(b);
+        if (!ra.equals(rb)) parent.put(ra, rb);
+    }
+
+    public List<List<String>> accountsMerge(List<List<String>> accounts) {
+        Map<String, String> owner = new HashMap<>();
+
+        for (List<String> acc : accounts) {
+            String first = acc.get(1);
+            for (int i = 1; i < acc.size(); i++) {
+                union(first, acc.get(i));            // all emails of one account share a root
+                owner.put(acc.get(i), acc.get(0));
+            }
+        }
+
+        Map<String, TreeSet<String>> groups = new HashMap<>();   // TreeSet: sorted, deduped
+        for (String email : parent.keySet()) {
+            groups.computeIfAbsent(find(email), k -> new TreeSet<>()).add(email);
+        }
+
+        List<List<String>> out = new ArrayList<>();
+        for (Map.Entry<String, TreeSet<String>> e : groups.entrySet()) {
+            List<String> row = new ArrayList<>();
+            row.add(owner.get(e.getKey()));          // name from any email in the group
+            row.addAll(e.getValue());
+            out.add(row);
+        }
+        return out;
+    }
+}
+```
+> **Union emails, never names** — different people share names, and that is the trap in every test case. `find` on the *root* to fetch the owner name works because the root is itself one of the emails. `TreeSet` gets the required sort for free.
+=== 53 | Copy List with Random Pointer | LC 138 | Medium | Linked List | https://leetcode.com/problems/copy-list-with-random-pointer/
+tag: Interleave nodes, or HashMap clone
+ask: Amazon, Meta, Microsoft, Bloomberg
+--- 1 | Two passes with a HashMap | O(n) time · O(n) space
+Pass one creates every clone; pass two wires `next` and `random` by looking the originals up.
+```java
+class Solution {
+    public Node copyRandomList(Node head) {
+        Map<Node, Node> clone = new HashMap<>();
+
+        for (Node p = head; p != null; p = p.next) {
+            clone.put(p, new Node(p.val));            // create all nodes first
+        }
+        for (Node p = head; p != null; p = p.next) {
+            clone.get(p).next   = clone.get(p.next);  // get(null) returns null -- convenient
+            clone.get(p).random = clone.get(p.random);
+        }
+        return clone.get(head);
+    }
+}
+```
+> The natural answer, and the one to write unless space is explicitly constrained. Two passes exist purely because `random` can point *forward* to a node not created yet — the map is how we defer that.
+--- 2* | Interleave the copies, then split | O(n) time · O(1) extra space
+Weave each clone directly behind its original. The clone of `p.random` is then always `p.random.next` — no map needed.
+```java
+class Solution {
+    public Node copyRandomList(Node head) {
+        if (head == null) return null;
+
+        for (Node p = head; p != null; p = p.next.next) {     // 1. interleave: A -> A' -> B -> B'
+            Node copy = new Node(p.val);
+            copy.next = p.next;
+            p.next = copy;
+        }
+
+        for (Node p = head; p != null; p = p.next.next) {     // 2. random pointers
+            p.next.random = (p.random != null) ? p.random.next : null;
+        }
+
+        Node newHead = head.next;
+        for (Node p = head; p != null; p = p.next) {          // 3. unweave, restoring the original
+            Node copy = p.next;
+            p.next = copy.next;
+            copy.next = (copy.next != null) ? copy.next.next : null;
+        }
+        return newHead;
+    }
+}
+```
+> **Three separate passes, and they cannot be merged** — the random wiring needs the full interleaving in place first. Restore the input list in pass three; leaving it woven is the bug reviewers look for.
+=== 54 | K Closest Points to Origin | LC 973 | Medium | Heap / Quickselect | https://leetcode.com/problems/k-closest-points-to-origin/
+tag: Max-heap of size k, or quickselect
+ask: Amazon, Meta, Uber, Google
+--- 1 | Sort by distance | O(n log n) time · O(1) space
+```java
+class Solution {
+    public int[][] kClosest(int[][] points, int k) {
+        // compare squared distances: no sqrt, no floating point, no precision worries
+        Arrays.sort(points, (a, b) -> (a[0]*a[0] + a[1]*a[1]) - (b[0]*b[0] + b[1]*b[1]));
+        return Arrays.copyOfRange(points, 0, k);
+    }
+}
+```
+> Say **"squared distance is enough — `sqrt` is monotonic"** immediately; it is a free point. Then note we are ordering all `n` points to pick `k`.
+--- 2 | Max-heap of size k | O(n log k) time · O(k) space
+Keep the `k` closest; the heap's root is the worst of them, ready to be evicted.
+```java
+class Solution {
+    public int[][] kClosest(int[][] points, int k) {
+        // MAX-heap by distance: the farthest survivor sits on top
+        PriorityQueue<int[]> pq = new PriorityQueue<>(
+            (a, b) -> (b[0]*b[0] + b[1]*b[1]) - (a[0]*a[0] + a[1]*a[1]));
+
+        for (int[] p : points) {
+            pq.offer(p);
+            if (pq.size() > k) pq.poll();      // drop the farthest
+        }
+        return pq.toArray(new int[0][]);
+    }
+}
+```
+> Note the inversion: **closest-k needs a max-heap**, largest-k needs a min-heap. Getting that backwards is the single most common slip on top-k problems. This is also the streaming answer.
+--- 3* | Quickselect | O(n) average · O(1) space
+Partition until the `k`-th boundary is in place; everything left of it is the answer, unordered.
+```java
+class Solution {
+    public int[][] kClosest(int[][] points, int k) {
+        int lo = 0, hi = points.length - 1;
+        while (lo <= hi) {
+            int p = partition(points, lo, hi);
+            if (p == k) break;                   // first k slots hold the k closest
+            if (p < k) lo = p + 1;
+            else hi = p - 1;
+        }
+        return Arrays.copyOfRange(points, 0, k);
+    }
+
+    private int partition(int[][] pts, int lo, int hi) {
+        int r = lo + new Random().nextInt(hi - lo + 1);
+        swap(pts, r, hi);
+
+        int pivot = dist(pts[hi]), i = lo;
+        for (int j = lo; j < hi; j++) {
+            if (dist(pts[j]) < pivot) swap(pts, i++, j);
+        }
+        swap(pts, i, hi);
+        return i;
+    }
+
+    private int dist(int[] p) { return p[0]*p[0] + p[1]*p[1]; }
+
+    private void swap(int[][] a, int i, int j) { int[] t = a[i]; a[i] = a[j]; a[j] = t; }
+}
+```
+> The answer does not have to be sorted, which is exactly what makes `O(n)` legal here. **Randomise the pivot.** Same routine as LC 215 — learn it once.
+=== 55 | Task Scheduler | LC 621 | Medium | Greedy / Heap | https://leetcode.com/problems/task-scheduler/
+tag: Max-freq slot formula, or heap + cooldown queue
+ask: Amazon, Meta, Uber, Google
+--- 1 | Max-heap plus a cooldown queue | O(total time) · O(26) space
+Simulate: each tick run the most frequent available task, park it for `n` ticks, and bring back whatever has cooled down.
+```java
+class Solution {
+    public int leastInterval(char[] tasks, int n) {
+        int[] count = new int[26];
+        for (char c : tasks) count[c - 'A']++;
+
+        PriorityQueue<Integer> ready = new PriorityQueue<>(Comparator.reverseOrder());
+        for (int c : count) if (c > 0) ready.offer(c);
+
+        Deque<int[]> cooling = new ArrayDeque<>();   // {remaining count, tick it becomes ready}
+        int time = 0;
+
+        while (!ready.isEmpty() || !cooling.isEmpty()) {
+            time++;
+            if (!ready.isEmpty()) {
+                int remaining = ready.poll() - 1;
+                if (remaining > 0) cooling.addLast(new int[]{remaining, time + n});
+            }
+            if (!cooling.isEmpty() && cooling.peekFirst()[1] == time) {
+                ready.offer(cooling.pollFirst()[0]);
+            }
+        }
+        return time;
+    }
+}
+```
+> The version to write if you cannot recall the formula, and the one to write anyway if the interviewer wants the actual *schedule*. **Always pick the most frequent available task** — that is the greedy choice, and it is what keeps the busiest task from bottlenecking the end.
+--- 2* | Greedy slot-filling formula | O(m) time · O(26) space
+Lay out the most frequent task first: `maxFreq - 1` gaps of width `n + 1`, then all tasks tied at `maxFreq` on the final row.
+```java
+class Solution {
+    public int leastInterval(char[] tasks, int n) {
+        int[] count = new int[26];
+        int maxFreq = 0;
+        for (char c : tasks) maxFreq = Math.max(maxFreq, ++count[c - 'A']);
+
+        int maxCount = 0;                                  // how many tasks tie at maxFreq
+        for (int c : count) if (c == maxFreq) maxCount++;
+
+        int framed = (maxFreq - 1) * (n + 1) + maxCount;   // the skeleton schedule
+        return Math.max(tasks.length, framed);             // enough variety -> no idling at all
+    }
+}
+```
+> **`Math.max(tasks.length, framed)` is the whole subtlety.** With many distinct tasks the gaps fill themselves and there is no idle time, so the answer is simply the task count. Derive the formula by drawing the grid — rows of width `n+1`, the last row short.
+=== 56 | Valid Anagram | LC 242 | Easy | Arrays & Hashing | https://leetcode.com/problems/valid-anagram/
+tag: 26-length char frequency count
+ask: Amazon, Google, Bloomberg
+--- 1 | Sort both strings | O(n log n) time · O(n) space
+```java
+class Solution {
+    public boolean isAnagram(String s, String t) {
+        if (s.length() != t.length()) return false;     // cheap early exit
+        char[] a = s.toCharArray(), b = t.toCharArray();
+        Arrays.sort(a);
+        Arrays.sort(b);
+        return Arrays.equals(a, b);
+    }
+}
+```
+> Two lines and obviously correct. Sorting is `O(n log n)` to answer a question about *counts*, which need only one pass.
+--- 2* | One count array, incremented and decremented | O(n) time · O(1) space
+```java
+class Solution {
+    public boolean isAnagram(String s, String t) {
+        if (s.length() != t.length()) return false;
+
+        int[] count = new int[26];
+        for (int i = 0; i < s.length(); i++) {
+            count[s.charAt(i) - 'a']++;      // add from s
+            count[t.charAt(i) - 'a']--;      // subtract from t, in the same pass
+        }
+        for (int c : count) if (c != 0) return false;
+        return true;
+    }
+}
+```
+> One array, one pass. `O(1)` space because 26 is a constant. **Ask about the alphabet** — for unicode, swap to a `HashMap<Character, Integer>`; that question alone often earns the point.
+=== 57 | Contains Duplicate | LC 217 | Easy | Arrays & Hashing | https://leetcode.com/problems/contains-duplicate/
+tag: HashSet membership
+ask: Amazon, Google, Apple
+--- 1 | Compare every pair | O(n²) time · O(1) space
+```java
+class Solution {
+    public boolean containsDuplicate(int[] nums) {
+        for (int i = 0; i < nums.length; i++) {
+            for (int j = i + 1; j < nums.length; j++) {
+                if (nums[i] == nums[j]) return true;
+            }
+        }
+        return false;
+    }
+}
+```
+> The only rung that needs no extra memory. Mention it, then trade space for time.
+--- 2 | Sort, then check neighbours | O(n log n) time · O(1) space
+The right answer when memory is tight and you are allowed to modify the input.
+```java
+class Solution {
+    public boolean containsDuplicate(int[] nums) {
+        Arrays.sort(nums);
+        for (int i = 1; i < nums.length; i++) {
+            if (nums[i] == nums[i - 1]) return true;    // duplicates are adjacent once sorted
+        }
+        return false;
+    }
+}
+```
+> Note it mutates the caller's array — say so, since it is exactly the kind of thing a reviewer would flag.
+--- 3* | HashSet, exit on first repeat | O(n) time · O(n) space
+```java
+class Solution {
+    public boolean containsDuplicate(int[] nums) {
+        Set<Integer> seen = new HashSet<>();
+        for (int x : nums) {
+            if (!seen.add(x)) return true;    // add returns false if already present
+        }
+        return false;
+    }
+}
+```
+> `!seen.add(x)` is the idiom: one call both tests and inserts. It also exits early, whereas `new HashSet<>(list).size() != list.size()` always scans everything.
+=== 58 | Longest Consecutive Sequence | LC 128 | Medium | Arrays & Hashing | https://leetcode.com/problems/longest-consecutive-sequence/
+tag: HashSet, only extend from sequence starts
+ask: Amazon, Google, Meta
+--- 1 | Sort, then walk | O(n log n) time · O(1) space
+```java
+class Solution {
+    public int longestConsecutive(int[] nums) {
+        if (nums.length == 0) return 0;
+        Arrays.sort(nums);
+
+        int best = 1, run = 1;
+        for (int i = 1; i < nums.length; i++) {
+            if (nums[i] == nums[i - 1]) continue;              // duplicates do not extend a run
+            if (nums[i] == nums[i - 1] + 1) run++;
+            else run = 1;
+            best = Math.max(best, run);
+        }
+        return best;
+    }
+}
+```
+> A fine answer, but the problem explicitly asks for `O(n)` — so sorting is the thing to beat. Handle duplicates or a run gets double-counted.
+--- 2* | HashSet, start only from sequence heads | O(n) time · O(n) space
+Put everything in a set. Only walk upward from an `x` whose predecessor `x - 1` is absent — so every element is visited at most twice overall.
+```java
+class Solution {
+    public int longestConsecutive(int[] nums) {
+        Set<Integer> set = new HashSet<>();
+        for (int x : nums) set.add(x);
+
+        int best = 0;
+        for (int x : set) {
+            if (set.contains(x - 1)) continue;      // not a head: someone else will count this run
+
+            int len = 1;
+            while (set.contains(x + len)) len++;    // walk the run once
+            best = Math.max(best, len);
+        }
+        return best;
+    }
+}
+```
+> **`if (set.contains(x - 1)) continue;` is what makes it linear.** Without it the inner `while` reruns for every member of every run and you are back to `O(n²)`. Iterate the *set*, not the array, so duplicates cost nothing. The counting argument — each run is walked exactly once, from its head — is what the interviewer wants to hear.
+=== 59 | Daily Temperatures | LC 739 | Medium | Monotonic Stack | https://leetcode.com/problems/daily-temperatures/
+tag: Monotonic decreasing stack of indices
+ask: Amazon, Google, Uber
+--- 1 | Scan forward from each day | O(n²) time · O(1) space
+```java
+class Solution {
+    public int[] dailyTemperatures(int[] temperatures) {
+        int n = temperatures.length;
+        int[] out = new int[n];
+        for (int i = 0; i < n; i++) {
+            for (int j = i + 1; j < n; j++) {
+                if (temperatures[j] > temperatures[i]) { out[i] = j - i; break; }
+            }
+        }
+        return out;
+    }
+}
+```
+> The waste: many days scan over the *same* cooler stretch. Park the unanswered days somewhere and resolve them all at once when a warm day arrives.
+--- 2* | Monotonic decreasing stack of indices | O(n) time · O(n) space
+The stack holds days still waiting for a warmer one — necessarily in decreasing temperature order. A warm day pops and answers all of them.
+```java
+class Solution {
+    public int[] dailyTemperatures(int[] temperatures) {
+        int[] out = new int[temperatures.length];
+        Deque<Integer> stack = new ArrayDeque<>();      // indices, temps decreasing bottom -> top
+
+        for (int i = 0; i < temperatures.length; i++) {
+            while (!stack.isEmpty() && temperatures[i] > temperatures[stack.peek()]) {
+                int day = stack.pop();
+                out[day] = i - day;                     // today is that day's answer
+            }
+            stack.push(i);                              // now waiting for its own warmer day
+        }
+        return out;                                     // leftovers stay 0 -- never warmer
+    }
+}
+```
+> **Push indices, not temperatures** — the answer is a *distance*. Each index is pushed and popped once, so the inner `while` is amortised `O(1)`. Leftovers on the stack correctly keep `0`. Same skeleton solves Next Greater Element (LC 496) and the histogram problem (LC 84).
+=== 60 | Word Ladder | LC 127 | Hard | Graphs (BFS) | https://leetcode.com/problems/word-ladder/
+tag: BFS over word transformations, wildcard buckets
+ask: Amazon, Meta, Google, Uber
+--- 1 | BFS comparing every pair of words | O(N² · L) time · O(N) space
+Shortest transformation = shortest path in an unweighted graph = BFS. First version checks neighbours by comparing against every remaining word.
+```java
+class Solution {
+    public int ladderLength(String begin, String end, List<String> wordList) {
+        Set<String> unused = new HashSet<>(wordList);
+        if (!unused.contains(end)) return 0;
+
+        Deque<String> q = new ArrayDeque<>();
+        q.add(begin);
+        int steps = 1;                                   // the sequence includes beginWord
+
+        while (!q.isEmpty()) {
+            int levelSize = q.size();
+            for (int k = 0; k < levelSize; k++) {
+                String cur = q.poll();
+                if (cur.equals(end)) return steps;
+
+                Iterator<String> it = unused.iterator();
+                while (it.hasNext()) {
+                    String cand = it.next();
+                    if (differsByOne(cur, cand)) {       // O(N) candidates, O(L) each
+                        q.add(cand);
+                        it.remove();                     // claim it: BFS never needs it again
+                    }
+                }
+            }
+            steps++;
+        }
+        return 0;
+    }
+
+    private boolean differsByOne(String a, String b) {
+        int diff = 0;
+        for (int i = 0; i < a.length(); i++) if (a.charAt(i) != b.charAt(i) && ++diff > 1) return false;
+        return diff == 1;
+    }
+}
+```
+> BFS is right; neighbour *discovery* is wrong. With `L` typically ~10 and `N` in the thousands, generating the `26·L` possible mutations beats comparing against all `N` words.
+--- 2* | BFS generating the 25·L mutations | O(N · L · 26) time · O(N · L) space
+For each position, try every letter and keep the mutations present in the dictionary.
+```java
+class Solution {
+    public int ladderLength(String begin, String end, List<String> wordList) {
+        Set<String> dict = new HashSet<>(wordList);
+        if (!dict.contains(end)) return 0;               // unreachable, exit immediately
+
+        Deque<String> q = new ArrayDeque<>();
+        q.add(begin);
+        dict.remove(begin);
+        int steps = 1;
+
+        while (!q.isEmpty()) {
+            int levelSize = q.size();
+            for (int k = 0; k < levelSize; k++) {
+                char[] cur = q.poll().toCharArray();
+
+                for (int i = 0; i < cur.length; i++) {
+                    char original = cur[i];
+                    for (char c = 'a'; c <= 'z'; c++) {
+                        if (c == original) continue;
+                        cur[i] = c;
+                        String next = new String(cur);
+                        if (!dict.remove(next)) continue;   // not in dict, or already claimed
+                        if (next.equals(end)) return steps + 1;
+                        q.add(next);
+                    }
+                    cur[i] = original;                      // restore before the next position
+                }
+            }
+            steps++;
+        }
+        return 0;
+    }
+}
+```
+> Three things: **`dict.remove` doubles as the visited check** (one call, no second set); **restore `cur[i]`** before moving on; and **`steps` starts at 1** because the puzzle counts `beginWord` itself. If pushed further, name **bidirectional BFS** — search from both ends and stop when the frontiers meet, roughly squaring down the branching factor.
