@@ -1,6 +1,6 @@
 # DSA Pattern Playbook
 
-Interview-prep reference PDFs, one per pattern. Fifteen volumes plus an index over the
+Interview-prep reference PDFs, one per pattern. Sixteen volumes plus an index over the
 142-question sheet.
 
 Every volume has the same four-section shape:
@@ -21,7 +21,7 @@ Every volume has the same four-section shape:
 | `DSA-Two-Pointers.pdf` | 9 | Vol II — converging / fast-slow / read-write, and the discard proof |
 | `DSA-Sliding-Window.pdf` | 10 | Vol III — expand-shrink-record, longest vs shortest, monotonic deque |
 | `DSA-Stack.pdf` | 9 | Vol IV — nesting, and the monotonic stack's four variants |
-| `DSA-Binary-Search.pdf` | 10 | Vol V — the boundary template, rotated arrays, search on the answer |
+| `DSA-Binary-Search.pdf` | 16 | Vol V — the boundary template, minimise/maximise on the answer, rotated arrays, peaks and bitonic |
 | `DSA-Linked-List.pdf` | 10 | Vol VI — four primitives, Floyd's two phases, LRU |
 | `DSA-Trees-and-Tries.pdf` | 12 | Vol VII — the recursive shape, traversal orders, BST, LCA, construction, tries |
 | `DSA-Heap.pdf` | 9 | Vol VIII — bounded top-k, quickselect, two heaps, k-way merge |
@@ -32,6 +32,7 @@ Every volume has the same four-section shape:
 | `DSA-Intervals.pdf` | 8 | Vol XIII — sort by start vs by end, sweep line, greedy scheduling |
 | `DSA-Math-and-Geometry.pdf` | 9 | Vol XIV — coordinate transforms, boundary walks, overflow discipline |
 | `DSA-Bit-Manipulation.pdf` | 8 | Vol XV — six primitives, XOR properties, bitmasks as sets |
+| `DSA-Buy-and-Sell-Stock.pdf` | 13 | Vol XVI — LC 121/122/123/188/309/714 as one state machine with three knobs |
 
 Volumes cross-reference each other, so a problem is explained once and pointed at
 elsewhere — Word Search II lives in Vol IX even though the sheet files it under Tries;
@@ -44,7 +45,7 @@ Every problem card carries a badge:
 - **`#40 · T1`** — the question is on your sheet, showing its rank and tier. **These are the ones to cover.**
 - **`EXTRA`** — not on the sheet, but commonly asked. Optional.
 
-126 of the 147 cards contain a sheet question; 21 are extras-only. All 142 sheet
+127 of the 164 cards contain a sheet question; 37 are extras-only. All 142 sheet
 questions appear in some volume. A further ~45 extras appear only as a table row or a
 sibling pointer rather than a full card.
 

@@ -15,9 +15,9 @@
   <div class="sub">Stop thinking &ldquo;find the value in a sorted array&rdquo;. Start thinking &ldquo;find the boundary of a monotone predicate&rdquo; &mdash; and half of these problems stop being hard.</div>
 
   <div class="toc">
-    <div class="row"><div class="n">01</div><div class="t">The Template</div><div class="d">One boundary template that never has an off-by-one, the exact-match variant, and binary search on the <em>answer</em>.</div></div>
+    <div class="row"><div class="n">01</div><div class="t">The Template</div><div class="d">One boundary template that never has an off-by-one, the exact-match variant, and the minimise/maximise pair for binary search on the <em>answer</em>.</div></div>
     <div class="row"><div class="n">02</div><div class="t">The Knobs</div><div class="d">Six switches: the search space, the predicate, the loop form, the mid, which half dies, and what you return.</div></div>
-    <div class="row"><div class="n">03</div><div class="t">The Questions</div><div class="d">Classic search, rotated arrays, matrices, search-on-answer, and the two hard ones.</div></div>
+    <div class="row"><div class="n">03</div><div class="t">The Questions</div><div class="d">Classic search and the boundary family, rotated arrays, peaks and bitonic, search-on-answer both ways, matrices, and the hard ones.</div></div>
     <div class="row"><div class="n">04</div><div class="t">Reference</div><div class="d">Complexity, the off-by-one table, top bugs, a narration script, a practice ladder.</div></div>
   </div>
 
@@ -92,7 +92,7 @@ p(i): a[i] &gt;= 5?
 </div>
 <div class="step final">
   <div class="sh"><span class="sn">STEP 4</span> Drop it into the boundary template <span class="cx">O(n log(maxAnswer))</span></div>
-<pre class="tight"><span class="k">int</span> lo = <span class="s">1</span>, hi = max(piles);            <span class="c">// [lo, hi] both feasible bounds</span>
+<pre class="tight"><span class="k">int</span> lo = <span class="s">1</span>, hi = max(piles);            <span class="c">// INCLUSIVE [lo, hi]; hi is known feasible</span>
 <span class="k">while</span> (lo &lt; hi) {
     <span class="k">int</span> mid = lo + (hi - lo) / <span class="s">2</span>;
     <span class="k">if</span> (canFinish(piles, mid, h)) hi = mid; <span class="k">else</span> lo = mid + <span class="s">1</span>;
@@ -103,11 +103,57 @@ p(i): a[i] &gt;= 5?
   <div class="lbl">How to spot &ldquo;search on the answer&rdquo;</div>
   <p style="margin-bottom:0">The tell is <b>&ldquo;minimum X such that&hellip;&rdquo;</b> or <b>&ldquo;maximum X such that&hellip;&rdquo;</b> where X is a <em>number you choose</em>, not an array index, and the constraints are large (10&#8313;) but checking one guess is cheap. LC 875, 1011, 410, 1482, 1231 and 778 (Vol X) are all this. <b>Say &ldquo;I'll binary search the answer space and write a feasibility predicate&rdquo;</b> &mdash; naming the technique is worth as much as the code.</p>
 </div>
+
+<h3>Minimise vs maximise &mdash; the two answer-search templates</h3>
+<p>Every search-on-answer problem is one of these two. The only difference is <b>which side of the boundary you want</b> &mdash; and that decides both the mid rounding and which pointer keeps <code>mid</code>.</p>
+
+<div class="tree">MINIMISE  "smallest X that works"    F  F  F  F | T  T  T  T   &rarr; return the FIRST T
+MAXIMISE  "largest X that works"     T  T  T  T | F  F  F  F   &rarr; return the LAST  T</div>
+
+<div class="split">
+<pre class="tight"><span class="c">// MINIMISE -- LC 875, 1011, 410, 1482</span>
+<span class="k">while</span> (lo &lt; hi) {
+    <span class="k">int</span> mid = lo + (hi - lo) / <span class="s">2</span>;      <span class="c">// round DOWN</span>
+    <span class="k">if</span> (feasible(mid)) hi = mid;      <span class="c">// keep mid</span>
+    <span class="k">else</span>               lo = mid + <span class="s">1</span>;
+}
+<span class="k">return</span> lo;</pre>
+<pre class="tight"><span class="c">// MAXIMISE -- Aggressive Cows, LC 1552</span>
+<span class="k">while</span> (lo &lt; hi) {
+    <span class="k">int</span> mid = lo + (hi - lo + <span class="hl"><span class="s">1</span></span>) / <span class="s">2</span>;  <span class="c">// round UP</span>
+    <span class="k">if</span> (feasible(mid)) lo = mid;      <span class="c">// keep mid</span>
+    <span class="k">else</span>               hi = mid - <span class="s">1</span>;
+}
+<span class="k">return</span> lo;</pre>
+</div>
+
+<div class="box trap">
+  <div class="lbl">The <code>+1</code> is not optional &mdash; &ldquo;mid leans toward the side that moves&rdquo;</div>
+  <p>With <code>lo = 14, hi = 15</code>: rounding down gives <code>mid = 14</code>. In the maximise template <code>feasible(14)</code> then sets <code>lo = 14</code> &mdash; nothing changed, and the loop spins forever. Rounding up gives <code>mid = 15</code>, which either moves <code>lo</code> up or moves <code>hi</code> down. Either way it shrinks.</p>
+  <p style="margin-bottom:0"><b>The rule, in one line:</b> the pointer that <em>keeps</em> <code>mid</code> is the pointer <code>mid</code> must lean <b>away</b> from. <code>hi = mid</code> &rarr; lean toward <code>lo</code>, round down. <code>lo = mid</code> &rarr; lean toward <code>hi</code>, round up.</p>
+</div>
 </section>
 
 <!-- ============================ 2. KNOBS ============================ -->
 <section class="page-break">
 <h2><span class="num">02</span>The Knobs</h2>
+
+<div class="box key">
+  <div class="lbl">Knob 3 first &mdash; the one line that picks your loop form</div>
+  <p style="margin-bottom:0"><b>If <code>mid</code> could itself be the answer, use <code>lo &lt; hi</code> with <code>hi = mid</code> and return after the loop. If <code>mid</code> is checked and eliminated, use <code>lo &lt;= hi</code> with <code>hi = mid - 1</code> and return from inside the loop.</b> Everything else in this table follows from that one decision.</p>
+</div>
+
+<div class="tree">Are you comparing mid against a TARGET you can confirm on the spot?
+ |
+ +-- YES  ->  lo &lt;= hi   hi = mid - 1   lo = mid + 1   return INSIDE  (704, 33, 74, 81)
+ |
+ +-- NO   ->  you are converging on a POSITION / boundary
+              |
+              +-- minimising, mid may be the answer -&gt; lo &lt; hi   hi = mid       round DOWN
+              +-- maximising, mid may be the answer -&gt; lo &lt; hi   lo = mid       round UP (+1)
+
+NEVER: lo &lt;= hi with hi = mid   -&gt; infinite loop
+NEVER: lo &lt;  hi with hi = mid-1 -&gt; can step over the answer</div>
 
 <table>
 <tr><th style="width:5%">#</th><th style="width:19%">Knob</th><th style="width:29%">Question it answers</th><th style="width:47%">What it controls</th></tr>
@@ -125,14 +171,18 @@ p(i): a[i] &gt;= 5?
   <p style="margin-bottom:0"><b>The rule:</b> if any branch assigns <code>lo = mid</code> (rather than <code>mid + 1</code>), round <code>mid</code> <b>up</b>: <code>mid = lo + (hi - lo + 1) / 2</code>. Otherwise round down. Check this every single time you write a branch that keeps <code>mid</code> on the left.</p>
 </div>
 
-<h3>The four boundary questions, in one place</h3>
+<h3>Every boundary question, in one place</h3>
 <table>
 <tr><th style="width:30%">You want</th><th style="width:34%">Predicate</th><th style="width:36%">Return</th></tr>
 <tr><td>First index with <code>a[i] &ge; t</code> (lower bound)</td><td><code>a[mid] &ge; t</code></td><td><code>lo</code></td></tr>
 <tr><td>First index with <code>a[i] &gt; t</code> (upper bound)</td><td><code>a[mid] &gt; t</code></td><td><code>lo</code></td></tr>
 <tr><td>Last index with <code>a[i] &le; t</code></td><td><code>a[mid] &gt; t</code></td><td><code>lo - 1</code></td></tr>
 <tr><td>Count of elements equal to <code>t</code></td><td>both bounds</td><td><code>upper - lower</code></td></tr>
+<tr><td><b>Ceiling</b> &mdash; smallest <code>a[i] &ge; t</code></td><td><code>a[mid] &ge; t</code></td><td><code>lo</code>, or none if <code>lo == n</code></td></tr>
+<tr><td><b>Floor</b> &mdash; largest <code>a[i] &le; t</code></td><td><code>a[mid] &gt; t</code></td><td><code>lo - 1</code>, or none if <code>lo == 0</code></td></tr>
+<tr><td><b>Closest</b> to <code>t</code></td><td><code>a[mid] &ge; t</code></td><td>compare <code>a[lo]</code> vs <code>a[lo-1]</code></td></tr>
 </table>
+<p style="font-size:8.8pt">Ceiling, floor, closest-element and &ldquo;next greatest letter&rdquo; are <b>not four problems</b> &mdash; they are one lower-bound search plus a different final line. Write <code>lowerBound</code> once and stop re-deriving them.</p>
 <p style="font-size:8.8pt"><b>LC 34 (first and last position) is just lower bound and upper bound</b>, and LC 35 (search insert position) is lower bound returned verbatim. Learning the two bounds gives you three problems free.</p>
 </section>
 
@@ -140,7 +190,7 @@ p(i): a[i] &gt;= 5?
 <section class="page-break">
 <h2><span class="num">03</span>The Questions</h2>
 
-<h3>3.1 &nbsp;Classic search</h3>
+<h3>3.1 &nbsp;Classic search and the boundary family</h3>
 
 <div class="prob">
   <div class="head"><span class="t"><span class="bdg s">#14 &middot; T1</span><span class="lc">LC 704 / 35 / 34</span> &middot; Binary Search &middot; Search Insert &middot; First and Last Position</span><span class="tag">EASY&ndash;MEDIUM &middot; Amazon, Google, Microsoft &middot; O(log n)</span></div>
@@ -160,6 +210,67 @@ p(i): a[i] &gt;= 5?
 <span class="c">//        if (first == a.length || a[first] != t) return {-1, -1};</span></pre>
     <p class="g"><b>Gotcha:</b> <code>hi = a.length</code>, not <code>length - 1</code> &mdash; the half-open range must be able to return &ldquo;past the end&rdquo; when the target is bigger than everything. <b>Note:</b> <code>upperBound(t) == lowerBound(t+1)</code> for integers, which saves writing a second function.</p>
 <p style="font-size:8.4pt;color:var(--mut);margin:-4px 0 10px"><span class="bdg s" style="background:var(--accent);color:#fff;font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">#40 &middot; T1</span> = on your sheet (rank &middot; tier) &mdash; <b>do these</b>. &nbsp;<span class="bdg x" style="background:#fff;color:var(--mut);border:1px solid var(--line);font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">EXTRA</span> = not on the sheet, commonly asked &mdash; optional.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 278 / 69</span> &middot; First Bad Version &middot; Sqrt(x)</span><span class="tag">EASY &middot; Meta, Amazon, Bloomberg &middot; O(log n)</span></div>
+  <div class="body">
+    <div class="knobs"><b>knob 1</b> &mdash; there is no array here at all. The search space is a range of <em>numbers</em>; the predicate is a function call</div>
+<pre><span class="c">// 278 -- MINIMISE: first version that is bad. F F F T T T over [1, n].</span>
+<span class="k">int</span> firstBadVersion(<span class="k">int</span> n) {
+    <span class="k">int</span> lo = <span class="s">1</span>, hi = n;                        <span class="c">// inclusive; an answer is guaranteed</span>
+    <span class="k">while</span> (lo &lt; hi) {
+        <span class="k">int</span> mid = lo + (hi - lo) / <span class="s">2</span>;           <span class="c">// n can be 2^31-1 -- (lo+hi)/2 OVERFLOWS</span>
+        <span class="k">if</span> (isBadVersion(mid)) hi = mid; <span class="k">else</span> lo = mid + <span class="s">1</span>;
+    }
+    <span class="k">return</span> lo;
+}
+
+<span class="c">// 69 -- MAXIMISE: last i with i*i &lt;= x. T T T F F F, so round UP.</span>
+<span class="k">int</span> mySqrt(<span class="k">int</span> x) {
+    <span class="k">int</span> lo = <span class="s">0</span>, hi = x;
+    <span class="k">while</span> (lo &lt; hi) {
+        <span class="k">int</span> mid = lo + (hi - lo + <span class="hl"><span class="s">1</span></span>) / <span class="s">2</span>;       <span class="c">// lo = mid branch =&gt; must round up</span>
+        <span class="k">if</span> (<span class="hl">(<span class="k">long</span>) mid * mid</span> &lt;= x) lo = mid; <span class="k">else</span> hi = mid - <span class="s">1</span>;
+    }
+    <span class="k">return</span> lo;
+}</pre>
+    <p class="g"><b>Why these two together:</b> they are the minimise and maximise templates with nothing else in the way &mdash; no array, no rotation, no matrix. If you can write both from memory the rest of this volume is variations. <b>Gotcha (278):</b> LC 278 exists <em>specifically</em> to punish <code>(lo + hi) / 2</code> &mdash; <code>n</code> goes to <code>2&#179;&sup1;-1</code> and the naive mid overflows to negative. <b>Gotcha (69):</b> <code>mid * mid</code> overflows <code>int</code> long before <code>x</code> does; cast to <code>long</code> or compare with <code>mid &lt;= x / mid</code> instead.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 744 / 658</span> &middot; Next Greatest Letter &middot; Ceiling &middot; Floor &middot; Closest Element &middot; K Closest Elements</span><span class="tag">EASY&ndash;MEDIUM &middot; Amazon, Google, Salesforce &middot; O(log n)</span></div>
+  <div class="body">
+    <div class="knobs"><b>knob 6</b> &mdash; all one <code>lowerBound</code> call. Only the <em>last line</em> changes</div>
+<pre><span class="c">// 744 next greatest letter = UPPER bound, with a circular wrap.</span>
+<span class="k">char</span> nextGreatestLetter(<span class="k">char</span>[] a, <span class="k">char</span> target) {
+    <span class="k">int</span> lo = <span class="s">0</span>, hi = a.length;
+    <span class="k">while</span> (lo &lt; hi) {
+        <span class="k">int</span> mid = lo + (hi - lo) / <span class="s">2</span>;
+        <span class="k">if</span> (a[mid] &gt; target) hi = mid; <span class="k">else</span> lo = mid + <span class="s">1</span>;   <span class="c">// strictly greater</span>
+    }
+    <span class="k">return</span> a[<span class="hl">lo % a.length</span>];        <span class="c">// wrap: target &gt;= every letter -&gt; answer is a[0]</span>
+}
+
+<span class="k">int</span> lo = lowerBound(a, t);        <span class="c">// first index with a[i] &gt;= t</span>
+<span class="c">// CEILING (smallest a[i] &gt;= t) : lo == n     ? none : a[lo]</span>
+<span class="c">// FLOOR   (largest  a[i] &lt;= t) : lo == 0     ? none : a[lo - 1]   (a[lo] if a[lo]==t)</span>
+<span class="c">// CLOSEST to t:</span>
+<span class="k">if</span> (lo == <span class="s">0</span>)        <span class="k">return</span> a[<span class="s">0</span>];
+<span class="k">if</span> (lo == a.length) <span class="k">return</span> a[a.length - <span class="s">1</span>];
+<span class="k">return</span> (t - a[lo - <span class="s">1</span>] &lt;= a[lo] - t) ? a[lo - <span class="s">1</span>] : a[lo];   <span class="c">// tie -&gt; smaller</span>
+
+<span class="c">// 658 k closest: bisect the WINDOW START, not the value. Range [0, n-k].</span>
+<span class="k">int</span> lo = <span class="s">0</span>, hi = a.length - k;
+<span class="k">while</span> (lo &lt; hi) {
+    <span class="k">int</span> mid = lo + (hi - lo) / <span class="s">2</span>;
+    <span class="k">if</span> (x - a[mid] &gt; a[mid + k] - x) lo = mid + <span class="s">1</span>;  <span class="c">// window is better one step right</span>
+    <span class="k">else</span>                             hi = mid;
+}
+<span class="k">return</span> Arrays.copyOfRange(a, lo, lo + k);</pre>
+    <p class="g"><b>The point of this card:</b> ceiling, floor, closest and &ldquo;next greatest letter&rdquo; are <em>not</em> four algorithms. Write <code>lowerBound</code>, then read off <code>a[lo]</code> or <code>a[lo-1]</code>. <b>Gotcha (744):</b> the wrap is the whole question &mdash; without <code>% a.length</code> you index out of bounds whenever <code>target</code> is at or past the last letter. <b>Gotcha (658):</b> <code>hi = n - k</code>, not <code>n - 1</code> &mdash; the search space is window <em>starts</em>, and the last legal start is <code>n - k</code>. <b>Gotcha (closest):</b> state your tie-break out loud; LC problems in this family almost always want the smaller element on a tie.</p>
   </div>
 </div>
 
@@ -201,11 +312,95 @@ p(i): a[i] &gt;= 5?
     }
     <span class="k">return</span> a[lo];
 }</pre>
-    <p class="g"><b>Gotcha &mdash; compare with <code>a[hi]</code>, not <code>a[lo]</code>.</b> Comparing against <code>a[lo]</code> cannot distinguish a non-rotated array from a fully-rotated one; comparing against <code>a[hi]</code> is unambiguous, because the minimum is always &le; <code>a[hi]</code>. This is a two-line problem where one wrong pointer costs the whole answer &mdash; memorise the <code>a[hi]</code> form.</p>
+    <p class="g"><b>Gotcha &mdash; compare with <code>a[hi]</code>, not <code>a[lo]</code>.</b> Comparing against <code>a[lo]</code> cannot distinguish a non-rotated array from a fully-rotated one; comparing against <code>a[hi]</code> is unambiguous, because the minimum is always &le; <code>a[hi]</code>. This is a two-line problem where one wrong pointer costs the whole answer &mdash; memorise the <code>a[hi]</code> form. <b>Free follow-up &mdash; &ldquo;how many times was it rotated?&rdquo;</b> is the same function: the rotation count <em>is</em> the index of the minimum, so <code>return lo;</code> instead of <code>a[lo]</code>. Do not write a separate inflection-point scan for it &mdash; the <code>a[mid] &gt; a[mid+1]</code> form reads past the end when <code>mid == n-1</code>.</p>
   </div>
 </div>
 
-<h3>3.3 &nbsp;Search on the answer</h3>
+<div class="prob">
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 81</span> &middot; Search in Rotated Sorted Array II (duplicates)</span><span class="tag">MEDIUM &middot; Amazon, Meta, Google &middot; O(log n) avg, <b>O(n) worst</b></span></div>
+  <div class="body">
+    <div class="knobs"><b>knob 5 breaks</b> &mdash; when <code>a[lo] == a[mid]</code> neither half can be proved sorted, so you give up one element</div>
+<pre><span class="k">boolean</span> search(<span class="k">int</span>[] a, <span class="k">int</span> target) {
+    <span class="k">int</span> lo = <span class="s">0</span>, hi = a.length - <span class="s">1</span>;
+    <span class="k">while</span> (lo &lt;= hi) {
+        <span class="k">int</span> mid = lo + (hi - lo) / <span class="s">2</span>;
+        <span class="k">if</span> (a[mid] == target) <span class="k">return</span> <span class="k">true</span>;
+        <span class="hl"><span class="k">if</span> (a[lo] == a[mid]) { lo++; <span class="k">continue</span>; }</span>   <span class="c">// can't classify -- drop ONE element</span>
+        <span class="k">if</span> (a[lo] &lt; a[mid]) {                       <span class="c">// LEFT half sorted (strict now)</span>
+            <span class="k">if</span> (a[lo] &lt;= target &amp;&amp; target &lt; a[mid]) hi = mid - <span class="s">1</span>;
+            <span class="k">else</span>                                    lo = mid + <span class="s">1</span>;
+        } <span class="k">else</span> {                                     <span class="c">// RIGHT half sorted</span>
+            <span class="k">if</span> (a[mid] &lt; target &amp;&amp; target &lt;= a[hi]) lo = mid + <span class="s">1</span>;
+            <span class="k">else</span>                                    hi = mid - <span class="s">1</span>;
+        }
+    }
+    <span class="k">return</span> <span class="k">false</span>;
+}</pre>
+    <p class="g"><b>Why <code>lo++</code> is safe:</b> we already know <code>a[mid] != target</code>, and <code>a[lo] == a[mid]</code>, so <code>a[lo] != target</code> either &mdash; discarding it loses nothing. <b>Note the comparison flipped to strict <code>&lt;</code>.</b> In LC 33 you need <code>a[lo] &lt;= a[mid]</code>; here the equal case is peeled off first, so <code>&lt;</code> is correct and <code>&le;</code> would be wrong. <b>Say the complexity honestly:</b> &ldquo;<code>[1,1,1,1,0,1,1]</code> forces the <code>lo++</code> branch every step, so worst case is O(n). Duplicates destroy the guarantee &mdash; you cannot do better.&rdquo; <b>That admission is the answer they are grading</b>, not the code.</p>
+  </div>
+</div>
+
+<h3>3.3 &nbsp;Peaks, bitonic arrays, and the parity trick</h3>
+<p style="font-size:8.8pt;margin-top:-2px">These are the problems that prove &sect;1's opening claim: <b>none of these arrays is sorted.</b> Each one hides a different monotone predicate, and finding it is the entire question.</p>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 162 / 852</span> &middot; Find Peak Element &middot; Peak Index in a Mountain Array</span><span class="tag">MEDIUM &middot; Google, Meta, Microsoft &middot; O(log n)</span></div>
+  <div class="body">
+    <div class="knobs"><b>knob 2</b> &mdash; the predicate is not about values, it is <code>&ldquo;is the slope at mid going DOWN?&rdquo;</code>, which is F&hellip;FT&hellip;T</div>
+<pre><span class="k">int</span> findPeakElement(<span class="k">int</span>[] a) {
+    <span class="k">int</span> lo = <span class="s">0</span>, hi = a.length - <span class="s">1</span>;
+    <span class="k">while</span> (lo &lt; hi) {
+        <span class="k">int</span> mid = lo + (hi - lo) / <span class="s">2</span>;
+        <span class="hl"><span class="k">if</span> (a[mid] &gt; a[mid + <span class="s">1</span>]) hi = mid;</span>   <span class="c">// descending -&gt; a peak is at mid or left</span>
+        <span class="k">else</span>                      lo = mid + <span class="s">1</span>; <span class="c">// ascending  -&gt; a peak is strictly right</span>
+    }
+    <span class="k">return</span> lo;                                <span class="c">// 852 is the identical function</span>
+}</pre>
+    <p class="g"><b>Why <code>a[mid + 1]</code> can never read out of bounds:</b> the loop runs only while <code>lo &lt; hi</code>, and rounding down gives <code>mid &lt; hi &le; n-1</code>, so <code>mid + 1 &le; n-1</code>. Say this &mdash; it is the first thing an interviewer probes. <b>The insight to state:</b> &ldquo;LC 162 guarantees <code>a[i] != a[i+1]</code> and treats out-of-bounds as <code>-&infin;</code>. So if I'm on an upslope a peak must exist to the right, and if I'm on a downslope one must exist at or left of me. I always walk uphill and the range halves.&rdquo; <b>Gotcha:</b> this must be <code>lo &lt; hi</code> with <code>hi = mid</code> &mdash; <code>mid</code> may <em>be</em> the peak, so you can never write <code>hi = mid - 1</code>.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 1095</span> &middot; Find in Mountain Array (bitonic search)</span><span class="tag">HARD &middot; Amazon, Google &middot; O(log n), 3 passes</span></div>
+  <div class="body">
+    <div class="knobs"><b>composite</b> &mdash; peak search (above) + two ordinary searches with <em>opposite</em> sort orders</div>
+<pre><span class="k">int</span> findInMountainArray(<span class="k">int</span> target, MountainArray m) {
+    <span class="k">int</span> n = m.length(), peak = findPeak(m, n);
+    <span class="k">int</span> i = bs(m, target, <span class="s">0</span>, peak, <span class="k">true</span>);          <span class="c">// ASCENDING side first</span>
+    <span class="k">return</span> i != -<span class="s">1</span> ? i : bs(m, target, peak + <span class="s">1</span>, n - <span class="s">1</span>, <span class="k">false</span>);
+}
+
+<span class="k">int</span> bs(MountainArray m, <span class="k">int</span> t, <span class="k">int</span> lo, <span class="k">int</span> hi, <span class="k">boolean</span> asc) {
+    <span class="k">while</span> (lo &lt;= hi) {
+        <span class="k">int</span> mid = lo + (hi - lo) / <span class="s">2</span>, v = m.get(mid);
+        <span class="k">if</span> (v == t) <span class="k">return</span> mid;
+        <span class="k">if</span> (<span class="hl">asc == (v &lt; t)</span>) lo = mid + <span class="s">1</span>; <span class="k">else</span> hi = mid - <span class="s">1</span>;
+    }
+    <span class="k">return</span> -<span class="s">1</span>;
+}</pre>
+    <p class="g"><b>Gotcha &mdash; order matters.</b> The problem wants the <em>minimum</em> index, so you must search the ascending side first and only fall through to the descending side. Searching both and taking the min also works but costs an extra pass. <b>Gotcha &mdash; the call budget.</b> <code>MountainArray.get</code> is capped at 100 calls; three <code>O(log n)</code> passes over <code>n &le; 10&#8308;</code> is about 42, so cache <code>m.get(mid)</code> in a local instead of calling it twice per iteration. <b>The compression:</b> <code>asc == (v &lt; t)</code> is just <code>asc ? v &lt; t : v &gt; t</code> &mdash; write whichever you can defend under pressure.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 540</span> &middot; Single Element in a Sorted Array</span><span class="tag">MEDIUM &middot; Amazon, Meta, Microsoft &middot; O(log n)</span></div>
+  <div class="body">
+    <div class="knobs"><b>knob 2</b> &mdash; predicate is <code>&ldquo;is the pairing already broken at or before mid?&rdquo;</code>; the array's values are irrelevant</div>
+<pre><span class="k">int</span> singleNonDuplicate(<span class="k">int</span>[] a) {
+    <span class="k">int</span> lo = <span class="s">0</span>, hi = a.length - <span class="s">1</span>;
+    <span class="k">while</span> (lo &lt; hi) {
+        <span class="k">int</span> mid = lo + (hi - lo) / <span class="s">2</span>;
+        <span class="hl"><span class="k">if</span> (mid % <span class="s">2</span> == <span class="s">1</span>) mid--;</span>                 <span class="c">// snap to the EVEN index of the pair</span>
+        <span class="k">if</span> (a[mid] == a[mid + <span class="s">1</span>]) lo = mid + <span class="s">2</span>;  <span class="c">// pairing intact -&gt; single is right</span>
+        <span class="k">else</span>                       hi = mid;      <span class="c">// broken -&gt; single is mid or left</span>
+    }
+    <span class="k">return</span> a[lo];
+}</pre>
+    <p class="g"><b>The one sentence that makes this obvious:</b> &ldquo;Before the single element, every pair starts at an <em>even</em> index. After it, every pair starts at an <em>odd</em> index. So &lsquo;does the even-indexed pair still match?&rsquo; is T,T,T,F,F,F &mdash; a monotone predicate, and the answer is the first F.&rdquo; <b>Gotcha:</b> the <code>mid--</code> snap is what keeps <code>lo</code> even, which is what makes <code>lo = mid + 2</code> land on the next pair boundary rather than mid-pair. <b>Gotcha:</b> <code>lo = mid + 2</code>, not <code>mid + 1</code> &mdash; a matched pair rules out <em>both</em> of its elements.</p>
+  </div>
+</div>
+
+<h3>3.4 &nbsp;Search on the answer</h3>
 
 <div class="prob">
   <div class="head"><span class="t"><span class="bdg s">#66 &middot; T2</span><span class="lc">LC 875 / 1011 / 410</span> &middot; Koko Bananas &middot; Ship Packages &middot; Split Array Largest Sum</span><span class="tag">MEDIUM&ndash;HARD &middot; Amazon, Google, Meta</span></div>
@@ -215,7 +410,7 @@ p(i): a[i] &gt;= 5?
 <span class="c">// 1011 Ship   : range [max(w), sum(w)]     feasible(c) = greedy days needed &lt;= D</span>
 <span class="c">// 410 Split   : range [max(a), sum(a)]     feasible(x) = greedy pieces needed &lt;= k</span>
 
-<span class="k">boolean</span> feasible(<span class="k">int</span>[] w, <span class="k">int</span> cap) {          <span class="c">// 1011 / 410 share this shape</span>
+<span class="k">boolean</span> feasible(<span class="k">int</span>[] w, <span class="k">int</span> cap, <span class="k">int</span> limit) {   <span class="c">// 1011 / 410 share this shape</span>
     <span class="k">int</span> groups = <span class="s">1</span>, cur = <span class="s">0</span>;
     <span class="k">for</span> (<span class="k">int</span> x : w) {
         <span class="k">if</span> (cur + x &gt; cap) { groups++; cur = <span class="s">0</span>; }   <span class="c">// start a new day / piece</span>
@@ -223,11 +418,57 @@ p(i): a[i] &gt;= 5?
     }
     <span class="k">return</span> groups &lt;= limit;
 }</pre>
-    <p class="g"><b>Gotcha &mdash; the lower bound is <code>max(w)</code>, not 1</b>, for 1011 and 410: any capacity below the largest single item is infeasible for every arrangement, and starting at 1 makes the predicate non-monotone at the bottom. <b>Gotcha (875):</b> ceiling division as <code>(p + s - 1) / s</code>, and use <code>long</code> for the hour total &mdash; <code>10&#8309;</code> piles &times; large counts overflows <code>int</code>. <b>Note:</b> the feasibility check is a <em>greedy</em>; these problems are binary search wrapped around Vol XII.</p>
+    <p class="g"><b>Gotcha &mdash; the lower bound is <code>max(w)</code>, not 1</b>, for 1011 and 410: any capacity below the largest single item is infeasible for every arrangement, and starting at 1 makes the predicate non-monotone at the bottom. <b>Gotcha (875):</b> ceiling division as <code>(p + s - 1) / s</code>, and use <code>long</code> for the hour total &mdash; <code>10&#8309;</code> piles &times; large counts overflows <code>int</code>. <b>Note:</b> the feasibility check is a <em>greedy</em>; these problems are binary search wrapped around Vol XII. <b>Same problem, different names:</b> <em>Book Allocation</em> and <em>Painter's Partition</em> are LC 410 with the words changed &mdash; <code>lo = max(pages)</code>, <code>hi = sum(pages)</code>, minimise the maximum. If you recognise the shape you have already solved them.</p>
   </div>
 </div>
 
-<h3>3.4 &nbsp;Matrices, timestamps, and the hard one</h3>
+<div class="prob">
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 1482 / 1283 / 1231</span> &middot; Bouquets &middot; Smallest Divisor &middot; Divide Chocolate</span><span class="tag">MEDIUM &middot; Google, Amazon &middot; O(n log(range))</span></div>
+  <div class="body">
+    <div class="knobs"><b>identical to Koko</b> &mdash; only the range and the predicate change. Drill these until writing them is mechanical</div>
+<pre><span class="c">// 1482 Bouquets  range [min(bloom), max(bloom)]  feasible(d) = bouquets(d) &gt;= m</span>
+<span class="k">if</span> ((<span class="k">long</span>) m * k &gt; bloom.length) <span class="k">return</span> -<span class="s">1</span>;   <span class="c">// &lt;-- the guard people forget</span>
+<span class="k">boolean</span> feasible(<span class="k">int</span>[] bloom, <span class="k">int</span> day, <span class="k">int</span> m, <span class="k">int</span> k) {
+    <span class="k">int</span> bouquets = <span class="s">0</span>, run = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">int</span> d : bloom) {
+        <span class="k">if</span> (d &lt;= day) { <span class="k">if</span> (++run == k) { bouquets++; run = <span class="s">0</span>; } }
+        <span class="k">else</span> run = <span class="s">0</span>;                              <span class="c">// flowers must be ADJACENT</span>
+    }
+    <span class="k">return</span> bouquets &gt;= m;
+}
+
+<span class="c">// 1283 Divisor   range [1, max(nums)]           feasible(d) = sum(ceil(a/d)) &lt;= thr</span>
+<span class="c">// 1231 Chocolate range [min(sw), sum(sw)]       MAXIMISE the minimum piece -- see below</span></pre>
+    <p class="g"><b>Gotcha (1482):</b> the <code>m * k &gt; n</code> impossibility guard, computed in <code>long</code> &mdash; both go to <code>10&#8313;</code> and <code>int</code> multiplication overflows into a false &ldquo;possible&rdquo;. <b>Gotcha (1482):</b> <code>run = 0</code> on an unbloomed flower &mdash; the <code>k</code> flowers must be <em>adjacent</em>, so a gap resets the run rather than skipping it. <b>Gotcha (1283):</b> the divisor is <code>&ge; 1</code>; starting the range at 0 divides by zero on the first probe. <b>Note:</b> <code>lo = min(bloom)</code> is tighter than <code>lo = 1</code> and costs nothing &mdash; but either is correct, since days below <code>min(bloom)</code> are simply infeasible.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 1552</span> &middot; Aggressive Cows &middot; Magnetic Force Between Two Balls</span><span class="tag">MEDIUM &middot; Amazon, Google, DE Shaw &middot; the MAXIMISE template</span></div>
+  <div class="body">
+    <div class="knobs"><b>knob 4 flips</b> &mdash; this is the one card in the volume that rounds <code>mid</code> <b>up</b>. Everything else rounds down</div>
+<pre><span class="c">// "Place k cows / balls in these positions, MAXIMISE the minimum gap."</span>
+<span class="k">int</span> maxMinDistance(<span class="k">int</span>[] pos, <span class="k">int</span> k) {
+    Arrays.sort(pos);                                  <span class="c">// positions arrive unsorted</span>
+    <span class="k">int</span> lo = <span class="s">1</span>, hi = pos[pos.length - <span class="s">1</span>] - pos[<span class="s">0</span>];
+    <span class="k">while</span> (lo &lt; hi) {
+        <span class="k">int</span> mid = lo + (hi - lo + <span class="hl"><span class="s">1</span></span>) / <span class="s">2</span>;              <span class="c">// round UP -- lo = mid below</span>
+        <span class="k">if</span> (canPlace(pos, k, mid)) lo = mid; <span class="k">else</span> hi = mid - <span class="s">1</span>;
+    }
+    <span class="k">return</span> lo;
+}
+
+<span class="k">boolean</span> canPlace(<span class="k">int</span>[] pos, <span class="k">int</span> k, <span class="k">int</span> d) {         <span class="c">// greedy: always take the first</span>
+    <span class="k">int</span> count = <span class="s">1</span>, last = pos[<span class="s">0</span>];
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">1</span>; i &lt; pos.length; i++)
+        <span class="k">if</span> (pos[i] - last &gt;= d) { count++; last = pos[i]; }
+    <span class="k">return</span> count &gt;= k;
+}</pre>
+    <p class="g"><b>The monotonicity, stated backwards from the minimise problems:</b> &ldquo;If I can achieve a minimum gap of <code>d</code>, I can also achieve any smaller gap. So feasibility is T,T,T,F,F,F over <code>d</code> and I want the <em>last</em> true.&rdquo; <b>Gotcha &mdash; the <code>+1</code>.</b> Without it, <code>lo = 14, hi = 15</code> gives <code>mid = 14</code>, <code>lo = mid</code> changes nothing, and you hang. This is the single most common way people fail this problem in a live interview. <b>Gotcha &mdash; sort first</b>, and justify the greedy: placing the first cow at <code>pos[0]</code> is never worse (exchange argument, Vol XII). <b>Also:</b> &ldquo;minimise the maximum&rdquo; (410) and &ldquo;maximise the minimum&rdquo; (this) are the two halves of the same family &mdash; naming which one you are looking at picks your template for you.</p>
+  </div>
+</div>
+
+<h3>3.5 &nbsp;Matrices, timestamps, and the hard one</h3>
 
 <div class="prob">
   <div class="head"><span class="t"><span class="bdg s">#67 &middot; T2</span><span class="lc">LC 74 / 240</span> &middot; Search a 2D Matrix &middot; Search a 2D Matrix II</span><span class="tag">MEDIUM &middot; Amazon, Microsoft &middot; two different problems</span></div>
@@ -250,13 +491,60 @@ p(i): a[i] &gt;= 5?
 </div>
 
 <div class="prob">
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 702</span> &middot; Search in a Sorted Array of Unknown Size</span><span class="tag">MEDIUM &middot; Google, Amazon, Apple &middot; O(log n)</span></div>
+  <div class="body">
+    <div class="knobs"><b>knob 1</b> &mdash; you don't know <code>hi</code>, so <em>manufacture</em> one by doubling before you bisect</div>
+<pre><span class="k">int</span> search(ArrayReader reader, <span class="k">int</span> target) {
+    <span class="k">int</span> lo = <span class="s">0</span>, hi = <span class="s">1</span>;
+    <span class="hl"><span class="k">while</span> (reader.get(hi) &lt; target) { lo = hi; hi *= <span class="s">2</span>; }</span>  <span class="c">// exponential / "galloping"</span>
+    <span class="k">while</span> (lo &lt;= hi) {                                <span class="c">// ordinary closed-range search</span>
+        <span class="k">int</span> mid = lo + (hi - lo) / <span class="s">2</span>;
+        <span class="k">int</span> v = reader.get(mid);
+        <span class="k">if</span> (v == target) <span class="k">return</span> mid;
+        <span class="k">if</span> (v &lt; target) lo = mid + <span class="s">1</span>; <span class="k">else</span> hi = mid - <span class="s">1</span>;
+    }
+    <span class="k">return</span> -<span class="s">1</span>;
+}</pre>
+    <p class="g"><b>Why the doubling loop terminates:</b> <code>reader.get(i)</code> returns <code>Integer.MAX_VALUE</code> past the end, which is never <code>&lt; target</code> &mdash; so running off the array stops the loop instead of crashing. Say that; it is the detail the question is built around. <b>Why the total is still O(log n):</b> doubling reaches <code>n</code> in <code>log n</code> steps, then bisecting a window of size <code>&le; n</code> is another <code>log n</code>. <b>Gotcha:</b> set <code>lo = hi</code> <em>before</em> doubling, so the surviving window is <code>[old hi, new hi]</code> &mdash; you already know the target is past the old <code>hi</code>. <b>Same trick, other names:</b> galloping search, exponential search; it is also how you'd search an unbounded stream.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 378</span> &middot; Kth Smallest Element in a Sorted Matrix</span><span class="tag">MEDIUM&ndash;HARD &middot; Amazon, Google, Uber &middot; O(n log(range))</span></div>
+  <div class="body">
+    <div class="knobs"><b>knob 1</b> &mdash; bisect the <b>value range</b>, not any index; the predicate is a <em>count</em></div>
+<pre><span class="k">int</span> kthSmallest(<span class="k">int</span>[][] mat, <span class="k">int</span> k) {
+    <span class="k">int</span> n = mat.length;
+    <span class="k">int</span> lo = mat[<span class="s">0</span>][<span class="s">0</span>], hi = mat[n - <span class="s">1</span>][n - <span class="s">1</span>];       <span class="c">// smallest and largest values</span>
+    <span class="k">while</span> (lo &lt; hi) {
+        <span class="k">int</span> mid = lo + (hi - lo) / <span class="s">2</span>;
+        <span class="k">if</span> (countLE(mat, mid) &gt;= k) hi = mid; <span class="k">else</span> lo = mid + <span class="s">1</span>;
+    }
+    <span class="k">return</span> lo;
+}
+
+<span class="k">int</span> countLE(<span class="k">int</span>[][] mat, <span class="k">int</span> x) {          <span class="c">// staircase from BOTTOM-LEFT, O(n)</span>
+    <span class="k">int</span> n = mat.length, r = n - <span class="s">1</span>, c = <span class="s">0</span>, cnt = <span class="s">0</span>;
+    <span class="k">while</span> (r &gt;= <span class="s">0</span> &amp;&amp; c &lt; n) {
+        <span class="k">if</span> (mat[r][c] &lt;= x) { cnt += r + <span class="s">1</span>; c++; }   <span class="c">// whole column up to r qualifies</span>
+        <span class="k">else</span> r--;
+    }
+    <span class="k">return</span> cnt;
+}</pre>
+    <p class="g"><b>Why the answer is a real matrix element</b> even though <code>mid</code> is an arbitrary number: <code>lo</code> converges to the smallest value whose count is <code>&ge; k</code>, and the count only increases at values that actually appear. Interviewers ask this every time &mdash; have the sentence ready. <b>Gotcha:</b> <code>countLE</code> must be <code>&le;</code>, not <code>&lt;</code>, or duplicates make the boundary land one value early. <b>Note the composition:</b> this is LC 240's staircase (previous card) used as the feasibility check inside a search on the answer &mdash; two patterns from this volume stacked. <b>Alternative:</b> a min-heap k-way merge is O(k log n) and is the Vol VIII answer; mention both and say which wins for large <code>k</code>.</p>
+  </div>
+</div>
+
+<div class="prob">
   <div class="head"><span class="t"><span class="bdg s">#124 &middot; T3</span><span class="lc">LC 981</span> &middot; Time Based Key-Value Store</span><span class="tag">MEDIUM &middot; Amazon, Google, Uber &middot; O(log n) get</span></div>
   <div class="body">
     <div class="knobs"><b>&ldquo;last value at or before T&rdquo;</b> = the <em>last false</em> boundary &mdash; <code>lo - 1</code></div>
-<pre>Map&lt;String, List&lt;<span class="k">int</span>[]&gt;&gt; store;      <span class="c">// key -&gt; list of {timestamp, valueIdx}, ascending</span>
+<pre><span class="k">class</span> Entry { <span class="k">int</span> time; String value; }        <span class="c">// keep it a type, not an int[] --</span>
+Map&lt;String, List&lt;Entry&gt;&gt; store;                <span class="c">// value is a String, so int[] won't do</span>
 
 <span class="c">// set() appends -- timestamps arrive strictly increasing, so no sort is needed.</span>
 <span class="c">// get(key, T): find the first entry with timestamp &gt; T, then step back one.</span>
+List&lt;Entry&gt; list = store.getOrDefault(key, List.of());
 <span class="k">int</span> lo = <span class="s">0</span>, hi = list.size();
 <span class="k">while</span> (lo &lt; hi) {
     <span class="k">int</span> mid = lo + (hi - lo) / <span class="s">2</span>;
@@ -279,7 +567,7 @@ p(i): a[i] &gt;= 5?
     <span class="k">int</span> m = A.length, n = B.length, half = (m + n + <span class="s">1</span>) / <span class="s">2</span>;
     <span class="k">int</span> lo = <span class="s">0</span>, hi = m;
     <span class="k">while</span> (lo &lt;= hi) {
-        <span class="k">int</span> i = (lo + hi) / <span class="s">2</span>, j = half - i;
+        <span class="k">int</span> i = lo + (hi - lo) / <span class="s">2</span>, j = half - i;
         <span class="k">int</span> aLeft  = (i == <span class="s">0</span>) ? Integer.MIN_VALUE : A[i - <span class="s">1</span>];
         <span class="k">int</span> aRight = (i == m) ? Integer.MAX_VALUE : A[i];
         <span class="k">int</span> bLeft  = (j == <span class="s">0</span>) ? Integer.MIN_VALUE : B[j - <span class="s">1</span>];
@@ -312,15 +600,31 @@ p(i): a[i] &gt;= 5?
 <tr><td>Discard right</td><td><code>hi = mid - 1</code></td><td><code>hi = mid</code></td></tr>
 <tr><td>Terminates with</td><td><code>lo &gt; hi</code></td><td><code>lo == hi</code></td></tr>
 <tr><td>Best for</td><td>Exact match, return <code>-1</code></td><td>Boundaries, insertion points, answer search</td></tr>
+<tr><td>Problems here</td><td>704, 33, 81, 74, 1095</td><td>35, 34, 153, 162, 540, 744, 875, 1011, 410, 981</td></tr>
+</table>
+
+<h3>Minimise vs maximise, side by side</h3>
+<table>
+<tr><th style="width:22%"></th><th style="width:39%">MINIMISE &mdash; first true</th><th style="width:39%">MAXIMISE &mdash; last true</th></tr>
+<tr><td>Shape</td><td><code>F F F | T T T</code></td><td><code>T T T | F F F</code></td></tr>
+<tr><td>Mid</td><td><code>lo + (hi - lo) / 2</code> &mdash; down</td><td><code>lo + (hi - lo + 1) / 2</code> &mdash; <b>up</b></td></tr>
+<tr><td>Feasible</td><td><code>hi = mid</code></td><td><code>lo = mid</code></td></tr>
+<tr><td>Infeasible</td><td><code>lo = mid + 1</code></td><td><code>hi = mid - 1</code></td></tr>
+<tr><td>Return</td><td><code>lo</code></td><td><code>lo</code></td></tr>
+<tr><td>Problems</td><td>875, 1011, 410, 1482, 1283, 278, 378</td><td>Aggressive Cows, 1552, 69, 1231</td></tr>
 </table>
 
 <h3>Complexity</h3>
 <table>
 <tr><th style="width:38%">Shape</th><th style="width:26%">Time</th><th style="width:16%">Space</th><th style="width:20%">Problems</th></tr>
-<tr><td>Array bisection</td><td>O(log n)</td><td>O(1)</td><td>704, 33, 153, 35, 34</td></tr>
+<tr><td>Array bisection</td><td>O(log n)</td><td>O(1)</td><td>704, 33, 153, 35, 34, 744, 658</td></tr>
+<tr><td>Slope / parity bisection</td><td>O(log n)</td><td>O(1)</td><td>162, 852, 540</td></tr>
+<tr><td>Bitonic (peak + 2 searches)</td><td>O(log n)</td><td>O(1)</td><td>1095</td></tr>
+<tr><td>Exponential bounds + bisect</td><td>O(log n)</td><td>O(1)</td><td>702</td></tr>
 <tr><td>Flattened 2-D</td><td>O(log(mn))</td><td>O(1)</td><td>74</td></tr>
 <tr><td>Staircase walk</td><td>O(m + n)</td><td>O(1)</td><td>240</td></tr>
-<tr><td>Search on the answer</td><td>O(n log(maxAnswer))</td><td>O(1)</td><td>875, 1011, 410</td></tr>
+<tr><td>Search on the answer</td><td>O(n log(maxAnswer))</td><td>O(1)</td><td>875, 1011, 410, 1482, 1283, 1552</td></tr>
+<tr><td>Answer search + O(n) count</td><td>O(n log(range))</td><td>O(1)</td><td>378</td></tr>
 <tr><td>Partition search</td><td>O(log min(m, n))</td><td>O(1)</td><td>4</td></tr>
 <tr><td>Rotated with duplicates</td><td>O(n) worst</td><td>O(1)</td><td>81</td></tr>
 </table>
@@ -338,6 +642,13 @@ p(i): a[i] &gt;= 5?
 <tr><td><code>int</code> overflow in a feasibility check</td><td>Use <code>long</code> for accumulated hours / sums</td></tr>
 <tr><td>Bisecting the larger array in LC 4</td><td><code>j</code> goes out of range. Always recurse on the smaller</td></tr>
 <tr><td>Applying binary search to a non-monotone predicate</td><td>Silently wrong. Say the monotonicity argument out loud first</td></tr>
+<tr><td>Maximise template without <code>+1</code> in mid</td><td>Hangs at <code>hi == lo + 1</code>. Aggressive Cows / LC 69 / 1231</td></tr>
+<tr><td><code>mid * mid</code> in LC 69</td><td>Overflows <code>int</code>. Cast to <code>long</code>, or compare <code>mid &le; x / mid</code></td></tr>
+<tr><td><code>a[lo] &le; a[mid]</code> carried into LC 81</td><td>The equal case is peeled off first there, so it must be strict <code>&lt;</code></td></tr>
+<tr><td>Missing the <code>m * k &gt; n</code> guard in LC 1482</td><td>Returns a day instead of <code>-1</code>. Compute it in <code>long</code></td></tr>
+<tr><td>Scanning for <code>a[mid] &gt; a[mid+1]</code> to get a rotation count</td><td>Reads past the end at <code>mid == n-1</code>. Use the LC 153 loop and return <code>lo</code></td></tr>
+<tr><td><code>hi = n - 1</code> in LC 658</td><td>The search space is window <em>starts</em>: <code>hi = n - k</code></td></tr>
+<tr><td><code>countLE</code> written with <code>&lt;</code> in LC 378</td><td>Duplicates land the boundary one value early. Use <code>&le;</code></td></tr>
 </table>
 
 <div class="box key">
@@ -355,11 +666,14 @@ p(i): a[i] &gt;= 5?
 <h3>Practice ladder</h3>
 <table>
 <tr><th style="width:10%">Session</th><th style="width:46%">Problems</th><th style="width:44%">What you're drilling</th></tr>
-<tr><td><b>1</b></td><td>704 &rarr; 35 &rarr; 34</td><td>Both loop forms; lower and upper bound</td></tr>
-<tr><td><b>2</b></td><td>153 &rarr; 33 &rarr; 81</td><td>Rotated arrays; why duplicates break it</td></tr>
-<tr><td><b>3</b></td><td>875 &rarr; 1011 &rarr; 410</td><td>Search on the answer; writing feasibility checks</td></tr>
-<tr><td><b>4</b></td><td>74 &rarr; 240 &rarr; 981</td><td>Flattening, staircase walk, boundary-minus-one</td></tr>
-<tr><td><b>5</b></td><td>162 &rarr; 4</td><td>Non-sorted monotonicity; partition search</td></tr>
+<tr><td><b>1</b></td><td>704 &rarr; 278 &rarr; 35 &rarr; 34</td><td>Both loop forms; lower and upper bound</td></tr>
+<tr><td><b>2</b></td><td>744 &rarr; 658 &rarr; 69</td><td>The boundary family; your first maximise (<code>+1</code> mid)</td></tr>
+<tr><td><b>3</b></td><td>153 &rarr; 33 &rarr; 81</td><td>Rotated arrays; why duplicates break it</td></tr>
+<tr><td><b>4</b></td><td>162 &rarr; 540 &rarr; 1095</td><td>Bisecting an <em>unsorted</em> array: slope, parity, bitonic</td></tr>
+<tr><td><b>5</b></td><td>875 &rarr; 1011 &rarr; 410 &rarr; 1482</td><td>Search on the answer; writing feasibility checks</td></tr>
+<tr><td><b>6</b></td><td>Aggressive Cows &rarr; 1552</td><td>Maximise the minimum; the <code>+1</code> mid under pressure</td></tr>
+<tr><td><b>7</b></td><td>74 &rarr; 240 &rarr; 702 &rarr; 981</td><td>Flattening, staircase, galloping, boundary-minus-one</td></tr>
+<tr><td><b>8</b></td><td>378 &rarr; 4</td><td>Bisecting a value range; partition search</td></tr>
 </table>
 
 <div class="box win">
@@ -370,10 +684,13 @@ p(i): a[i] &gt;= 5?
     <li>State the monotonicity argument before writing any code, every time.</li>
     <li>Say why LC 153 compares against <code>a[hi]</code> and not <code>a[lo]</code>.</li>
     <li>Explain LC 4 as a search for a cut point rather than a value.</li>
+    <li>Write the maximise template with the <code>+1</code> mid and explain, unprompted, why it hangs without it.</li>
+    <li>Derive ceiling, floor, closest and LC 744 from a single <code>lowerBound</code> call.</li>
+    <li>Bisect an array that isn't sorted (162, 540) by naming the monotone predicate hiding in it.</li>
   </ul>
 </div>
 
-<p class="foot">DSA Pattern Playbook Vol. V &middot; Binary Search &middot; LC 4, 33, 34, 35, 74, 81, 153, 162, 240, 410, 704, 875, 981, 1011</p>
+<p class="foot">DSA Pattern Playbook Vol. V &middot; Binary Search &middot; LC 4, 33, 34, 35, 69, 74, 81, 153, 162, 240, 278, 378, 410, 540, 658, 702, 704, 744, 852, 875, 981, 1011, 1095, 1231, 1283, 1482, 1552 &middot; plus Aggressive Cows, Book Allocation, Painter's Partition</p>
 </section>
 
 </body>

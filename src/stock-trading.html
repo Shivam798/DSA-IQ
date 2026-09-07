@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Buy &amp; Sell Stock — Six Problems, Two Lines</title>
+<link rel="stylesheet" href="playbook.css">
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section class="cover">
+  <div class="kicker">DSA Pattern Playbook &middot; Volume XVI</div>
+  <h1>Buy &amp; Sell Stock</h1>
+  <div class="rule"></div>
+  <div class="sub">Six LeetCode problems that look like six problems. They are one state machine with three knobs &mdash; and the only thing that ever differs is <b>where the money for a buy comes from</b>, and <b>what you pay when you sell</b>.</div>
+
+  <div class="toc">
+    <div class="row"><div class="n">01</div><div class="t">The Template</div><div class="d">Two rooms, two variables (<code>buy</code> and <code>sell</code>, and why those are the right names), two lines. Then the six variants built one on top of the next, each changing exactly one thing from the one before &mdash; with the diff shown.</div></div>
+    <div class="row"><div class="n">02</div><div class="t">The Knobs</div><div class="d">Three switches &mdash; <code>k</code>, <code>cooldown</code>, <code>fee</code> &mdash; the exact line each one controls, and one solver that takes all three.</div></div>
+    <div class="row"><div class="n">03</div><div class="t">The Questions</div><div class="d">LC 121, 122, 123, 188, 309, 714 as cards: knob settings, the O(1)-space form, the one gotcha.</div></div>
+    <div class="row"><div class="n">04</div><div class="t">Reference</div><div class="d">Complexity, top bugs in the order they bite, the 60-second rebuild, a practice ladder.</div></div>
+  </div>
+
+  <div class="meta">Java &nbsp;&middot;&nbsp; Cross-references Vol I (LC 121 as a running-min scan) and Vol XI (state-machine DP). Read this one when you want the whole family to collapse into a single thing you cannot forget.</div>
+</section>
+
+<!-- ============================ 1. TEMPLATE ============================ -->
+<section class="page-break">
+<h2><span class="num">01</span>The Template</h2>
+
+<div class="box key">
+  <div class="lbl">The one sentence &mdash; memorise this and the rest is derivable</div>
+  <p style="margin-bottom:0; font-size:10pt">The only thing that differs between these six problems is <b>where the money for a BUY comes from</b>, and <b>what you pay when you SELL</b>.</p>
+</div>
+
+<h3>Two rooms</h3>
+<p>Forget arrays and DP tables. At the end of any day you stand in exactly one of two rooms:</p>
+
+<div class="tree">   ┌────────────────┐                        ┌────────────────┐
+   │   AFTER SELL   │   ── buy: pay p ──&gt;    │    AFTER BUY   │
+   │  own 0 shares  │                        │   own 1 share  │
+   │   var: sell    │  &lt;── sell: get p ──    │   var: buy     │
+   └────────────────┘                        └────────────────┘</div>
+
+<p>Two variables, each named after <b>the last thing you did</b>. <code>buy</code> = the most money I can have <b>right after a buy</b> &mdash; normally <b>negative</b>, because it is cash measured <em>after paying</em> the price. <code>sell</code> = the most money I can have <b>right after a sell</b>. Every day you either stay put or cross an arrow. <b>That is the entire algorithm.</b> The answer is always <code>sell</code>, because the market closes and unsold stock is worth nothing.</p>
+
+<div class="box key">
+  <div class="lbl">Why one variable has two names &mdash; and why <code>buy</code>/<code>sell</code> is the right one</div>
+  <p>The same number can be named two ways, and both are correct:</p>
+  <table style="margin:5px 0">
+  <tr><th style="width:20%">Named by&hellip;</th><th style="width:40%">The flat room</th><th style="width:40%">The stock room</th></tr>
+  <tr><td><b>state</b> &mdash; where you are</td><td><code>free</code> &mdash; &ldquo;I hold nothing&rdquo;</td><td><code>hold</code> &mdash; &ldquo;I hold one share&rdquo;</td></tr>
+  <tr><td><b>last action</b> &mdash; how you got there</td><td><b><code>sell</code></b> &mdash; &ldquo;I just sold&rdquo;</td><td><b><code>buy</code></b> &mdash; &ldquo;I just bought&rdquo;</td></tr>
+  </table>
+  <p><b>They describe the same two rooms</b>, because the only way to be holding a share is to have bought it, and the only way to be holding nothing is to have sold it. So the rename is not a different algorithm &mdash; it is the same two numbers under the name of the action that produced them.</p>
+  <p><b>Use the action names.</b> They are the community convention, and they turn the recurrence into an English sentence you can say out loud:</p>
+  <pre style="background:#fff;margin:4px 0"><span class="hl">buy2 = Math.max(buy2, sell1 - p)</span>
+   → <span class="c">"to make my SECOND buy, I take the cash I had after my FIRST sell, and pay today's price."</span>
+
+<span class="hl">sell = Math.max(sell, buy + p)</span>
+   → <span class="c">"to have just sold, I take the cash I had after buying, and collect today's price."</span></pre>
+  <p style="margin-bottom:0">If you read <code>hold</code>/<code>free</code> in someone else's editorial, it is these two variables named by state instead of action. Nothing else differs.</p>
+</div>
+
+<div class="box trap">
+  <div class="lbl">The one place the action name lies &mdash; know it and the naming is airtight</div>
+  <p style="margin-bottom:0"><code>sell = 0</code> on day zero does <b>not</b> mean &ldquo;I sold something for zero profit&rdquo;. It means &ldquo;I own nothing, because I never traded at all.&rdquo; Likewise <code>buy = -∞</code> means &ldquo;I cannot possibly be holding yet&rdquo;, not &ldquo;I bought at a terrible price&rdquo;. So read the two variables as <b>&ldquo;just bought&rdquo;</b> and <b>&ldquo;just sold, <em>or</em> never started&rdquo;</b>. That second clause is the whole reason <code>sell</code> starts at <code>0</code> &mdash; and it is what makes &ldquo;don't trade at all&rdquo; a legal answer for free on LC 121.</p>
+</div>
+
+<pre>buy = Math.max(buy, <span class="hl">____</span> - p);       <span class="c">// blank 1: where does the BUY money come from?</span>
+sell = Math.max(sell, buy + p <span class="hl">____</span>);    <span class="c">// blank 2: what does the SELL cost?</span></pre>
+
+<p style="font-size:8.8pt">Six problems. Two blanks. Everything below fills them in.</p>
+
+<!-- ---------------- the variant ladder ---------------- -->
+<div class="step">
+  <div class="sh"><span class="sn">1</span>LC 121 &mdash; exactly one transaction<span class="cx">O(n) / O(1)</span></div>
+  <p>One buy, one sell. So when I buy I have <b>no prior profit to spend</b> &mdash; I start from zero cash.</p>
+<pre><span class="k">int</span> buy = Integer.MIN_VALUE / <span class="s">2</span>;    <span class="c">// haven't bought yet; /2 so buy+p can never overflow</span>
+<span class="k">int</span> sell = <span class="s">0</span>;                        <span class="c">// start flat, nothing earned</span>
+
+<span class="k">for</span> (<span class="k">int</span> p : prices) {
+    buy = Math.max(buy, <span class="hl"><span class="s">0</span> - p</span>);      <span class="c">// BUY MONEY COMES FROM ZERO</span>
+    sell = Math.max(sell, buy + p);
+}
+<span class="k">return</span> sell;</pre>
+  <p style="font-size:8.8pt"><code>buy = max(buy, -p)</code> is secretly just &ldquo;track the minimum price so far&rdquo;, negated; <code>sell = max(sell, buy + p)</code> is &ldquo;best price minus min-so-far&rdquo;. <b>So the famous one-pass LC 121 solution in Vol I and this state machine are literally the same code.</b> One less thing to memorise.</p>
+</div>
+
+<div class="step">
+  <div class="sh"><span class="sn">2</span>LC 122 &mdash; unlimited transactions<span class="cx">O(n) / O(1)</span></div>
+  <p>Now the previous sale's money is spendable. So the buy no longer starts from zero &mdash; it starts from <code>sell</code>. <b>Change one thing:</b></p>
+<pre class="tight"><span class="c">- buy = Math.max(buy, 0    - p);</span>
+<span class="hl">+ buy = Math.max(buy, sell - p);</span></pre>
+<pre><span class="k">for</span> (<span class="k">int</span> p : prices) {
+    buy = Math.max(buy, <span class="hl">sell - p</span>);   <span class="c">// buy money comes from my last SALE</span>
+    sell = Math.max(sell, buy + p);
+}</pre>
+  <div class="box warn">
+    <div class="lbl">This is the single most important moment in the whole family</div>
+    <p style="margin-bottom:0">121 &rarr; 122 is <code>0 - p</code> becoming <code>sell - p</code>. <b>Nothing else changes.</b> If you remember one thing from this volume, remember this diff &mdash; every remaining variant is a different answer to the same question, &ldquo;which <code>sell</code> may I buy out of?&rdquo;</p>
+  </div>
+  <h4>Watch <code>buy</code> come unstuck &mdash; <code>[7,1,5,3,6,4]</code></h4>
+  <div class="split">
+  <div>
+  <table style="margin-top:0"><tr><th>p</th><th>buy</th><th>sell</th></tr>
+  <tr><td>7</td><td>&minus;7</td><td>0</td></tr>
+  <tr><td>1</td><td><b>&minus;1</b></td><td>0</td></tr>
+  <tr><td>5</td><td>&minus;1</td><td>4</td></tr>
+  <tr><td>3</td><td>&minus;1</td><td>4</td></tr>
+  <tr><td>6</td><td>&minus;1</td><td><b>5</b></td></tr>
+  <tr><td>4</td><td>&minus;1</td><td>5</td></tr>
+  </table>
+  <p style="font-size:8pt;color:var(--mut);margin:0">LC 121 &mdash; <code>buy</code> locks at &minus;1 and <em>cannot</em> let go. There is only one transaction.</p>
+  </div>
+  <div>
+  <table style="margin-top:0"><tr><th>p</th><th>buy</th><th>sell</th></tr>
+  <tr><td>7</td><td>&minus;7</td><td>0</td></tr>
+  <tr><td>1</td><td>&minus;1</td><td>0</td></tr>
+  <tr><td>5</td><td>&minus;1</td><td><b>4</b></td></tr>
+  <tr><td>3</td><td><b>1</b></td><td>4</td></tr>
+  <tr><td>6</td><td>1</td><td><b>7</b></td></tr>
+  <tr><td>4</td><td>3</td><td>7</td></tr>
+  </table>
+  <p style="font-size:8pt;color:var(--mut);margin:0">LC 122 &mdash; at p=3 it <b>rebuys using the banked 4</b>. That single arrow is the whole difference.</p>
+  </div>
+  </div>
+  <p style="font-size:8.4pt;color:var(--mut)">The greedy &ldquo;sum every positive <code>prices[i] - prices[i-1]</code>&rdquo; also gives 7. It works <em>only here</em>, because with no cap, no fee and no cooldown every up-day is independently harvestable. Do not build your mental model on it &mdash; it generalises to none of the next four problems.</p>
+</div>
+
+<div class="step">
+  <div class="sh"><span class="sn">3</span>LC 123 &mdash; at most two transactions<span class="cx">O(n) / O(1)</span></div>
+  <p>A cap means the machine must know <b>which transaction it is in</b> &mdash; one pair of <code>(buy, sell)</code> cannot tell transaction 1 from transaction 2. So <b>stack two copies of step 2</b>. Copy 1 buys from zero (that's step 1). Copy 2 buys out of <b>copy 1's completed profit</b>.</p>
+<pre><span class="k">int</span> buy1 = Integer.MIN_VALUE / <span class="s">2</span>, sell1 = <span class="s">0</span>;   <span class="c">// in / finished txn 1</span>
+<span class="k">int</span> buy2 = Integer.MIN_VALUE / <span class="s">2</span>, sell2 = <span class="s">0</span>;   <span class="c">// in / finished txn 2</span>
+
+<span class="k">for</span> (<span class="k">int</span> p : prices) {
+    buy1 = Math.max(buy1, <span class="s">0</span>     - p);   <span class="c">// txn 1 funded by ZERO</span>
+    sell1 = Math.max(sell1, buy1 + p);
+    buy2 = Math.max(buy2, <span class="hl">sell1 - p</span>);   <span class="c">// txn 2 funded by txn 1's PROFIT</span>
+    sell2 = Math.max(sell2, buy2 + p);
+}
+<span class="k">return</span> sell2;                              <span class="c">// sell2 &gt;= sell1 &gt;= 0, so "trade less" is covered</span></pre>
+  <p>Three things to internalise:</p>
+  <ul style="font-size:8.8pt">
+    <li><b><code>sell1 - p</code> is the chain link.</b> Same shape as step 2's <code>sell - p</code>, except the money comes from the <em>previous slot</em> rather than from anywhere. That is what a cap <em>means</em>.</li>
+    <li><b>The order of the four lines is deliberate.</b> Updating top-to-bottom lets a same-day sell-then-rebuy happen, which is worth exactly <code>0</code> and never hurts &mdash; so you need no yesterday-snapshot variables. Free correctness, free brevity.</li>
+    <li><b><code>return sell2</code>, not <code>max(sell1, sell2)</code>.</b> Same-day updates give <code>buy2 &ge; sell1 - p</code>, hence <code>sell2 &ge; buy2 + p &ge; sell1</code>. Prove it once, then trust it forever.</li>
+  </ul>
+  <p style="font-size:8.8pt"><code>[3,3,5,0,0,3,1,4]</code>: <code>sell1</code> climbs 0,0,2,2,2,3,3,4 and <code>sell2</code> climbs 0,0,2,2,2,5,5,<b>6</b>. Answer <b>6</b> = buy 0 sell 3, buy 1 sell 4.</p>
+</div>
+
+<div class="step">
+  <div class="sh"><span class="sn">4</span>LC 188 &mdash; at most k transactions<span class="cx">O(n&middot;k) / O(k)</span></div>
+  <p>Step 3 was two stacked copies. So <code>k</code> is&hellip; <b>k stacked copies.</b> The four scalars become two arrays and a <code>for j</code> loop. <b>No new idea whatsoever.</b></p>
+<pre><span class="k">int</span> n = prices.length;
+<span class="k">if</span> (n &lt; <span class="s">2</span> || k == <span class="s">0</span>) <span class="k">return</span> <span class="s">0</span>;
+<span class="k">if</span> (<span class="hl">k &gt;= n / <span class="s">2</span></span>) <span class="k">return</span> unlimited(prices);      <span class="c">// k is effectively infinite -- see box</span>
+
+<span class="k">int</span>[] buy = <span class="k">new int</span>[k + <span class="s">1</span>];
+<span class="k">int</span>[] sell = <span class="k">new int</span>[k + <span class="s">1</span>];                    <span class="c">// sell[0] = 0 forever: 0 txns, 0 profit</span>
+<span class="k">for</span> (<span class="k">int</span> j = <span class="s">0</span>; j &lt;= k; j++) buy[j] = Integer.MIN_VALUE / <span class="s">2</span>;
+
+<span class="k">for</span> (<span class="k">int</span> p : prices)
+    <span class="k">for</span> (<span class="k">int</span> j = <span class="s">1</span>; j &lt;= k; j++) {
+        buy[j] = Math.max(buy[j], <span class="hl">sell[j - <span class="s">1</span>]</span> - p);   <span class="c">// slot j funded by slot j-1</span>
+        sell[j] = Math.max(sell[j], buy[j] + p);
+    }
+<span class="k">return</span> sell[k];</pre>
+  <p style="font-size:8.8pt">Map it back so the connection is airtight: <code>buy[1]</code> <em>is</em> <code>buy1</code>, <code>sell[1]</code> <em>is</em> <code>sell1</code>, <code>buy[2]</code> <em>is</em> <code>buy2</code>, <code>sell[2]</code> <em>is</em> <code>sell2</code>. And <code>sell[0] = 0</code> is exactly the <code>0 - p</code> of steps 1 and 3 &mdash; the base of the chain. <b>121 is just k=1. 123 is just k=2.</b> They were never different problems.</p>
+  <div class="box trap">
+    <div class="lbl">The <code>k &ge; n/2</code> guard is not optional &mdash; it is the difference between AC and MLE</div>
+    <p style="margin-bottom:0">LeetCode passes <code>k</code> up to <code>10&#8313;</code>. Allocating <code>10&#8313;</code> slots is an instant memory-limit failure. But a transaction needs <b>two distinct days</b>, so you can never do more than <code>&lfloor;n/2&rfloor;</code> of them &mdash; any <code>k</code> at or above that <b>is</b> infinity, and infinity is step 2. That one-line argument is why step 2 stays in your toolkit even after you know step 4.</p>
+  </div>
+</div>
+
+<div class="step">
+  <div class="sh"><span class="sn">5</span>LC 309 &mdash; unlimited, 1 cooldown day after selling<span class="cx">O(n) / O(1)</span></div>
+  <p>Cooldown says: <em>after a sale you may not buy tomorrow.</em> Look at what that actually touches. It does not change what a sell pays. It does not change the cap. It changes <b>which <code>sell</code> you may buy out of</b> &mdash; not yesterday's, but the day before yesterday's. <b>Change one subscript:</b></p>
+<pre class="tight"><span class="c">- buy[i] = max(buy[i-1], sell[i-1] - p)   // step 2</span>
+<span class="hl">+ buy[i] = max(buy[i-1], sell[i-2] - p)   // cooldown 1</span></pre>
+  <p>Two lags means one extra variable &mdash; and now the same-day-update shortcut from step 3 <b>breaks</b>, because you genuinely need yesterday's values. Snapshot them:</p>
+<pre><span class="k">int</span> buy = Integer.MIN_VALUE / <span class="s">2</span>;
+<span class="k">int</span> sell = <span class="s">0</span>;        <span class="c">// sell[i-1]</span>
+<span class="k">int</span> prevSell = <span class="s">0</span>;    <span class="c">// sell[i-2]  <-- the cooldown's ENTIRE cost is this one variable</span>
+
+<span class="k">for</span> (<span class="k">int</span> p : prices) {
+    <span class="k">int</span> lastBuy = buy, lastSell = sell;      <span class="c">// snapshot day i-1 BEFORE overwriting either</span>
+    buy = Math.max(lastBuy, <span class="hl">prevSell</span> - p);   <span class="c">// buy only out of a sale >= 2 days old</span>
+    sell = Math.max(lastSell, lastBuy + p);
+    prevSell = lastSell;                       <span class="c">// slide the lag window forward one day</span>
+}
+<span class="k">return</span> sell;</pre>
+  <h4>Trace <code>[1,2,3,0,2]</code> &rarr; 3 &nbsp;(buy 1 sell 2, cool off through the 3, buy 0 sell 2)</h4>
+  <table style="margin-top:0"><tr><th style="width:10%">p</th><th style="width:34%">buy</th><th style="width:28%">sell</th><th style="width:28%">prevSell = sell[i&minus;2]</th></tr>
+  <tr><td>1</td><td>&minus;1</td><td>0</td><td>0</td></tr>
+  <tr><td>2</td><td>&minus;1</td><td>1</td><td>0</td></tr>
+  <tr><td>3</td><td>&minus;1 &nbsp;<span style="color:var(--mut)">&larr; can't buy, sold yesterday</span></td><td>2</td><td>1</td></tr>
+  <tr><td>0</td><td><b>1</b> &nbsp;<span style="color:var(--mut)">&larr; funded by sell[i&minus;2] = 1</span></td><td>2</td><td>2</td></tr>
+  <tr><td>2</td><td>1</td><td><b>3</b></td><td>2</td></tr>
+  </table>
+  <div class="box trap">
+    <div class="lbl">Two traps, and the second one hides from the sample</div>
+    <p style="margin-bottom:0"><b>1.</b> Cooldown fires only after a <b>sell</b>, so it appears <em>only</em> in the <code>buy</code> line, never in the <code>sell</code> line. Lagging the <code>sell</code> line invents a rule the problem never stated. <b>2.</b> Write <code>sell[i-1]</code> instead of <code>sell[i-2]</code> and the sample <code>[1,2,3,0,2]</code> <b>still returns 3 by luck</b> &mdash; this bug is invisible against the example you are testing with. Trace <code>[6,1,3,2,4,7]</code> instead.</p>
+  </div>
+</div>
+
+<div class="step final">
+  <div class="sh"><span class="sn">6</span>LC 714 &mdash; unlimited, with a fee per transaction<span class="cx">O(n) / O(1)</span></div>
+  <p>The other half of the thesis sentence: <b>what you pay when you sell.</b> Buying is untouched. <b>One subtraction:</b></p>
+<pre class="tight"><span class="c">- sell = Math.max(sell, buy + p);</span>
+<span class="hl">+ sell = Math.max(sell, buy + p - fee);</span></pre>
+<pre><span class="k">int</span> buy = Integer.MIN_VALUE / <span class="s">2</span>, sell = <span class="s">0</span>;   <span class="c">// identical start to step 2</span>
+
+<span class="k">for</span> (<span class="k">int</span> p : prices) {
+    buy = Math.max(buy, sell - p);              <span class="c">// step 2, unchanged</span>
+    sell = Math.max(sell, buy + p <span class="hl">- fee</span>);      <span class="c">// charged once, on the round trip</span>
+}
+<span class="k">return</span> sell;</pre>
+
+<div class="box warn">
+  <div class="lbl">You will also see this written <code>buy = -prices[0]</code> with the loop starting at <code>i = 1</code> &mdash; it is the same code</div>
+  <p style="margin-bottom:0">Unroll iteration <code>0</code> of the version above, where <code>buy = -&infin;</code> and <code>sell = 0</code>:
+  <code>buy = max(-&infin;, 0 - p[0]) = -p[0]</code>, then <code>sell = max(0, -p[0] + p[0] - fee) = 0</code>.
+  So after one pass it sits at exactly <code>buy = -p[0], sell = 0</code> &mdash; which is where the other spelling <em>starts</em>. It simply peels the first iteration off by hand. The trade: it needs no <code>-&infin;</code> sentinel, but <code>prices[0]</code> <b>throws on an empty array</b>, so it needs a length guard. <b>Prefer the sentinel form</b> &mdash; it is the same shape as <code>buy[j] = MIN_VALUE/2</code> in step 4, so all six variants read as one idea.</p>
+</div>
+  <p style="font-size:8.8pt">Charge it on the <b>sell</b>, not the buy, so a transaction you never close is never billed. <code>[1,3,2,8,4,9]</code> with <code>fee=2</code>: <code>sell</code> goes 0,0,0,5,5,<b>8</b>. This is also why step 2's greedy dies here &mdash; with a fee, harvesting every tiny up-day loses money. Only the state machine survives.</p>
+</div>
+
+<div class="box key">
+  <div class="lbl">The whole family, on two lines</div>
+<pre style="background:#fff;margin-bottom:4px">buy[i][j] = max( buy[i-<span class="s">1</span>][j],  <span class="hl">sell[i-<span class="s">1</span>-cooldown][j-<span class="s">1</span>]</span> - p[i]       )   <span class="c">// where BUY money comes from</span>
+sell[i][j] = max( sell[i-<span class="s">1</span>][j],  buy[i-<span class="s">1</span>][j]              + p[i] <span class="hl">- fee</span> )   <span class="c">// what a SELL pays</span></pre>
+  <p style="margin-bottom:0;font-size:8.6pt">Answer: <code>sell</code> at the last day (or <code>sell[k]</code>). You must end flat.</p>
+</div>
+</section>
+
+<!-- ============================ 2. KNOBS ============================ -->
+<section class="page-break">
+<h2><span class="num">02</span>The Knobs</h2>
+
+<p class="lead">Three switches decide the problem. Two of them live in the <code>buy</code> line and one in the <code>sell</code> line &mdash; and nothing else in the code ever moves.</p>
+
+<h3>Step zero &mdash; read the knobs out of the problem statement</h3>
+
+<div class="box trap">
+  <div class="lbl">The roman numeral is NOT the transaction count</div>
+  <p style="margin-bottom:0">&ldquo;Stock <b>II</b>&rdquo; (LC 122) allows <b>unlimited</b> transactions. &ldquo;Stock <b>III</b>&rdquo; (LC 123) allows <b>two</b>. The numeral is LeetCode's sequence number for the series, not the cap &mdash; only Stock I coincides with its own <code>k</code>, and that is an accident. <b>Never infer <code>k</code> from the title.</b></p>
+</div>
+
+<p><b>The rule:</b> the cap is always stated in words containing a number, or the phrase &ldquo;as many as you like&rdquo;. <b>If you cannot find that sentence, there is no cap and <code>k = &infin;</code>.</b></p>
+
+<table>
+<tr><th style="width:10%">LC</th><th style="width:66%">The sentence that sets <span class="mono">k</span></th><th style="width:10%">k</th><th style="width:14%">Also sets</th></tr>
+<tr><td>121</td><td>&ldquo;choosing <b>a single day</b> to buy one stock and choosing <b>a different day</b> in the future to sell&rdquo;</td><td><b>1</b></td><td>&mdash;</td></tr>
+<tr><td><b>122</b></td><td><b>&mdash; no such sentence exists in the problem &mdash;</b></td><td><b>&infin;</b></td><td>&mdash;</td></tr>
+<tr><td>123</td><td>&ldquo;You may complete <b>at most two</b> transactions.&rdquo;</td><td><b>2</b></td><td>&mdash;</td></tr>
+<tr><td>188</td><td>&ldquo;You may complete <b>at most k</b> transactions.&rdquo;</td><td><b>k</b></td><td>&mdash;</td></tr>
+<tr><td>309</td><td>&ldquo;as many transactions as you like&rdquo; + &ldquo;<b>after you sell</b>&hellip; you cannot buy stock <b>on the next day</b>&rdquo;</td><td><b>&infin;</b></td><td>cooldown = 1</td></tr>
+<tr><td>714</td><td>&ldquo;as many transactions as you like, but you need to <b>pay the transaction fee</b> for each transaction&rdquo;</td><td><b>&infin;</b></td><td>fee</td></tr>
+</table>
+
+<div class="box key">
+  <div class="lbl">&ldquo;You may hold at most one share at any time&rdquo; is <em>not</em> the cap &mdash; it is why there are two rooms</div>
+  <p>That constraint appears in <b>every problem in the family</b>, worded two ways: LC 122 says &ldquo;you can only <b>hold at most one share</b> of the stock at any time&rdquo;, while 123 / 188 / 309 / 714 say it as a Note &mdash; &ldquo;you may not engage in <b>multiple transactions simultaneously</b> (i.e. you must sell the stock before you buy again)&rdquo;. Same rule, two disguises.</p>
+  <p style="margin-bottom:0">It is a <b>position</b> limit (you cannot stack shares), not a <b>count</b> limit (how many round trips). Two sentences, two jobs:</p>
+  <table style="margin-bottom:0">
+  <tr><th style="width:50%">This sentence&hellip;</th><th style="width:50%">&hellip;decides</th></tr>
+  <tr><td>&ldquo;hold at most one share at any time&rdquo;</td><td><b>How many rooms</b> the machine has &mdash; always <b>2</b>. Constant across all six, so never a knob</td></tr>
+  <tr><td>&ldquo;at most two transactions&rdquo; / &ldquo;at most k&rdquo; / <em>absent</em></td><td><b>The value of <code>k</code></b> &mdash; the actual knob</td></tr>
+  </table>
+</div>
+
+<p style="font-size:8.8pt">One bonus from LC 122's wording: &ldquo;you can <b>sell and buy the stock multiple times on the same day</b>&rdquo; is explicit permission for a same-day round trip, which is worth exactly <code>0</code>. That is <em>why</em> the in-order scalar updates used in &sect;1 steps 3 and 4 are safe rather than a hack &mdash; the problem allows the very thing the trick relies on.</p>
+
+<table>
+<tr><th style="width:14%">Knob</th><th style="width:20%">Values</th><th style="width:38%">The exact line it controls</th><th style="width:28%">Where it shows up</th></tr>
+<tr><td><b><code>k</code></b><br>txn cap</td><td><code>1</code> / <code>2</code> / <code>k</code> / <code>&infin;</code></td><td>The funding source in <code>buy</code>: <code>0 - p</code> when k=1, <code>sell[j-1] - p</code> when capped, <code>sell - p</code> when unlimited</td><td>121 (1), 123 (2), 188 (k), 122 / 309 / 714 (&infin;)</td></tr>
+<tr><td><b><code>cooldown</code></b><br>days idle after a sell</td><td><code>0</code> / <code>c</code></td><td>The <em>day index</em> the <code>buy</code> line reads: <code>sell[i-1-c]</code> instead of <code>sell[i-1]</code></td><td>309 (c=1); everything else 0</td></tr>
+<tr><td><b><code>fee</code></b><br>per closed txn</td><td><code>0</code> / <code>fee</code></td><td>The <code>sell</code> line only: <code>buy + p - fee</code></td><td>714; everything else 0</td></tr>
+</table>
+
+<h4>Three more switches that are conventions, not parameters</h4>
+<table>
+<tr><th style="width:30%">Decision</th><th style="width:70%">Pick this, and never revisit it</th></tr>
+<tr><td>Who consumes a transaction?</td><td><b>The BUY.</b> That is why <code>buy[j]</code> reads <code>sell[j-1]</code> (index steps) and <code>sell[j]</code> reads <code>buy[j]</code> (index stays). Count on both and you silently halve <code>k</code></td></tr>
+<tr><td>Same-day buy-and-sell?</td><td>Harmless &mdash; worth <code>0</code> (or <code>-fee</code>). Allowing it via in-order scalar updates removes the need for snapshots, <b>except when cooldown &gt; 0</b>, where you need real yesterday values</td></tr>
+<tr><td>How do you seed the first day?</td><td><b>Sentinel:</b> <code>buy = MIN_VALUE/2</code>, loop from index <code>0</code>. The alternative <code>buy = -prices[0]</code> with the loop from <code>1</code> is the <em>same</em> code with iteration 0 unrolled &mdash; it needs no sentinel but throws on empty input</td></tr>
+<tr><td>What do you return?</td><td><code>sell</code> / <code>sell[k]</code>, never <code>buy</code>. Ending in the AFTER-BUY room means unsold stock, which is worth nothing at the close</td></tr>
+</table>
+
+<h3>One solver that takes all three knobs</h3>
+<p>Useful to know exists; in a real interview write the specialised form from &sect;3 and mention this. The day axis is padded by <code>cooldown + 1</code> so <code>i-1-cooldown</code> is always a valid row and the recurrence needs <b>zero</b> boundary branches.</p>
+
+<pre class="tight"><span class="k">private static final int</span> NEG = Integer.MIN_VALUE / <span class="s">2</span>;   <span class="c">// -inf, halved so NEG+price can't underflow</span>
+
+<span class="k">int</span> solve(<span class="k">int</span>[] prices, <span class="k">int</span> k, <span class="k">int</span> cooldown, <span class="k">int</span> fee) {
+    <span class="k">int</span> n = prices.length;
+    <span class="k">if</span> (n &lt; <span class="s">2</span> || k == <span class="s">0</span>) <span class="k">return</span> <span class="s">0</span>;
+    <span class="k">if</span> (k &gt;= n / <span class="s">2</span>) <span class="k">return</span> unlimited(prices, cooldown, fee);   <span class="c">// k is infinite -- collapse the j axis</span>
+
+    <span class="k">int</span> off = cooldown + <span class="s">1</span>;                    <span class="c">// pad the day axis: rows [0, off) are "before day 0"</span>
+    <span class="k">int</span>[][] buy = <span class="k">new int</span>[n + off][k + <span class="s">1</span>];
+    <span class="k">int</span>[][] sell = <span class="k">new int</span>[n + off][k + <span class="s">1</span>];
+
+    <span class="k">for</span> (<span class="k">int</span> t = <span class="s">0</span>; t &lt; off; t++)
+        <span class="k">for</span> (<span class="k">int</span> j = <span class="s">0</span>; j &lt;= k; j++) {
+            buy[t][j] = NEG;                    <span class="c">// cannot buy before the market opens</span>
+            sell[t][j] = (j == <span class="s">0</span>) ? <span class="s">0</span> : NEG;     <span class="c">// flat with 0 txns closed = 0 profit</span>
+        }
+
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; n; i++) {
+        <span class="k">int</span> t = i + off;                          <span class="c">// row for day i</span>
+        buy[t][<span class="s">0</span>] = NEG;                        <span class="c">// holding with zero buys is impossible</span>
+        sell[t][<span class="s">0</span>] = <span class="s">0</span>;                          <span class="c">// never traded</span>
+        <span class="k">for</span> (<span class="k">int</span> j = <span class="s">1</span>; j &lt;= k; j++) {
+            buy[t][j] = Math.max(buy[t-<span class="s">1</span>][j], sell[t-<span class="s">1</span>-cooldown][j-<span class="s">1</span>] - prices[i]);
+            sell[t][j] = Math.max(sell[t-<span class="s">1</span>][j], buy[t-<span class="s">1</span>][j]            + prices[i] - fee);
+        }
+    }
+
+    <span class="k">int</span> best = <span class="s">0</span>;
+    <span class="k">for</span> (<span class="k">int</span> j = <span class="s">0</span>; j &lt;= k; j++) best = Math.max(best, sell[n-<span class="s">1</span>+off][j]);
+    <span class="k">return</span> best;
+}
+
+<span class="k">private int</span> unlimited(<span class="k">int</span>[] prices, <span class="k">int</span> cooldown, <span class="k">int</span> fee) {   <span class="c">// same two lines, no j axis</span>
+    <span class="k">int</span> n = prices.length, off = cooldown + <span class="s">1</span>;
+    <span class="k">int</span>[] buy = <span class="k">new int</span>[n + off], sell = <span class="k">new int</span>[n + off];
+    <span class="k">for</span> (<span class="k">int</span> t = <span class="s">0</span>; t &lt; off; t++) { buy[t] = NEG; sell[t] = <span class="s">0</span>; }
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="s">0</span>; i &lt; n; i++) {
+        <span class="k">int</span> t = i + off;
+        buy[t] = Math.max(buy[t-<span class="s">1</span>], sell[t-<span class="s">1</span>-cooldown] - prices[i]);
+        sell[t] = Math.max(sell[t-<span class="s">1</span>], buy[t-<span class="s">1</span>]            + prices[i] - fee);
+    }
+    <span class="k">return</span> sell[n - <span class="s">1</span> + off];
+}</pre>
+
+<table class="mono-t">
+<tr><th style="width:44%">Call</th><th style="width:56%">Problem</th></tr>
+<tr><td>solve(prices, 1, 0, 0)</td><td>121 &mdash; one transaction</td></tr>
+<tr><td>solve(prices, prices.length, 0, 0)</td><td>122 &mdash; unlimited</td></tr>
+<tr><td>solve(prices, 2, 0, 0)</td><td>123 &mdash; at most two</td></tr>
+<tr><td>solve(prices, k, 0, 0)</td><td>188 &mdash; at most k</td></tr>
+<tr><td>solve(prices, prices.length, 1, 0)</td><td>309 &mdash; unlimited + 1-day cooldown</td></tr>
+<tr><td>solve(prices, prices.length, 0, fee)</td><td>714 &mdash; unlimited + fee</td></tr>
+<tr><td>solve(prices, k, c, fee)</td><td>the follow-up nobody has posted yet</td></tr>
+</table>
+
+<div class="box warn">
+  <div class="lbl">One honest caveat on the general solver</div>
+  <p style="margin-bottom:0">The capped branch is <code>O(n&middot;k)</code> space as written, which is fine for LC 188 (<code>n &le; 1000</code>, <code>k &le; 100</code>) but not for an adversarial <code>k</code> just under <code>n/2</code> at <code>n = 10&#8309;</code>. With <code>cooldown = 0</code> you can roll the day axis to two rows and get <code>O(k)</code>; with <code>cooldown = c</code> you need <code>c+1</code> rows. Say this out loud rather than pretending it isn't there.</p>
+</div>
+</section>
+
+<!-- ============================ 3. QUESTIONS ============================ -->
+<section class="page-break">
+<h2><span class="num">03</span>The Questions</h2>
+
+<p class="lead">Write the specialised form &mdash; it is shorter and it is what the interviewer asked for. Mention that it is knob settings on one template; that is the sentence that makes you sound like you have seen the family, not the problem.</p>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="bdg s">#1 &middot; T1</span><span class="lc">LC 121</span> &middot; Best Time to Buy &amp; Sell Stock</span><span class="tag">EASY &middot; Amazon, Meta, Google, Bloomberg &middot; O(n) / O(1)</span></div>
+  <div class="body">
+    <div class="knobs"><b>k = 1</b> &nbsp;|&nbsp; cooldown 0 &nbsp;|&nbsp; fee 0 &nbsp;&rarr;&nbsp; buy funded by <b><code>0 - p</code></b></div>
+<pre class="tight"><span class="k">int</span> buy = Integer.MIN_VALUE / <span class="s">2</span>, sell = <span class="s">0</span>;
+<span class="k">for</span> (<span class="k">int</span> p : prices) {
+    buy = Math.max(buy, <span class="s">0</span> - p);        <span class="c">// == track the running MINIMUM price</span>
+    sell = Math.max(sell, buy + p);
+}
+<span class="k">return</span> sell;                             <span class="c">// 0 if prices only fall -- never negative</span></pre>
+    <p class="g" style="margin-bottom:0"><b>Gotcha:</b> the answer floor is <b>0</b>, not the least-bad loss &mdash; on a strictly falling array you simply don't trade, and <code>sell</code> starting at <code>0</code> encodes that for free. <b>Say:</b> &ldquo;this is the running-min scan from arrays, and it's also <code>k=1</code> of the stock state machine &mdash; same code, two readings.&rdquo; <b>Follow-up:</b> &ldquo;return the buy and sell days too&rdquo; &rarr; stash the index whenever <code>buy</code> or <code>sell</code> actually improves.</p>
+  </div>
+</div>
+<p style="font-size:8.4pt;color:var(--mut);margin:-4px 0 10px"><span class="bdg s" style="background:var(--accent);color:#fff;font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">#1 &middot; T1</span> = on your sheet (rank &middot; tier) &mdash; <b>do these</b>. &nbsp;<span class="bdg x" style="background:#fff;color:var(--mut);border:1px solid var(--line);font-family:Helvetica,Arial,sans-serif;font-size:6.4pt;font-weight:700;letter-spacing:.06em;padding:1px 4px;border-radius:3px">EXTRA</span> = not on the sheet, commonly asked &mdash; optional, but this family is asked as a <em>sequence</em>, so do all six.</p>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 122</span> &middot; Best Time to Buy &amp; Sell Stock II</span><span class="tag">MEDIUM &middot; Amazon, Microsoft, Bloomberg, Adobe &middot; O(n) / O(1)</span></div>
+  <div class="body">
+    <div class="knobs"><b>k = &infin;</b> &nbsp;|&nbsp; cooldown 0 &nbsp;|&nbsp; fee 0 &nbsp;&rarr;&nbsp; buy funded by <b><code>sell - p</code></b></div>
+<pre class="tight"><span class="c">// state machine -- the one that generalises</span>
+<span class="k">int</span> buy = Integer.MIN_VALUE / <span class="s">2</span>, sell = <span class="s">0</span>;
+<span class="k">for</span> (<span class="k">int</span> p : prices) {
+    buy = Math.max(buy, sell - p);
+    sell = Math.max(sell, buy + p);
+}
+<span class="k">return</span> sell;
+
+<span class="c">// greedy -- shorter, but a dead end</span>
+<span class="k">int</span> profit = <span class="s">0</span>;
+<span class="k">for</span> (<span class="k">int</span> i = <span class="s">1</span>; i &lt; prices.length; i++)
+    <span class="k">if</span> (prices[i] &gt; prices[i-<span class="s">1</span>]) profit += prices[i] - prices[i-<span class="s">1</span>];</pre>
+    <p class="g" style="margin-bottom:0"><b>Gotcha:</b> the greedy is correct here and <em>only</em> here. Offer it, then say &ldquo;but it breaks the moment there's a fee or a cooldown, so let me write the state machine &mdash; it's two lines and it survives every follow-up.&rdquo; That sentence is worth more than the shorter code. <b>Say:</b> &ldquo;the only change from 121 is <code>0 - p</code> becoming <code>sell - p</code>.&rdquo;</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 123</span> &middot; Best Time to Buy &amp; Sell Stock III</span><span class="tag">HARD &middot; Amazon, Google, Bloomberg, DE Shaw &middot; O(n) / O(1)</span></div>
+  <div class="body">
+    <div class="knobs"><b>k = 2</b> &nbsp;|&nbsp; cooldown 0 &nbsp;|&nbsp; fee 0 &nbsp;&rarr;&nbsp; two stacked machines, txn 2 funded by <b><code>sell1 - p</code></b></div>
+<pre class="tight"><span class="k">int</span> buy1 = Integer.MIN_VALUE / <span class="s">2</span>, sell1 = <span class="s">0</span>;
+<span class="k">int</span> buy2 = Integer.MIN_VALUE / <span class="s">2</span>, sell2 = <span class="s">0</span>;
+<span class="k">for</span> (<span class="k">int</span> p : prices) {          <span class="c">// in-order updates: txn 2 may reuse txn 1's profit same-day</span>
+    buy1 = Math.max(buy1, <span class="s">0</span>     - p);
+    sell1 = Math.max(sell1, buy1 + p);
+    buy2 = Math.max(buy2, sell1 - p);
+    sell2 = Math.max(sell2, buy2 + p);
+}
+<span class="k">return</span> sell2;</pre>
+    <p class="g" style="margin-bottom:0"><b>Gotcha:</b> do <b>not</b> write the popular &ldquo;split the array at every index, best-left + best-right&rdquo; solution unless asked &mdash; it's <code>O(n)</code> too but it's a different idea you'd have to re-derive, and it does not extend to <code>k</code>. <b>Gotcha:</b> the four lines must stay in this order; shuffling them silently changes which day's value each read sees. <b>Say:</b> &ldquo;<code>sell2</code> already dominates <code>sell1</code>, so I don't need a final max.&rdquo;</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 188</span> &middot; Best Time to Buy &amp; Sell Stock IV</span><span class="tag">HARD &middot; Amazon, Google, Citadel, Two Sigma &middot; O(n&middot;k) / O(k)</span></div>
+  <div class="body">
+    <div class="knobs"><b>k = k</b> &nbsp;|&nbsp; cooldown 0 &nbsp;|&nbsp; fee 0 &nbsp;&rarr;&nbsp; 123 with the scalars rolled into arrays, <b>plus the <code>k &ge; n/2</code> guard</b></div>
+<pre class="tight"><span class="k">int</span> n = prices.length;
+<span class="k">if</span> (n &lt; <span class="s">2</span> || k == <span class="s">0</span>) <span class="k">return</span> <span class="s">0</span>;
+<span class="k">if</span> (k &gt;= n / <span class="s">2</span>) <span class="k">return</span> maxProfitUnlimited(prices);   <span class="c">// LC 122, verbatim</span>
+
+<span class="k">int</span>[] buy = <span class="k">new int</span>[k+<span class="s">1</span>], sell = <span class="k">new int</span>[k+<span class="s">1</span>];
+<span class="k">for</span> (<span class="k">int</span> j = <span class="s">0</span>; j &lt;= k; j++) buy[j] = Integer.MIN_VALUE / <span class="s">2</span>;
+<span class="k">for</span> (<span class="k">int</span> p : prices)
+    <span class="k">for</span> (<span class="k">int</span> j = <span class="s">1</span>; j &lt;= k; j++) {
+        buy[j] = Math.max(buy[j], sell[j-<span class="s">1</span>] - p);
+        sell[j] = Math.max(sell[j], buy[j] + p);
+    }
+<span class="k">return</span> sell[k];</pre>
+    <p class="g" style="margin-bottom:0"><b>Gotcha:</b> skip the guard and you MLE on <code>k = 10&#8313;</code> &mdash; a <em>memory</em> failure, not a wrong answer, so the test output won't point you at it. <b>Gotcha:</b> the <code>j</code> loop must run <b>inside</b> the price loop; swapping them computes each slot to completion over all days and gives nonsense. <b>Say:</b> &ldquo;a transaction burns two days, so <code>k</code> past <code>n/2</code> is unlimited&rdquo; &mdash; interviewers wait for exactly this line.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 309</span> &middot; Buy &amp; Sell Stock with Cooldown</span><span class="tag">MEDIUM &middot; Amazon, Google, Bloomberg &middot; O(n) / O(1)</span></div>
+  <div class="body">
+    <div class="knobs">k = &infin; &nbsp;|&nbsp; <b>cooldown = 1</b> &nbsp;|&nbsp; fee 0 &nbsp;&rarr;&nbsp; buy funded by <b><code>sell[i-2] - p</code></b></div>
+<pre class="tight"><span class="k">int</span> buy = Integer.MIN_VALUE / <span class="s">2</span>, sell = <span class="s">0</span>, prevSell = <span class="s">0</span>;   <span class="c">// prevSell = sell[i-2]</span>
+<span class="k">for</span> (<span class="k">int</span> p : prices) {
+    <span class="k">int</span> lastBuy = buy, lastSell = sell;      <span class="c">// day i-1, snapshotted</span>
+    buy = Math.max(lastBuy, prevSell - p);   <span class="c">// only a sale >= 2 days old funds this buy</span>
+    sell = Math.max(lastSell, lastBuy + p);
+    prevSell = lastSell;                       <span class="c">// slide the lag</span>
+}
+<span class="k">return</span> sell;</pre>
+    <p class="g" style="margin-bottom:0"><b>Gotcha:</b> <code>sell[i-2]</code>, not <code>sell[i-1]</code> &mdash; and the official sample <code>[1,2,3,0,2]</code> returns 3 <b>either way</b>, so it cannot catch this. Test <code>[6,1,3,2,4,7]</code>: correct answer <b>6</b> (one trade, buy at 1 and sell at 7), while the buggy version returns <b>7</b> because it is silently solving LC 122 (buy 1 sell 3, buy 2 sell 7). <b>Gotcha:</b> cooldown touches the <code>buy</code> line <em>only</em>. <b>Follow-up:</b> &ldquo;cooldown of <code>c</code> days&rdquo; &rarr; keep a ring buffer of the last <code>c+1</code> <code>sell</code> values, or pad the day axis as in &sect;2.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">LC 714</span> &middot; Buy &amp; Sell Stock with Transaction Fee</span><span class="tag">MEDIUM &middot; Amazon, Google, Meta &middot; O(n) / O(1)</span></div>
+  <div class="body">
+    <div class="knobs">k = &infin; &nbsp;|&nbsp; cooldown 0 &nbsp;|&nbsp; <b>fee = fee</b> &nbsp;&rarr;&nbsp; sell pays <b><code>buy + p - fee</code></b></div>
+<pre class="tight"><span class="k">int</span> buy = Integer.MIN_VALUE / <span class="s">2</span>, sell = <span class="s">0</span>;
+<span class="k">for</span> (<span class="k">int</span> p : prices) {
+    buy = Math.max(buy, sell - p);
+    sell = Math.max(sell, buy + p - fee);       <span class="c">// billed once per ROUND TRIP</span>
+}
+<span class="k">return</span> sell;</pre>
+    <p class="g" style="margin-bottom:0"><b>Gotcha:</b> charge the fee on the sell, not the buy &mdash; on the buy you'd bill an unfinished transaction. Either is defensible mathematically; on the sell is simpler to argue and matches &ldquo;per transaction&rdquo;. <b>Gotcha:</b> the greedy from 122 <b>loses money</b> here; if you offered it earlier, this is the problem that proves your own caveat. <b>Say:</b> &ldquo;identical to 122 with one subtracted term.&rdquo; <b>Note:</b> most editorials open with <code>buy = -prices[0]</code> and loop from <code>i = 1</code>; that is this exact loop with iteration 0 peeled off by hand &mdash; same answer, but it throws on an empty array.</p>
+  </div>
+</div>
+
+<div class="prob">
+  <div class="head"><span class="t"><span class="bdg x">EXTRA</span><span class="lc">Follow-up</span> &middot; k transactions + cooldown + fee, together</span><span class="tag">THE STRESS TEST &middot; O(n&middot;k) / O(n&middot;k)</span></div>
+  <div class="body">
+    <div class="knobs">all three knobs on &nbsp;&rarr;&nbsp; the general <code>solve(prices, k, cooldown, fee)</code> in &sect;2</div>
+    <p class="g" style="margin-bottom:0">No LeetCode number, and it is exactly what a strong interviewer asks after you finish 714 fast. <b>The answer is not new code</b> &mdash; it is the padded day axis plus the <code>j</code> loop, i.e. &sect;2 unchanged. Recognising that out loud is the whole point of learning the family as a family. <b>Say:</b> &ldquo;the recurrence already has slots for all three; nothing about the shape changes.&rdquo;</p>
+  </div>
+</div>
+</section>
+
+<!-- ============================ 4. REFERENCE ============================ -->
+<section class="page-break">
+<h2><span class="num">04</span>Reference</h2>
+
+<h3>Knob settings and complexity, all six</h3>
+<p style="font-size:8.6pt;color:var(--mut);margin:0 0 4px">Note the numerals: <b>II is unlimited and III is two.</b> The roman numeral is the position in LeetCode's series, not the transaction cap &mdash; see &sect;2, step zero.</p>
+<table>
+<tr><th style="width:22%">Problem</th><th style="width:8%">k</th><th style="width:11%">cooldown</th><th style="width:8%">fee</th><th style="width:22%">The line that differs from 122</th><th style="width:14%">Time</th><th style="width:15%">Space</th></tr>
+<tr><td>121 &mdash; &ldquo;I&rdquo;</td><td>1</td><td>0</td><td>0</td><td>buy funded by <code>0</code></td><td><code>O(n)</code></td><td><code>O(1)</code></td></tr>
+<tr><td>122 &mdash; &ldquo;II&rdquo;</td><td>&infin;</td><td>0</td><td>0</td><td><em>the baseline</em></td><td><code>O(n)</code></td><td><code>O(1)</code></td></tr>
+<tr><td>123 &mdash; &ldquo;III&rdquo;</td><td>2</td><td>0</td><td>0</td><td>buy funded by <code>sell1</code></td><td><code>O(n)</code></td><td><code>O(1)</code></td></tr>
+<tr><td>188 &mdash; &ldquo;IV&rdquo;</td><td>k</td><td>0</td><td>0</td><td>buy funded by <code>sell[j-1]</code></td><td><code>O(n&middot;k)</code></td><td><code>O(k)</code></td></tr>
+<tr><td>309 &mdash; cooldown</td><td>&infin;</td><td>1</td><td>0</td><td>buy funded by <code>sell[i-2]</code></td><td><code>O(n)</code></td><td><code>O(1)</code></td></tr>
+<tr><td>714 &mdash; fee</td><td>&infin;</td><td>0</td><td>fee</td><td>sell pays <code>p - fee</code></td><td><code>O(n)</code></td><td><code>O(1)</code></td></tr>
+<tr><td>general solver</td><td>k</td><td>c</td><td>fee</td><td>all three at once</td><td><code>O(n&middot;k)</code></td><td><code>O(n&middot;k)</code></td></tr>
+</table>
+
+<h3>Top bugs, in the order they bite</h3>
+<table>
+<tr><th style="width:40%">Bug</th><th style="width:60%">Symptom &amp; fix</th></tr>
+<tr><td>Counting a transaction on <b>both</b> buy and sell</td><td>Halves <code>k</code> silently. 123 returns the 121 answer and the sample may still pass. <b>Consume on the buy only</b></td></tr>
+<tr><td>Missing the <code>k &ge; n/2</code> guard on 188</td><td>MLE on <code>k = 10&#8313;</code>, not a wrong answer, so the failure message misleads you</td></tr>
+<tr><td><code>sell[i-1]</code> instead of <code>sell[i-2]</code> on 309</td><td>The official sample <code>[1,2,3,0,2]</code> <b>still returns 3</b>. Test a longer input</td></tr>
+<tr><td>Applying cooldown to the <code>sell</code> line too</td><td>Under-reports profit &mdash; you invented a rule about buying that the problem stated about selling</td></tr>
+<tr><td><code>Integer.MIN_VALUE</code> as the &minus;&infin; sentinel</td><td><code>buy + p</code> is evaluated <em>before</em> the <code>max</code> and overflows to a huge positive. Use <code>MIN_VALUE / 2</code></td></tr>
+<tr><td>Returning <code>buy</code>, or <code>max(buy, sell)</code></td><td>Counts unsold stock as profit. Always return <code>sell</code></td></tr>
+<tr><td>Overwriting <code>sell</code> before <code>buy</code> reads it, when cooldown &gt; 0</td><td>Off-by-one-day. Snapshot both of yesterday's values first &mdash; this is the <em>only</em> variant where in-order updates are unsafe</td></tr>
+<tr><td>Swapping the <code>i</code> and <code>j</code> loops on 188</td><td>Each slot is finished over all days before the next starts &rarr; nonsense. Days outside, slots inside</td></tr>
+<tr><td>Reaching for the 122 greedy on 714 or 309</td><td>Wrong answers. The greedy is valid only with no cap, no fee, no cooldown</td></tr>
+<tr><td>Negative return on 121</td><td>Initialise <code>sell = 0</code>, not <code>MIN_VALUE</code> &mdash; &ldquo;don't trade&rdquo; is always legal</td></tr>
+</table>
+
+<div class="box key">
+  <div class="lbl">The 60-second rebuild &mdash; do this instead of memorising six solutions</div>
+  <ol style="margin-bottom:0">
+    <li><b>Draw the two rooms and name them by the last action.</b> Say it out loud: &ldquo;<code>buy</code> is my cash right after buying &mdash; negative, I just paid; <code>sell</code> is my cash right after selling, <em>or</em> before I ever traded.&rdquo;</li>
+    <li><b>Write the two lines with blanks.</b> <code>buy = max(buy, ___ - p)</code> and <code>sell = max(sell, buy + p ___)</code>.</li>
+    <li><b>Fill blank 1: &ldquo;where does the buy money come from?&rdquo;</b> &mdash; <code>0</code> (one txn) / <code>sell</code> (unlimited) / <code>sell[j-1]</code> (cap k) / <code>sell[i-2]</code> (cooldown).</li>
+    <li><b>Fill blank 2: &ldquo;what does a sell cost?&rdquo;</b> &mdash; nothing, or <code>- fee</code>.</li>
+    <li><b>Return <code>sell</code></b> (or <code>sell[k]</code>). You must end flat.</li>
+    <li><b>If <code>k</code> is a parameter, add the <code>k &ge; n/2</code> collapse</b> and say why: &ldquo;a transaction burns two days.&rdquo;</li>
+    <li><b>If cooldown &gt; 0, snapshot yesterday</b> before you overwrite anything.</li>
+  </ol>
+</div>
+
+<h3>Narration script for the room</h3>
+<table>
+<tr><th style="width:22%">Beat</th><th style="width:78%">What you say</th></tr>
+<tr><td>Frame it</td><td>&ldquo;At any point I'm either holding a share or I'm not, so I'll track the best cash I can have in each of those two states.&rdquo;</td></tr>
+<tr><td>Name the knobs</td><td>&ldquo;This variant caps me at <em>k</em> transactions with no fee and no cooldown, so the only question is what funds a buy.&rdquo;</td></tr>
+<tr><td>Write the two lines</td><td>Speak the transitions as you type: &ldquo;to be holding today I either already was, or I buy today out of&hellip;&rdquo;</td></tr>
+<tr><td>Justify the answer</td><td>&ldquo;I return the flat state, because unsold stock is worth nothing when the market closes.&rdquo;</td></tr>
+<tr><td>Volunteer the guard</td><td>&ldquo;If <em>k</em> is at least <em>n/2</em> it's effectively unlimited, which drops the second dimension.&rdquo;</td></tr>
+<tr><td>Pre-empt the follow-up</td><td>&ldquo;Adding a fee is one subtracted term; adding a cooldown is one shifted index. Want me to do either?&rdquo;</td></tr>
+</table>
+
+<h3>Practice ladder</h3>
+<table>
+<tr><th style="width:10%">Session</th><th style="width:44%">Problems</th><th style="width:46%">What you're drilling</th></tr>
+<tr><td><b>1</b></td><td>121 &rarr; 122</td><td>The hinge. Write 121, then change <b>one expression</b> to get 122. Do not retype the loop</td></tr>
+<tr><td><b>2</b></td><td>123</td><td>Stacking. Four scalars in the right order, and why <code>sell2</code> needs no final max</td></tr>
+<tr><td><b>3</b></td><td>188</td><td>Rolling 123's scalars into arrays, and the <code>k &ge; n/2</code> guard from memory</td></tr>
+<tr><td><b>4</b></td><td>309 &rarr; 714</td><td>The lag variable, then the fee term. Both from the same starting code</td></tr>
+<tr><td><b>5</b></td><td>All six, cold, 45 min total</td><td>Rebuild each from the two blanks. If you recall any of them as &ldquo;its own solution&rdquo;, redo session 1</td></tr>
+</table>
+
+<div class="box win">
+  <div class="lbl">You own this pattern when you can</div>
+  <ul style="margin-bottom:0">
+    <li>State the thesis sentence &mdash; buy funding, sell cost &mdash; without looking.</li>
+    <li>Turn 121 into 122 by changing exactly one expression, and say why that expression <em>is</em> the difference.</li>
+    <li>Explain why a cap forces a second dimension but a fee and a cooldown do not.</li>
+    <li>Give the two-days-per-transaction argument for the <code>k &ge; n/2</code> collapse.</li>
+    <li>Name the one variant where in-order scalar updates are unsafe, and why.</li>
+    <li>Answer &ldquo;now add a fee <em>and</em> a cooldown <em>and</em> cap k&rdquo; without writing a new recurrence.</li>
+  </ul>
+</div>
+
+<p class="foot">DSA Pattern Playbook Vol. XVI &middot; Buy &amp; Sell Stock &middot; LC 121, 122, 123, 188, 309, 714 &middot; see also Vol I (running-min scan) and Vol XI (state-machine DP)</p>
+</section>
+
+</body>
+</html>

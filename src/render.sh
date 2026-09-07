@@ -27,6 +27,7 @@ pdf_name() {
     greedy)                echo "DSA-Greedy" ;;
     bit-manipulation)      echo "DSA-Bit-Manipulation" ;;
     math-geometry)         echo "DSA-Math-and-Geometry" ;;
+    stock-trading)         echo "DSA-Buy-and-Sell-Stock" ;;
     *)                     echo "DSA-$1" ;;
   esac
 }
